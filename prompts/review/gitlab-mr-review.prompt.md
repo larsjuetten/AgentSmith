@@ -23,7 +23,7 @@ Review requirements:
 - If GitLab comment tools are available in the session:
   1. Write your full, detailed review findings first into a temporary document at `.context/REVIEW.md` (creating the directory `.context` if it doesn't exist). Format the findings clearly as a numbered list of issues, citing file paths and line numbers.
   2. Present the contents of `.context/REVIEW.md` to the user and prompt them (using checkbox choices) to select which of the found issues they want to post to GitLab.
-  3. For each selected issue, use the telecontext mcp server's GitLab tools to post a concise inline comment on the correct line of the merge request.
+  3. For each selected issue, use the Telecontext-Gitlab MCP server's `gitlab_merge_request_discussion_create` tool to post a concise discussion comment on the merge request. See [instructions/review/telecontext-gitlab-workflow.md](../../instructions/review/telecontext-gitlab-workflow.md) for complete API reference and workflow examples.
   4. Once done, clean up the `.context/REVIEW.md` file (or keep it if requested by the user).
 - If GitLab comment tools are not available, or if the user does not select any issues, provide a summary of your findings directly in the chat instead.
 
