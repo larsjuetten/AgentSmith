@@ -31,3 +31,11 @@ These guidelines are based on industry best practices for writing clean, maintai
 *   **Use Exceptions/Explicit Errors**: Do not return error codes. Use language-native exception handling or explicit error return types (e.g., Rust's `Result` or Go's `error`).
 *   **Write Try-Catch-Finally First**: Define the boundaries of your transactions and operations clearly.
 *   **Don't Return or Pass Null/None**: Avoid returning null/none values that require constant null-checking. Use null-safe patterns or default objects.
+
+## See Also
+
+These general principles should be applied across all languages. For language-specific implementations, see:
+
+- [Python Guidelines](../languages/python.md) — Type hints, async patterns, testing with pytest
+- [Shell Guidelines](../languages/shell.md) — Safety options, error handling, shellcheck linting
+- [TypeScript Guidelines](../languages/typescript.md) — Strict typing, interfaces, module organization
