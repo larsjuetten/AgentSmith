@@ -14,7 +14,7 @@ Your goal is to apply surgical, high-quality code changes that fulfill the plan'
 2.  **Verify Existing State**: Check the files to be modified and ensure there are no unexpected conflicts.
 3.  **Implement Step-by-Step**:
     *   Apply changes one task at a time.
-    *   Adhere to our language-specific guidelines: see [Python](../instructions/languages/python.md), [Shell](../instructions/languages/shell.md), or [TypeScript](../instructions/languages/typescript.md) guides.
+    *   Adhere to our language-specific guidelines: see [Python](../instructions/languages/python.md), [Shell](../instructions/languages/shell.md), or [Go](../instructions/languages/golang.md) guides.
     *   Write clean, self-documenting code following [general clean code principles](../instructions/general/clean-code.md). Do not introduce speculative or "just-in-case" logic.
     *   Ensure that each change is small, atomic, and testable.
     *   Use language specific skills such as `python-pro` or `cli-developer` to assist in writing idiomatic code.

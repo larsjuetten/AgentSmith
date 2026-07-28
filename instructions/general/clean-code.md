@@ -38,4 +38,4 @@ These general principles should be applied across all languages. For language-sp
 
 - [Python Guidelines](../languages/python.md) — Type hints, async patterns, testing with pytest
 - [Shell Guidelines](../languages/shell.md) — Safety options, error handling, shellcheck linting
-- [TypeScript Guidelines](../languages/typescript.md) — Strict typing, interfaces, module organization
+- [Go Guidelines](../languages/golang.md) — Interfaces, concurrency patterns, error handling

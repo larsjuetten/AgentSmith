@@ -17,7 +17,7 @@ This guide ensures that our Markdown documentation remains consistent, readable,
 
 *   **Emphasis**: Use asterisks `*` for emphasis (italics) and double asterisks `**` for strong emphasis (bold). Avoid underscores `_` for emphasis.
 *   **Code Spans**: Use backticks `` ` `` for inline code.
-*   **Code Blocks**: Always specify the language for fenced code blocks to enable syntax highlighting (e.g., ```typescript).
+*   **Code Blocks**: Always specify the language for fenced code blocks to enable syntax highlighting (e.g., ```go).
 
 ## 4. Lists
 
