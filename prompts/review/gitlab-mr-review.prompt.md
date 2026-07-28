@@ -20,8 +20,12 @@ Review requirements:
 - Explain why each finding matters and suggest the smallest useful fix.
 - If there are no substantive issues, say so explicitly and mention any residual risks.
 - Keep the response concise and review-oriented.
-- If GitLab comment tools are available in the session, leave concise inline comments on the relevant lines and then summarize what was commented. Use the telecontext mcp server's GitLab tools to do so.
-- Before actually posting comments, ask the user to confirm that they want to post them. Only post comments after receiving confirmation. Ask the user with checkboxes which comments are supposed to be posted.If the user does not confirm, provide a summary of the findings instead.
+- If GitLab comment tools are available in the session:
+  1. Write your full, detailed review findings first into a temporary document at `.context/REVIEW.md` (creating the directory `.context` if it doesn't exist). Format the findings clearly as a numbered list of issues, citing file paths and line numbers.
+  2. Present the contents of `.context/REVIEW.md` to the user and prompt them (using checkbox choices) to select which of the found issues they want to post to GitLab.
+  3. For each selected issue, use the telecontext mcp server's GitLab tools to post a concise inline comment on the correct line of the merge request.
+  4. Once done, clean up the `.context/REVIEW.md` file (or keep it if requested by the user).
+- If GitLab comment tools are not available, or if the user does not select any issues, provide a summary of your findings directly in the chat instead.
 
 Prefer actionable feedback over general commentary.
 
