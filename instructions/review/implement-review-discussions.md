@@ -2,6 +2,8 @@
 
 Workflow for resolving code review feedback from GitLab merge request discussions. Source of truth is the MR discussions posted via Telecontext-Gitlab MCP.
 
+⚠️ **Critical:** Discussion resolution MUST be done **manually by humans** in the GitLab UI. This instruction provides the workflow for implementing fixes, but marking discussions as "Resolved" is always a manual action that cannot be automated.
+
 ## Overview
 
 This instruction complements [telecontext-gitlab-workflow.md](./telecontext-gitlab-workflow.md) by providing a workflow to:
@@ -32,15 +34,107 @@ Returns all discussion threads with:
 - Resolution status
 - Notes in thread
 
+#### 1a. Check Discussion Resolution Status
+
+Each discussion has a `resolved` field indicating completion status:
+
+```python
+for discussion in discussions:
+  discussion_id = discussion['id']
+  is_resolved = discussion['resolved']  # Boolean
+  is_resolvable = discussion['resolvable']  # Can be marked resolved
+  
+  # Skip already-resolved discussions
+  if is_resolved:
+    print(f"✓ Discussion {discussion_id} already resolved")
+    continue
+  
+  # Process unresolved discussions
+  print(f"○ Discussion {discussion_id} needs resolution")
+```
+
+**Status indicators:**
+- `resolved: true` — Discussion already marked as complete (skip it)
+- `resolved: false` — Requires implementation and resolution note
+- `resolvable: true` — Can be marked resolved via API
+- `resolvable: false` — Cannot be marked resolved (informational only)
+
+#### 1b. Read Full Discussion Thread
+
+A discussion may contain multiple notes (thread). Always read the full conversation:
+
+```python
+discussion = {
+  'id': 'abc123',
+  'resolved': false,
+  'notes': [
+    {
+      'id': 1,
+      'author': {'name': 'Reviewer'},
+      'body': '**BLOCKING** — line 20: Remove stray backtick',
+      'created_at': '2026-07-28T10:00:00Z'
+    },
+    {
+      'id': 2,
+      'author': {'name': 'Author'},
+      'body': 'Working on this now',
+      'created_at': '2026-07-28T10:15:00Z'
+    },
+    {
+      'id': 3,
+      'author': {'name': 'Reviewer'},
+      'body': 'Also need to verify template rendering',
+      'created_at': '2026-07-28T10:30:00Z'
+    }
+  ]
+}
+
+# Extract severity from FIRST note (initial feedback)
+initial_feedback = discussion['notes'][0]['body']
+severity = extract_severity(initial_feedback)  # e.g., "BLOCKING"
+
+# Scan ALL notes for additional context or updated requirements
+for note in discussion['notes']:
+  if 'also need to verify' in note['body'].lower():
+    print("Additional verification required")
+  if 'resolved' in note['body'].lower() or 'done' in note['body']:
+    print("Author may have already started work")
+```
+
+**Why check full thread:**
+- Reviewers often add clarifications or additional requirements
+- Author may have started work (mentioned in replies)
+- May contain verification steps or acceptance criteria
+- Helps avoid duplicate work or missed context
+
+**When implementing:**
+- Address primary issue from first note
+- Verify any additional requirements from follow-up notes
+- Test verification steps mentioned in thread
+- Reference entire discussion in commit message
+
 ### Step 2: Parse and Prioritize
 
-Analyze discussion bodies to extract criticality from prefix:
+Filter and analyze discussion bodies to extract criticality from prefix:
+
+```python
+# Filter out resolved discussions
+unresolved = [d for d in discussions if not d['resolved']]
+
+# Extract severity from first note of each unresolved discussion
+for discussion in unresolved:
+  initial_note = discussion['notes'][0]['body']
+  severity = extract_severity(initial_note)
+  discussion['severity'] = severity  # BLOCKING, Minor, or Enhancement
+```
+
+Criticality levels:
 
 - **BLOCKING** — Must fix before merge (blocks MR approval)
 - **Minor** — Improves code quality; can defer or merge with agreement
 - **Enhancement** — Nice-to-have; typically post-merge
 
-Sort discussions by criticality:
+Sort **unresolved** discussions by criticality:
 
 ```
 1. All BLOCKING discussions (sorted by file, then line number)
@@ -48,33 +142,55 @@ Sort discussions by criticality:
 3. All Enhancement discussions
 ```
 
+**Status tracking:**
+- ✓ Display only `resolved: false` discussions
+- Skip `resolved: true` (already done, no action needed)
+- Count resolution progress: "3 resolved, 2 remaining" for user visibility
+
 ### Step 3: Present Selection to User
 
-Use checkbox interface to show prioritized discussions:
+Display prioritized **unresolved** discussions with checkbox interface:
 
 ```
 📋 Merge Request !3: feat: agentic scaffolding
+   Status: 3 resolved ✓ | 2 remaining
 
 [✓] BLOCKING — prompts/implement/implement-feature.prompt.md line 20
     Stray backtick breaks numbered list
+    ⟳ 3 notes in thread (read full context)
 
 [ ] Minor — instructions/languages/shell.md
     Add testing section
+    ⟳ 2 notes in thread (reviewer added clarifications)
 
 [ ] Minor — prompts/plan/plan-feature.prompt.md line 24
     Standardize output path
+    ⟳ 1 note (straightforward)
 
 [ ] Enhancement — All files
     Add cross-reference links
+    ⟳ 4 notes in thread (scope discussion ongoing)
+
+─────────────────────────────────────
+
+Resolved discussions (skip these):
+✓ instructions/general/clean-code.md — "Fix formatting"
 ```
 
-Prompt: "Which discussion would you like to resolve first?"
+**Display elements:**
+- ✓ Resolution status counter ("3 resolved | 2 remaining")
+- ⟳ Note count indicator (shows if thread has clarifications)
+- ○ Only show unresolved discussions for selection
+- ✓ Optionally list resolved discussions for reference
+
+Prompt: "Which unresolved discussion would you like to implement?"
 
 **Optional search filters:**
 - Show only BLOCKING discussions: `criticality:blocking`
 - Show only Minor: `criticality:minor`
 - Show file-specific: `file:shell.md`
 - Show by line: `line:20`
+- Show with multiple notes: `notes:>2` (complex discussions)
 
 ### Step 4: Resolve Selected Discussion
 
@@ -82,11 +198,33 @@ Once user selects a discussion:
 
 #### 4a. Analyze the Issue
 
-Read the discussion body to extract:
+Read the **full discussion thread** (all notes) to extract:
 - **File path** — Where to make the change
-- **Problem** — What's wrong
+- **Problem** — What's wrong (from initial feedback)
 - **Suggested fix** — Recommended solution (if provided)
 - **Context** — Why it matters
+- **Additional requirements** — Clarifications or verification steps from follow-up notes
+- **Implementation status** — Whether author already started work (check thread replies)
+
+**Example analysis:**
+
+```
+Initial feedback (note 1):
+  "**BLOCKING** — instructions/languages/shell.md
+   Missing testing section for consistency with Python guide"
+
+Follow-up clarification (note 2):
+  "Please include shellcheck, bats, and coverage targets (80% minimum)"
+
+Implementation note (note 3):
+  "Started work: added shellcheck section, working on bats examples"
+```
+
+From full thread, you determine:
+- ✓ What to implement (testing section with specific tools)
+- ✓ Any additional context (why 80%? consistency requirement)
+- ✓ Work already done (shellcheck already done, finish bats)
+- ✓ Reviewer verification expectations (must have shellcheck, bats, coverage)
 
 #### 4b. Determine Required Skills
 
@@ -135,34 +273,88 @@ git commit -m "fix(prompts): remove stray backtick in implement-feature template
 - `fix(...)` for BLOCKING and Minor issues
 - `refactor(...)` or `docs(...)` for Enhancement issues
 
-#### 4e. Mark Discussion Resolved
+#### 4e. Post Completion Note (Author Must Manually Resolve)
 
-After implementing and committing the fix:
+After implementing and committing the fix, **post a completion note** to update the reviewer:
 
 ```
 gitlab_merge_request_discussion_note_add(
-  discussionId: "<from step 2>",
+  discussionId: "<from step 1>",
   mergeRequestIid: 3,
   projectId: "lars.juetten/agents",
-  body: "✅ **Resolved** — Fix committed as: commit_sha
+  body: """✅ **Addressed** — Fix committed as: 697452e
 
-Changes made:
+**Changes made:**
 - Removed stray backtick from line 20
 - Verified template renders correctly
 
-Ready for review."
+**Verification (from full discussion thread):**
+- ✓ Template parsing confirmed
+- ✓ No formatting regressions
+- ✓ Ready for reviewer verification
+
+Addresses all points from discussion (3 notes reviewed).
+
+**Manual action required:** Please review and mark as resolved in GitLab UI."""
 )
 ```
 
-Then mark discussion as resolved (if API supports):
+**Important:** Discussion resolution MUST be done manually by the reviewer or author in the GitLab UI:
 
 ```
-# Note: gitlab_merge_request_discussion_resolve (if available in your Telecontext version)
+1. Open the merge request
+2. Navigate to the discussion tab
+3. Read the completion note confirming fix is implemented
+4. Review the committed changes in the diff
+5. Click "Resolve discussion" button manually
 ```
+
+**Why manual resolution:**
+- ✓ Reviewer can verify the fix addresses all points before marking resolved
+- ✓ Prevents accidental marking of incomplete discussions
+- ✓ Creates explicit audit trail of reviewer approval
+- ✓ Ensures human judgment on solution adequacy
+- ✓ Maintains discussion history for future reference
+
+**Include full discussion context in note:**
+
+When posting completion, reference **all notes** in the thread:
+
+```
+✅ **Addressed**
+
+Fix committed as: a1b2c3d
+
+**Addressed from discussion thread:**
+- Initial feedback (note 1): Stray backtick on line 20
+- Clarification (note 2): Verify template parsing
+- Verification step (note 3): Run linters before completion
+
+**Actions taken:**
+1. Removed backtick
+2. Ran markdown linting
+3. Verified template structure
+
+Ready for manual review and resolution.
 
 ### Step 5: Iterate to Next Discussion
 
-Repeat Steps 3-5 for remaining discussions, prioritizing by criticality.
+After posting completion note:
+
+1. **Reviewer manually marks discussion resolved** in GitLab UI (required)
+2. Once marked resolved by reviewer, proceed to next unresolved discussion
+3. Repeat Steps 3-5 for remaining discussions, prioritizing by criticality
+
+**Workflow:**
+```
+Author: Implement fix → Commit → Post completion note
+        ↓
+Reviewer: Review code + completion note → Manually click "Resolve discussion"
+        ↓
+Author: Check for resolved status → Move to next discussion
+```
+
+**Do NOT attempt to programmatically mark discussions as resolved** — this must always be done manually by the reviewer or author in the GitLab UI to ensure proper oversight.
 
 ## Criticality Levels Explained
 
@@ -235,10 +427,45 @@ gitlab_merge_request_discussion_list(
 ```
 
 Returns array of discussions with fields:
+
+**Discussion object:**
 - `id` — Discussion UUID (use for notes)
-- `notes[0].body` — Discussion text (contains severity prefix)
-- `resolvable` — Can be marked resolved
-- `resolved` — Current resolution status
+- `resolved` — Boolean indicating resolution status
+  - `true` — Already marked resolved (skip it)
+  - `false` — Requires implementation
+- `resolvable` — Boolean; can be marked resolved via API
+- `notes` — Array of discussion notes (thread messages)
+  - `notes[0]` — Initial feedback (contains severity prefix)
+  - `notes[1..N]` — Follow-up clarifications and replies
+- `author` — User who started discussion
+- `created_at` — Timestamp of initial feedback
+
+**Full discussion structure:**
+```python
+discussion = {
+  'id': 'abc123uuid',
+  'resolved': False,  # ← Check this to skip resolved discussions
+  'resolvable': True,
+  'notes': [
+    {
+      'id': 1,
+      'body': '**BLOCKING** — Problem statement',
+      'author': {'name': 'Reviewer'},
+      'created_at': '2026-07-28T10:00:00Z'
+    },
+    {
+      'id': 2,
+      'body': 'Additional clarification',
+      'author': {'name': 'Reviewer'},
+      'created_at': '2026-07-28T10:15:00Z'
+    }
+  ]
+}
+
+# Always check full thread:
+severity = extract_severity(discussion['notes'][0]['body'])
+clarifications = [n['body'] for n in discussion['notes'][1:]]
+```
 
 ### Add Follow-Up Note
 
@@ -251,11 +478,83 @@ gitlab_merge_request_discussion_note_add(
 )
 ```
 
-Use to confirm fix is done and ready for review.
+Use to confirm fix is done, referencing **full discussion thread context** and all addressed requirements.
+
+### Filter Unresolved Discussions
+
+```python
+# Get only discussions that need implementation
+unresolved_discussions = [
+  d for d in all_discussions
+  if d['resolved'] == False
+]
+
+print(f"Total: {len(all_discussions)}")
+print(f"Resolved: {sum(1 for d in all_discussions if d['resolved'])}")
+print(f"Remaining: {len(unresolved_discussions)}")
+```
+
+**Important note on `resolved` field:**
+
+The `resolved` field is **set manually by humans in the GitLab UI**:
+- `resolved: false` → Author has not yet marked as resolved (may be awaiting reviewer feedback)
+- `resolved: true` → Reviewer or author manually clicked "Resolve discussion" in GitLab
+- Do NOT programmatically change `resolved` status — always require manual action
 
 ### Full Reference
 
-See [telecontext-gitlab-workflow.md](./telecontext-gitlab-workflow.md) for complete API details.
+See [telecontext-gitlab-workflow.md](./telecontext-gitlab-workflow.md) for complete API details and tool parameters.
+
+## Manual Resolution Requirement
+
+⚠️ **CRITICAL:** Discussion resolution must ALWAYS be done manually in the GitLab UI.
+
+### Why Manual Resolution
+
+1. **Human Oversight** — Reviewer ensures fix actually addresses the feedback
+2. **Quality Gate** — Prevents marking incomplete or inadequate solutions as done
+3. **Audit Trail** — Creates explicit record of reviewer approval
+4. **Future Reference** — Maintains discussion history for context
+
+### How to Manually Resolve
+
+1. Open the merge request in GitLab
+2. Navigate to **Discussions** tab
+3. Read implementation note with commit SHA
+4. Review the actual code changes in the diff
+5. Verify the fix addresses all points from the full discussion thread
+6. Click **"Resolve discussion"** button
+7. Status changes from ○ Unresolved to ✓ Resolved
+
+### Automation Boundaries
+
+**What agents CAN do:**
+- ✓ Implement the fix
+- ✓ Commit the change
+- ✓ Post completion note with commit SHA
+- ✓ Link to full discussion context
+
+**What humans MUST do:**
+- ✓ Review the completion note
+- ✓ Review the actual code diff
+- ✓ Verify the fix is adequate
+- ✓ Manually click "Resolve discussion" in GitLab UI
+
+### Checking Resolution Status
+
+After posting completion note, periodically check if reviewer has resolved:
+
+```python
+# Fetch latest discussion state
+discussion = gitlab_merge_request_discussion_list(...)
+
+if discussion['resolved']:
+  print("✓ Discussion manually resolved by reviewer")
+  # Proceed to next unresolved discussion
+else:
+  print("○ Awaiting manual resolution by reviewer")
+  # Wait for reviewer action or check completion note for feedback
+```
 
 ## Example Workflow
 
@@ -298,6 +597,32 @@ vim prompts/implement/implement-feature.prompt.md
 git add prompts/implement/implement-feature.prompt.md
 git commit -m "fix(prompts): remove stray backtick in implement-feature template"
 ```
+
+### 5. Post Completion Note
+```
+gitlab_merge_request_discussion_note_add(
+  discussionId="abc123",
+  mergeRequestIid=3,
+  projectId="lars.juetten/agents",
+  body="""✅ **Addressed** — Fix committed as: 697452e
+
+Removed stray backtick from line 20. Template now parses correctly.
+
+⚠️ **Manual action required:** Please review and mark as resolved in GitLab UI."""
+)
+```
+
+### 6. Reviewer Manually Resolves
+- Reviewer opens MR !3 in GitLab
+- Reads completion note with commit SHA
+- Reviews the diff change
+- Clicks "Resolve discussion" button manually
+- Status changes from "Unresolved" to "Resolved"
+
+### 7. Move to Next Discussion
+- Author checks for next unresolved discussion
+- Repeats workflow for MINOR issues
+- Then proceeds to ENHANCEMENT items
 
 ### 5. Mark Resolved
 ```
