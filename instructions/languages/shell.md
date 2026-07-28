@@ -33,3 +33,21 @@ IFS=$'\n\t'
 
 *   **Error Messages**: Send error messages to standard error (stderr): `echo "Error: ..." >&2`.
 *   **Clean Up**: Use `trap` to catch signals (like `EXIT`, `INT`, `TERM`) and clean up temporary files safely.
+
+## 5. Testing
+
+*   **Linting**: Use [shellcheck](https://www.shellcheck.net/) to catch common mistakes and style issues. Integrate into CI/CD pipelines (all scripts MUST pass shellcheck with no warnings).
+*   **Unit Testing**: Write tests using [bats](https://bats-core.readthedocs.io/) (Bash Automated Testing System) or [shunit2](https://shunit2.readthedocs.io/) for shell script testing.
+    *   Test function behavior in isolation (mocking external commands where necessary).
+    *   Cover error paths and edge cases (empty input, large input, special characters).
+*   **Coverage Target**: Aim for minimum 80% code coverage (excluding trivial setup/cleanup code).
+*   **Example**: Create a `tests/` directory with `.bats` files (e.g., `tests/lib.bats` to test `lib.sh`).
+
+```bash
+# Example bats test
+@test "validate_input rejects empty string" {
+  run validate_input ""
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"Error"* ]]
+}
+```

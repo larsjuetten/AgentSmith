@@ -21,7 +21,7 @@ Use the `requirement-engineer` skill to capture and structure requirements if ne
     *   Identify unit test coverage needs.
     *   Define integration or E2E tests.
     *   Specify key edge cases to cover.
-5.  **Produce the Plan**: Write a structured `./context/PLAN.md` (or a plan file in your plans directory) containing:
+5.  **Produce the Plan**: Write a structured `.context/PLAN.md` containing:
     *   **Proposed Architecture**: Details of the new/modified components.
     *   **Impact Analysis**: Affected files and potential side effects.
     *   **Step-by-Step Implementation Tasks**: A checklist of actions to implement the feature.
