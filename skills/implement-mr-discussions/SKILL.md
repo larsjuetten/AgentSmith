@@ -15,6 +15,8 @@ skills:
 
 # Implement MR Review Discussions
 
+⚠️ **CRITICAL:** Discussion resolution MUST be done **manually by humans** in the GitLab UI. This skill provides the workflow for implementing fixes and posting completion notes, but marking discussions as "Resolved" always requires manual human action in GitLab.
+
 ## What This Skill Does
 
 Automates the workflow for resolving code review feedback from GitLab merge request discussions. Fetches discussions, sorts by criticality (BLOCKING → Minor → Enhancement), presents prioritized selections to the user, implements fixes using appropriate skills, and marks discussions resolved.
@@ -213,18 +215,16 @@ git commit -m "docs(instructions): add cross-reference links
 Improves discoverability across documentation."
 ```
 
-### 8. Mark Discussion Resolved
+### 8. Post Completion Note (Reviewer Must Manually Resolve)
 
-Post follow-up note with completion status:
+After implementing and committing the fix, **post a completion note** to inform the reviewer:
 
 ```python
 gitlab_merge_request_discussion_note_add(
   discussionId="def456",
   mergeRequestIid=3,
   projectId="lars.juetten/agents",
-  body="""✅ **Resolved**
-
-Fix committed as: a1b2c3d
+  body="""✅ **Addressed** — Fix committed as: a1b2c3d
 
 **Changes made:**
 - Added "Testing" section with:
@@ -237,13 +237,35 @@ Fix committed as: a1b2c3d
 - Consistent with Python and Go guides
 - No formatting issues
 
-Ready for review."""
+⚠️ **Manual action required:** Please review and mark as resolved in GitLab UI."""
 )
 ```
 
-### 9. Iterate
+**Important:** The reviewer must then:
+1. Read your completion note with commit SHA
+2. Review the actual code changes in the diff
+3. **Manually click "Resolve discussion"** in GitLab UI
 
-Return to Step 3; user selects next discussion.
+**Why manual resolution:**
+- ✓ Reviewer can verify the fix adequately addresses all discussion points
+- ✓ Prevents premature marking of incomplete implementations
+- ✓ Creates explicit audit trail of reviewer approval
+- ✓ Maintains human oversight over resolution quality
+
+### 9. Reviewer Manually Resolves & Iterate
+
+Workflow for iteration:
+
+1. **Author** completes: Implement → Commit → Post completion note
+2. **Reviewer** manually resolves:
+   - Opens the MR in GitLab
+   - Reads your completion note (with commit SHA)
+   - Reviews the actual code changes in diff
+   - Verifies all discussion points are addressed
+   - **Clicks "Resolve discussion"** button in GitLab UI
+3. **Author** checks: Iterates to next unresolved discussion
+
+Repeat this cycle for remaining discussions, prioritizing by criticality.
 
 ## Criticality-Driven Workflow
 
@@ -304,6 +326,42 @@ Enhancement — Add cross-reference links
 → Group with other discoverability improvements
 ```
 
+## Automation Boundaries
+
+### What This Skill CAN Do
+
+- ✓ Fetch and analyze discussions from MR
+- ✓ Prioritize by criticality (BLOCKING → Minor → Enhancement)
+- ✓ Present selections and filter discussions
+- ✓ Implement the actual code fixes using appropriate skills
+- ✓ Commit changes with clear messages
+- ✓ Post completion notes with commit SHA and verification details
+
+### What This Skill CANNOT Do (Requires Manual Human Action)
+
+- ✗ Mark discussions as "Resolved" in GitLab UI
+- ✗ Decide if a fix adequately addresses feedback
+- ✗ Approve the quality or correctness of changes
+- ✗ Close discussion threads programmatically
+
+**Why:** Resolution requires human judgment. Only the reviewer can verify that your implementation meets all requirements from the full discussion thread.
+
+## Manual Resolution Requirement
+
+⚠️ **This is a firm requirement, not a suggestion.**
+
+After posting a completion note:
+
+1. **Reviewer must manually open GitLab**
+2. **Read your completion note** (check commit SHA, verify changes)
+3. **Review code diff** in the merge request
+4. **Verify all discussion points addressed** (read full thread)
+5. **Click "Resolve discussion"** button in UI
+
+**CLI Note:** There is no GitLab CLI command to mark discussions resolved. This MUST be done in the web UI manually.
+
+**API Note:** While `gitlab_merge_request_discussion_note_add` exists, there is **no** corresponding `mark_resolved` API in Telecontext-Gitlab MCP. Discussions can only be marked resolved through the GitLab web UI.
+
 ## API Reference
 
 ### List Discussions
@@ -318,10 +376,14 @@ gitlab_merge_request_discussion_list(
 ```
 
 Returns: `List[Discussion]` with fields:
-- `id` — Discussion ID (UUID)
-- `notes[0].body` — First note text
-- `resolvable` — Can be marked resolved
-- `resolved` — Is resolved
+- `id` — Discussion ID (UUID; use for posting notes)
+- `notes[0].body` — First note text (contains severity prefix)
+- `resolvable` — Boolean; can be marked resolved
+- `resolved` — Boolean; is currently resolved
+  - ⚠️ **READ-ONLY**: Set manually by humans in GitLab UI
+  - `true` → Discussion already marked as resolved (skip it)
+  - `false` → Discussion awaiting implementation and manual resolution
+  - Do NOT attempt to programmatically change this value
 
 ### Add Resolution Note
 
@@ -398,14 +460,22 @@ Instruction guides:
 6. ✅ Analyze: Syntax fix needed
 7. ✅ Implement: Edit line 20, remove backtick
 8. ✅ Commit: `fix(prompts): remove stray backtick`
-9. ✅ Resolve: Post note with commit SHA
-10. ⏳ User selects: "Minor — Add testing section to shell.md"
-11. ✅ Analyze: Documentation enhancement needed
-12. ✅ Skill: test-master for testing section
-13. ✅ Implement: Generate content, insert in guide
-14. ✅ Commit: `docs(instructions): add testing section`
-15. ✅ Resolve: Post note with verification
-16. ⏳ User selects: "Enhancement — Add cross-links"
-17. ✅ Defer: "Let's handle this post-merge"
+9. ✅ Post note: `gitlab_merge_request_discussion_note_add()` with commit SHA
 
-**Result:** MR ready for approval with all BLOCKING fixed and Minor issues resolved.
+**Manual Step:** Reviewer opens MR !3, reads completion note, reviews diff, clicks "Resolve discussion" ← **HUMAN ACTION**
+
+10. ⏳ Agent checks: Discussion now shows `resolved: true`
+11. ⏳ User selects: "Minor — Add testing section to shell.md"
+12. ✅ Analyze: Documentation enhancement needed
+13. ✅ Skill: test-master for testing section
+14. ✅ Implement: Generate content, insert in guide
+15. ✅ Commit: `docs(instructions): add testing section`
+16. ✅ Post note: `gitlab_merge_request_discussion_note_add()` with verification
+
+**Manual Step:** Reviewer opens MR !3, reads completion note, reviews diff, clicks "Resolve discussion" ← **HUMAN ACTION**
+
+17. ⏳ Agent checks: Next unresolved discussion
+18. ⏳ User selects: "Enhancement — Add cross-links"
+19. ✅ Defer: "Let's handle this post-merge"
+
+**Result:** BLOCKING and Minor issues resolved (with reviewer approval). Enhancement deferred to post-merge work.
