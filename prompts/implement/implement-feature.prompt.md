@@ -18,7 +18,8 @@ Your goal is to apply surgical, high-quality code changes that fulfill the plan'
     *   Write clean, self-documenting code. Do not introduce speculative or "just-in-case" logic.
     *   Ensure that each change is small, atomic, and testable.
     *   Use language specific skills such as `python-pro` or `cli-developer` to assist in writing idiomatic code.
-`4.  **Run Ecosystem Formatters/Linters**:
+
+4.  **Run Ecosystem Formatters/Linters**:
     *   Before concluding, check if tools like `black`, `eslint`, or `prettier` are available and run them.
 5.  **Add/Update Tests**:
     *   Implement the tests defined in your verification strategy. Use the `test-master` skill to ensure high-quality test coverage.
