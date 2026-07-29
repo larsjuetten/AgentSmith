@@ -1,3 +1,7 @@
+---
+description: "Shell scripting guidelines for robust, secure, predictable Bash and shell scripts."
+applyTo: "**/*.sh,**/*.bash"
+---
 # Shell Scripting Guidelines
 
 These guidelines ensure that our Bash and Shell scripts are robust, secure, and predictable.
@@ -28,6 +32,10 @@ IFS=$'\n\t'
 *   **Functions**: Organize logic into functions. A script should ideally have a `main()` function.
 *   **Conditional Statements**: Use `[[ ... ]]` instead of `[ ... ]` or `test` for evaluations in Bash, as it is safer and supports pattern matching.
 *   **Command Substitution**: Use `$(command)` instead of backticks `` `command` ``.
+*   **No Inline Python**: Do not embed Python interpreter calls directly in shell scripts
+  (for example, `python -c '...'`, `python3 -c '...'`, or heredoc Python blocks).
+  If Python logic is required, move it into a dedicated `.py` module/script and call
+  that file from Bash.
 
 ## 4. Error Handling & Output
 

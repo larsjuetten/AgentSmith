@@ -1,3 +1,7 @@
+---
+description: "Standard process and quality gates for conducting GitLab merge request code reviews."
+applyTo: "**"
+---
 # GitLab Merge Request Review Guidelines
 
 This document outlines the standard process and quality gates for conducting code reviews on GitLab.
@@ -22,9 +26,14 @@ This document outlines the standard process and quality gates for conducting cod
 - Do the tests cover both happy paths and edge/failure cases?
 - Are the tests reliable (not flaky)?
 - Is the test coverage above 80%?
+- Missing unit tests for new or changed code, or test coverage below 80%, are a **Major** finding.
 
 ### C. Clean Code & Style
 - Does the code adhere to the language-specific guidelines (PEP 8, ESLint, etc.)?
+- Does the code satisfy the repository's own language instructions and their MUST / MUST NOT
+  rules? Apply them by file type: the **shell** instructions for `*.sh`/`*.bash` (e.g. **no
+  inline Python interpreter calls** in shell scripts), the **python** instructions for `*.py`,
+  the **golang** instructions for `*.go`, and the **markdown-style-guide** for `*.md`.
 - Is there any duplicate code that should be refactored?
 - Are variable and function names self-describing?
 
@@ -40,6 +49,7 @@ This document outlines the standard process and quality gates for conducting cod
 *   **Explain "Why"**: Don't just say "change this". Explain *why* the change is beneficial.
 *   **Differentiate Severity**:
     *   **Blocking**: Critical issues (correctness, security, major performance bugs) that must be fixed before merging.
-    *   **Non-Blocking/Suggestion**: Minor style adjustments or alternative implementations that are nice-to-have but shouldn't block the MR.
-    *   **Nitpick**: Small stylistic preferences.
+    *   **Major**: Significant quality or coverage gaps to fix before merging — e.g. missing unit tests for new or changed code, or test coverage below 80%.
+    *   **Minor**: Nice-to-have style adjustments or alternative implementations that shouldn't block the MR.
+    *   **Enhancement**: Optional improvements for a future iteration; lowest priority.
 *   **Use GitLab Inline Comments**: Whenever possible, leave comments directly on the affected lines of code.

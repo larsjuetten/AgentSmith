@@ -1,6 +1,13 @@
 ---
 name: requirement-engineer
 description: 'Elicit, write, and maintain verifiable software requirements in REQS.md. Use when capturing requirements, writing specs, defining acceptance criteria, reviewing requirement quality, or translating stakeholder needs into testable statements. Assigns area-prefixed, timestamped IDs (SEC, PERF, OPS, FUNC, ...) and enforces RFC 2119 keywords (MUST, SHOULD, MUST NOT).'
+metadata:
+  version: "1.0.0"
+  domain: product-management
+  triggers: requirements engineering, specification writing, acceptance criteria, RFC 2119, requirement validation, traceability
+  scope: requirements-engineering
+  output-format: requirements-specification
+  related-skills: backlog-builder, test-engineer, tech-explainer
 argument-hint: 'Describe the feature, system, or need to capture requirements for'
 ---
 

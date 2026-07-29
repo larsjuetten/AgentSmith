@@ -1,3 +1,7 @@
+---
+description: "Conventional Commits specification for all commit messages to enable consistent history and automated changelogs."
+applyTo: "**"
+---
 # Conventional Commit Guidelines
 
 We enforce the Conventional Commits specification for all commit messages. This ensures a consistent commit history and enables automated changelog generation.

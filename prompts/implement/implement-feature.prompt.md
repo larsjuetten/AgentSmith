@@ -14,15 +14,15 @@ Your goal is to apply surgical, high-quality code changes that fulfill the plan'
 2.  **Verify Existing State**: Check the files to be modified and ensure there are no unexpected conflicts.
 3.  **Implement Step-by-Step**:
     *   Apply changes one task at a time.
-    *   Adhere to our language-specific guidelines: see [Python](../instructions/languages/python.md), [Shell](../instructions/languages/shell.md), or [Go](../instructions/languages/golang.md) guides.
-    *   Write clean, self-documenting code following [general clean code principles](../instructions/general/clean-code.md). Do not introduce speculative or "just-in-case" logic.
+    *   Adhere to our language-specific guidelines: see the **python**, **shell**, or **golang** language instructions.
+    *   Write clean, self-documenting code following the **clean-code** instructions. Do not introduce speculative or "just-in-case" logic.
     *   Ensure that each change is small, atomic, and testable.
-    *   Use language specific skills such as `python-pro` or `cli-developer` to assist in writing idiomatic code.
+    *   Use language specific skills such as `python-developer` or `cli-developer` to assist in writing idiomatic code.
 
 4.  **Run Ecosystem Formatters/Linters**:
     *   Before concluding, check if tools like `black`, `eslint`, or `prettier` are available and run them.
 5.  **Add/Update Tests**:
-    *   Implement the tests defined in your verification strategy. Use the `test-master` skill to ensure high-quality test coverage.
+    *   Implement the tests defined in your verification strategy. Use the `test-engineer` skill to ensure high-quality test coverage.
 6.  **Validate**: Run the test suite to confirm correctness and ensure no regressions.
 
 Provide a concise summary of the changes made and the test results.

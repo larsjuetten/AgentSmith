@@ -1,6 +1,13 @@
 ---
 name: tech-explainer
 description: "Explain complex technical relationships, architectures, and systems in clear, perceivable prose. Use when: explaining how components relate, writing architecture overviews, making abstract systems concrete, translating code structure into concepts, documenting data flows, clarifying causality chains, writing for mixed-experience audiences."
+metadata:
+  version: "1.0.0"
+  domain: documentation
+  triggers: architecture explanation, system design communication, data flow documentation, technical writing, concept translation
+  scope: technical-documentation
+  output-format: explanatory-markdown
+  related-skills: requirement-engineer, code-reviewer, cloud-architect
 argument-hint: "What to explain, and optionally: target audience and depth (overview/deep-dive)"
 ---
 

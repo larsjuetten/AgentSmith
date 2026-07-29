@@ -1,0 +1,8 @@
+markdown_link_validation:
+  stage: test
+  image: perl:5.40
+  script:
+    - bash scripts/validate-markdown-links.sh
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
