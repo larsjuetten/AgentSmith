@@ -1,3 +1,7 @@
+---
+description: "Go coding standards prioritizing clarity, performance, and idiomatic patterns."
+applyTo: "**/*.go"
+---
 # Go Coding Style Guide
 
 These guidelines define the standards for our Go codebases, prioritizing clarity, performance, and idiomatic Go patterns.

@@ -1,3 +1,7 @@
+---
+description: "Python coding style targeting 3.10+ with strict type safety and code quality standards."
+applyTo: "**/*.py"
+---
 # Python Coding Style Guide
 
 We target Python 3.10+ and adhere to high standards of type safety and code quality.
@@ -27,3 +31,10 @@ We target Python 3.10+ and adhere to high standards of type safety and code qual
 *   **Framework**: Use `pytest` for all unit and integration tests.
 *   **Fixtures**: Use pytest fixtures for setup/teardown and dependency injection.
 *   **Coverage**: Target at least 80% test coverage for new code.
+
+## 5. Interop With Shell Scripts
+
+*   **Avoid Inline Interpreter Calls in Bash**: Do not rely on inline Python execution
+    in shell scripts (for example, `python -c '...'`, `python3 -c '...'`, or heredoc
+    Python blocks). Keep Python logic in versioned `.py` files and invoke those files
+    from Bash.

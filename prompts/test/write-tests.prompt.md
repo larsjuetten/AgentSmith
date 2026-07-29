@@ -19,7 +19,7 @@ Your goal is to ensure high reliability and coverage using the project's establi
     *   **Happy Paths**: Standard inputs and expected successful outputs.
     *   **Edge Cases**: Empty values, boundary values, nulls, unexpected types.
     *   **Error Handling**: Verify that exceptions are raised and handled correctly.
-4.  **Use test-master Skill**: Invoke the `test-master` skill to assist in generating high-quality mocks, fixtures, and test assertions.
+4.  **Use test-engineer Skill**: Invoke the `test-engineer` skill to assist in generating high-quality mocks, fixtures, and test assertions.
 5.  **Implement and Run**:
     *   Write the test cases in the appropriate test directory structure.
     *   Run the tests and ensure they all pass.

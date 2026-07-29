@@ -1,3 +1,7 @@
+---
+description: "General clean-code principles for writing readable, maintainable code across all languages."
+applyTo: "**"
+---
 # General Clean Code Guidelines
 
 These guidelines are based on industry best practices for writing clean, maintainable, and readable code.
@@ -36,6 +40,6 @@ These guidelines are based on industry best practices for writing clean, maintai
 
 These general principles should be applied across all languages. For language-specific implementations, see:
 
-- [Python Guidelines](../languages/python.md) — Type hints, async patterns, testing with pytest
-- [Shell Guidelines](../languages/shell.md) — Safety options, error handling, shellcheck linting
-- [Go Guidelines](../languages/golang.md) — Interfaces, concurrency patterns, error handling
+- the **python** language instructions — Type hints, async patterns, testing with pytest
+- the **shell** language instructions — Safety options, error handling, shellcheck linting
+- the **golang** language instructions — Interfaces, concurrency patterns, error handling

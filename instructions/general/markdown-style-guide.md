@@ -1,3 +1,7 @@
+---
+description: "Markdown authoring conventions for consistent, readable, maintainable documentation."
+applyTo: "**/*.md"
+---
 # Markdown Style Guide
 
 This guide ensures that our Markdown documentation remains consistent, readable, and easy to maintain.
