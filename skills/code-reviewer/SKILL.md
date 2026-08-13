@@ -72,6 +72,9 @@ See: [test-engineer](../test-engineer/SKILL.md) for testing strategies, [python-
 - Naming inconsistency with codebase conventions
 - Overly coupled dependencies or circular imports
 - Architectural misalignment with agent platform design
+- Does the new code fit into the existing architecture and directory/module structure, or does it introduce structural inconsistencies?
+- Could any added code be better placed in an already existing module or package and imported from there, avoiding duplication?
+- Is the new code a candidate for splitting into smaller, focused packages or modules (e.g., single-responsibility violations, excessive file length, mixed concerns)?
 
 ### Testing
 - Insufficient test coverage (<80% for production)
