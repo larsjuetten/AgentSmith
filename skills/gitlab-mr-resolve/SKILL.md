@@ -11,7 +11,7 @@ metadata:
   triggers: merge request discussions, review feedback resolution, blocking issue fixes, discussion workflow, gitlab review implementation
   scope: review-implementation
   output-format: implementation-and-resolution-notes
-  related-skills: gitlab-mr-review, code-reviewer, test-engineer, security-reviewer, tech-writer
+  related-skills: gitlab-mr-review, software-engineer, test-engineer, security-reviewer, tech-writer
 skills:
   - gitlab_merge_request_discussion_list
   - gitlab_merge_request_discussion_note_add
@@ -104,16 +104,16 @@ Proceed only after the user picks a concrete approach.
 
 ### 5. Map to a Skill and Implement
 
-| Issue type          | Primary skill      | Supporting             |
-| ------------------- | ------------------ | ---------------------- |
-| Syntax error        | (edit directly)    | code-reviewer (verify) |
-| Missing tests       | test-engineer      | language-specific      |
-| Documentation gap   | tech-writer        | code-reviewer          |
-| Code quality        | code-reviewer      | language-specific      |
-| Security issue      | security-reviewer  | code-reviewer          |
-| Architecture        | cloud-architect    | tech-writer            |
-| Configuration/CI    | devops-engineer    | language-specific      |
-| Language idioms     | python-developer, cli-developer, … | code-reviewer |
+| Issue type          | Primary skill     | Supporting        |
+| ------------------- | ----------------- | ----------------- |
+| Syntax error        | software-engineer | -                 |
+| Missing tests       | test-engineer     | software-engineer |
+| Documentation gap   | tech-writer       | software-engineer |
+| Code quality        | software-engineer | -                 |
+| Security issue      | security-reviewer | software-engineer |
+| Architecture        | cloud-architect   | tech-writer       |
+| Configuration/CI    | devops-engineer   | software-engineer |
+| Language idioms     | software-engineer | -                 |
 
 Implement the fix using the chosen approach and skill.
 
@@ -168,6 +168,6 @@ GitLab UI, post the completion note and stop.
 ## Related Skills
 
 - [gitlab-mr-review](../gitlab-mr-review/SKILL.md) — Produces the discussions this skill resolves.
-- [code-reviewer](../code-reviewer/SKILL.md) — Verifies fixes and analyzes code quality.
+- [software-engineer](../software-engineer/SKILL.md) - Implements and verifies code changes.
 - [test-engineer](../test-engineer/SKILL.md) — Adds coverage for test-related findings.
 - [security-reviewer](../security-reviewer/SKILL.md) — Handles security findings.

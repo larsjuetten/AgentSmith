@@ -33,10 +33,10 @@ def test_filter_semantics(repo_root: Path) -> None:
 
     selected = select_skills(
         lock,
-        ["^python-developer$", "^cli-developer$"],
+        ["^software-engineer$", "^cli-developer$"],
         [],
     )
-    assert [skill.name for skill in selected] == ["cli-developer", "python-developer"]
+    assert [skill.name for skill in selected] == ["cli-developer", "software-engineer"]
 
     selected = select_skills(lock, ["engineer$"], ["^engineering$"])
     assert [skill.name for skill in selected] == ["devops-engineer"]
@@ -60,7 +60,7 @@ def test_overview_emits_filtered_json(
     result = run_overview_command(
         repo_root,
         _namespace(
-            name=["^python-developer$"],
+            name=["^software-engineer$"],
             category=["^development$"],
             json=True,
         ),
@@ -69,7 +69,7 @@ def test_overview_emits_filtered_json(
     output = json.loads(capsys.readouterr().out)
     assert result == 0
     assert output["status"] == "current"
-    assert [skill["name"] for skill in output["skills"]] == ["python-developer"]
+    assert [skill["name"] for skill in output["skills"]] == ["software-engineer"]
     assert output["categories"][0]["name"] == "development"
 
 
@@ -78,25 +78,25 @@ def test_overview_emits_human_output(
 ) -> None:
     """Render the skill-set version, categories, and skill details."""
     run_overview_command(
-        repo_root, _namespace(name=["^python-developer$"], category=[])
+        repo_root, _namespace(name=["^software-engineer$"], category=[])
     )
 
     output = capsys.readouterr().out
-    assert "Skill set: 2.0.0 (current)" in output
-    assert "python-developer 1.1.0" in output
+    assert "Skill set: 3.0.0 (current)" in output
+    assert "software-engineer 1.0.0" in output
 
 
 def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -> None:
     """Install only references resolved in the committed lock."""
     target = tmp_path / "target with spaces"
-    namespace = _namespace(name=["^python-developer$"], target=target)
+    namespace = _namespace(name=["^software-engineer$"], target=target)
 
     assert run_install_command(repo_root, namespace) == 0
-    installed = target / "python-developer"
+    installed = target / "software-engineer"
     assert (installed / "SKILL.md").is_file()
     assert (installed / "references/development.md").is_file()
     assert (installed / "references/python.md").is_file()
-    assert not (installed / "references/markdown-style-guide.md").exists()
+    assert (installed / "references/markdown-style-guide.md").is_file()
     assert "./python.md" in (installed / "references/development.md").read_text()
 
     stale = installed / "references/stale.md"
@@ -111,12 +111,12 @@ def test_dry_run_creates_no_target(
 ) -> None:
     """Report installation without creating the target directory."""
     target = tmp_path / "target"
-    namespace = _namespace(name=["^python-developer$"], target=target, dry_run=True)
+    namespace = _namespace(name=["^software-engineer$"], target=target, dry_run=True)
 
     run_install_command(repo_root, namespace)
 
     assert not target.exists()
-    assert "would install python-developer" in capsys.readouterr().out
+    assert "would install software-engineer" in capsys.readouterr().out
 
 
 def test_install_skips_existing_skill(
@@ -124,9 +124,9 @@ def test_install_skips_existing_skill(
 ) -> None:
     """Preserve existing skill directories unless force is requested."""
     target = tmp_path / "target"
-    namespace = _namespace(name=["^python-developer$"], target=target)
+    namespace = _namespace(name=["^software-engineer$"], target=target)
     run_install_command(repo_root, namespace)
 
     run_install_command(repo_root, namespace)
 
-    assert "skip  python-developer" in capsys.readouterr().out
+    assert "skip  software-engineer" in capsys.readouterr().out

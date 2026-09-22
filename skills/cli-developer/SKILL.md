@@ -10,7 +10,7 @@ metadata:
   triggers: CLI tool building, argument parsing, interactive prompts, shell completions, agent tooling, deployment automation
   scope: tooling-implementation
   output-format: code
-  related-skills: python-developer, devops-engineer, backlog-builder
+  related-skills: software-engineer, devops-engineer, backlog-builder
 ---
 
 # CLI Developer — Agent Platform & Skill Tooling
@@ -179,7 +179,7 @@ def discover(
     pattern: Optional[str] = typer.Option(
         None,
         "--filter",
-        help="Filter skills by name pattern (e.g., 'python' matches python-developer)",
+		help="Filter skills by name pattern (e.g., 'engineer' matches software-engineer)",
     ),
 ):
     """Discover available agent skills."""

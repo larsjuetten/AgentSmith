@@ -10,7 +10,7 @@ or for the merge request associated with the current branch if none is provided.
 Follow the skill end to end:
 
 1. Resolve the MR (from the URL/IID or the current branch).
-2. Analyze the diff with the `code-reviewer` skill against the **merge-request-guidelines**
+2. Analyze the diff with the `software-engineer` skill against the **merge-request-guidelines**
    **and** the repository's language-specific instructions per file type (**shell**,
    **python**, **golang**, **markdown-style-guide**). Flag any MUST / MUST NOT violation —
    e.g. inline Python interpreter calls in shell scripts are a MUST NOT.

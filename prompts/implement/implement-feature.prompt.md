@@ -17,7 +17,7 @@ Your goal is to apply surgical, high-quality code changes that fulfill the plan'
     *   Adhere to our language-specific guidelines: see the **python**, **shell**, or **golang** language instructions.
     *   Write clean, self-documenting code following the **clean-code** instructions. Do not introduce speculative or "just-in-case" logic.
     *   Ensure that each change is small, atomic, and testable.
-    *   Use language specific skills such as `python-developer` or `cli-developer` to assist in writing idiomatic code.
+    *   Use `software-engineer` and the relevant language instructions to write idiomatic code. Use `cli-developer` for command-line interface work.
 
 4.  **Run Ecosystem Formatters/Linters**:
     *   Before concluding, check if tools like `black`, `eslint`, or `prettier` are available and run them.

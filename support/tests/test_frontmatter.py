@@ -9,11 +9,14 @@ from skillset_support.frontmatter import parse_frontmatter
 
 def test_parser_reads_only_first_frontmatter(repo_root: Path) -> None:
     """Ignore frontmatter examples in a skill body."""
-    metadata = parse_frontmatter(repo_root / "skills/python-developer/SKILL.md")
+    metadata = parse_frontmatter(repo_root / "skills/software-engineer/SKILL.md")
 
-    assert metadata.scalar("name") == "python-developer"
-    assert metadata.scalar("version", metadata=True) == "1.1.0"
-    assert metadata.items("categories", metadata=True) == ("development",)
+    assert metadata.scalar("name") == "software-engineer"
+    assert metadata.scalar("version", metadata=True) == "1.0.0"
+    assert metadata.items("categories", metadata=True) == (
+        "development",
+        "review",
+    )
 
 
 @pytest.mark.parametrize(

@@ -21,8 +21,8 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     validate_lock(repo_root, repo_root / "skillset.lock")
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert lock.skillset_version == "2.0.0"
-    assert len(lock.skills) == 12
+    assert lock.skillset_version == "3.0.0"
+    assert len(lock.skills) == 11
     assert [skill.name for skill in lock.skills] == sorted(
         skill.name for skill in lock.skills
     )
@@ -35,14 +35,23 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
 
 def test_category_intersection_resolves_references(repo_root: Path) -> None:
     """Include instructions sharing at least one skill category."""
-    lock = build_lock(repo_root, "2.0.0")
-    python_skill = next(
-        skill for skill in lock.skills if skill.name == "python-developer"
+    lock = build_lock(repo_root, "3.0.0")
+    software_engineer = next(
+        skill for skill in lock.skills if skill.name == "software-engineer"
     )
-    references = {reference.name for reference in python_skill.references}
+    references = {reference.name for reference in software_engineer.references}
 
+    assert software_engineer.categories == ("development", "review")
+    assert software_engineer.domains == (
+        "development",
+        "quality-assurance",
+        "test-engineering",
+    )
+    assert "clean-code.md" in references
+    assert "golang.md" in references
     assert "python.md" in references
-    assert "markdown-style-guide.md" not in references
+    assert "shell.md" in references
+    assert "markdown-style-guide.md" in references
 
 
 def test_lock_validation_detects_source_drift(repo_root: Path, tmp_path: Path) -> None:
@@ -50,7 +59,7 @@ def test_lock_validation_detects_source_drift(repo_root: Path, tmp_path: Path) -
     for name in ("skills", "instructions"):
         shutil.copytree(repo_root / name, tmp_path / name)
     shutil.copy2(repo_root / "skillset.lock", tmp_path / "skillset.lock")
-    path = tmp_path / "skills/python-developer/SKILL.md"
+    path = tmp_path / "skills/software-engineer/SKILL.md"
     path.write_text(path.read_text(encoding="utf-8") + "\nDrift.\n", encoding="utf-8")
 
     with pytest.raises(SkillsetError, match="out of date"):

@@ -60,13 +60,13 @@ def test_expected_command_failure_exits_one(
 def test_lock_rejects_check_with_version(repo_root: Path) -> None:
     """Reject incompatible lock options without modifying the lock."""
     with pytest.raises(UsageError, match="--check cannot be combined"):
-        run(["lock", "--check", "--version", "2.0.0"], repo_root)
+        run(["lock", "--check", "--version", "3.0.0"], repo_root)
 
 
 def test_validate_command(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Validate source metadata and report the locked skill count."""
     assert run(["validate"], repo_root) == 0
-    assert "validation passed for 12 skill(s)" in capsys.readouterr().out
+    assert "validation passed for 11 skill(s)" in capsys.readouterr().out
 
 
 def test_dispatches_all_read_only_commands(
@@ -99,7 +99,7 @@ def test_executable_runs_outside_repository(repo_root: Path) -> None:
     """Bootstrap support/src regardless of the current working directory."""
     executable = repo_root / "support/bin/skillset"
     result = subprocess.run(
-        [str(executable), "overview", "--name=^python-developer$", "--json"],
+        [str(executable), "overview", "--name=^software-engineer$", "--json"],
         cwd=Path("/tmp"),
         check=False,
         capture_output=True,
@@ -108,4 +108,4 @@ def test_executable_runs_outside_repository(repo_root: Path) -> None:
     )
 
     assert result.returncode == 0
-    assert '"name": "python-developer"' in result.stdout
+    assert '"name": "software-engineer"' in result.stdout

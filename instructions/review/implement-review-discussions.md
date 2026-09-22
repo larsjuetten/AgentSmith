@@ -43,14 +43,14 @@ Map the issue type to the implementing skill:
 
 | Issue type               | Primary skill                      | Supporting             |
 | ------------------------ | ---------------------------------- | ---------------------- |
-| Syntax/parsing error     | (edit directly)                    | code-reviewer (verify) |
+| Syntax/parsing error     | software-engineer                  | -                      |
 | Missing test coverage    | test-engineer                      | language-specific      |
-| Incomplete documentation | tech-writer                        | code-reviewer          |
-| Code quality / refactor  | code-reviewer                      | language-specific      |
-| Security vulnerability   | security-reviewer                  | code-reviewer          |
+| Incomplete documentation | tech-writer                        | software-engineer      |
+| Code quality / refactor  | software-engineer                  | -                      |
+| Security vulnerability   | security-reviewer                  | software-engineer      |
 | Architecture / design    | cloud-architect                    | tech-writer            |
-| Configuration / CI       | devops-engineer                    | language-specific      |
-| Language best practice   | python-developer, cli-developer, … | code-reviewer          |
+| Configuration / CI       | devops-engineer                    | software-engineer      |
+| Language best practice   | software-engineer                  | -                      |
 
 ## Completion and Resolution Policy
 

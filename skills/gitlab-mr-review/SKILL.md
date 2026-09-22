@@ -10,7 +10,7 @@ metadata:
   triggers: gitlab merge request review, code review posting, inline diff comments, review findings staging, discussion thread creation
   scope: review-integration
   output-format: gitlab-discussion-comments
-  related-skills: code-reviewer, gitlab-mr-resolve
+  related-skills: software-engineer, gitlab-mr-resolve
 applyTo:
   - When reviewing a GitLab merge request
   - When posting review findings as MR discussion comments
@@ -38,7 +38,7 @@ reviewing GitLab MRs; the `/gitlab-mr-review` prompt launches it.
 ## What This Skill Does
 
 1. Resolves the target MR (from URL/IID or the current branch).
-2. Delegates diff analysis to the `code-reviewer` skill, applying the
+2. Delegates diff analysis to the `software-engineer` skill, applying the
    **merge-request-guidelines** quality gates.
 3. Stages all findings to `.context/REVIEW.md` in a stable schema.
 4. Presents the findings for user selection (checkboxes).
@@ -79,7 +79,8 @@ Restrict analysis to files in the MR diff:
 git diff <target-branch>...HEAD --name-only
 ```
 
-Run the `code-reviewer` skill over those files and their necessary surrounding context.
+Run the `software-engineer` skill over those files and their necessary
+surrounding context.
 Evaluate against the **merge-request-guidelines** checklist: correctness, tests, clean code,
 security, performance. Assign each finding a severity: **BLOCKING**, **Major**, **Minor**, or
 **Enhancement**. **Missing unit tests for new or changed code, or test coverage below 80%, are
@@ -189,5 +190,5 @@ const isValid =
 
 ## Related Skills
 
-- [code-reviewer](../code-reviewer/SKILL.md) — Analyzes the diff and generates findings.
+- [software-engineer](../software-engineer/SKILL.md) - Analyzes the diff and generates findings.
 - [gitlab-mr-resolve](../gitlab-mr-resolve/SKILL.md) — Implements and resolves posted findings.

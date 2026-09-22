@@ -19,6 +19,7 @@ ALLOWED_DOMAINS = (
     "quality-assurance",
     "review-operations",
     "security",
+    "test-engineering",
 )
 ALLOWED_SCOPES = (
     "backlog-implementation",
@@ -29,6 +30,7 @@ ALLOWED_SCOPES = (
     "review-integration",
     "security-review",
     "skill-implementation",
+    "software-engineering",
     "strategy-and-design",
     "technical-documentation",
     "testing-implementation",
@@ -38,6 +40,7 @@ ALLOWED_OUTPUT_FORMATS = (
     "architecture-documents",
     "audit-report",
     "code",
+    "code-and-review-report",
     "explanatory-markdown",
     "gitlab-discussion-comments",
     "implementation-and-resolution-notes",

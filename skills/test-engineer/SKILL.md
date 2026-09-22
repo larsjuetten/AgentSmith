@@ -11,7 +11,7 @@ metadata:
   triggers: Testing strategy, test automation, pytest, unit testing, integration testing, E2E testing, test coverage, test architecture, flaky tests, security testing
   scope: testing-implementation
   output-format: test-code-and-plans
-  related-skills: code-reviewer, python-developer, security-reviewer
+  related-skills: software-engineer, security-reviewer
 ---
 
 # Test Engineer — Agent Skill & Platform Testing
@@ -58,7 +58,8 @@ This skill tests:
 - Deployment pipelines (smoke tests post-deployment)
 - Cross-skill integration (skill-to-skill communication)
 
-See: [python-developer](../python-developer/SKILL.md) for language patterns, [code-reviewer](../code-reviewer/SKILL.md) for code quality.
+See: [software-engineer](../software-engineer/SKILL.md) for language patterns
+and code quality.
 
 ## Test Architecture
 
@@ -67,10 +68,10 @@ See: [python-developer](../python-developer/SKILL.md) for language patterns, [co
 Test individual functions/methods in isolation.
 
 ```python
-# tests/skills/python_developer/test_skill_loader.py
+# tests/skills/software_engineer/test_skill_loader.py
 import pytest
 from pathlib import Path
-from skills.python_developer.skill_loader import SkillLoader, SkillMetadata
+from skills.software_engineer.skill_loader import SkillLoader, SkillMetadata
 
 @pytest.fixture
 def temp_skills_dir(tmp_path: Path) -> Path:
@@ -78,21 +79,21 @@ def temp_skills_dir(tmp_path: Path) -> Path:
     skills = tmp_path / "skills"
     skills.mkdir()
     
-    # Create python-developer skill
-    python_developer = skills / "python-developer"
-    python_developer.mkdir()
-    (python_developer / "SKILL.md").write_text("""---
-name: python-developer
+    # Create software-engineer skill
+    software_engineer = skills / "software-engineer"
+    software_engineer.mkdir()
+    (software_engineer / "SKILL.md").write_text("""---
+  name: software-engineer
 description: Test skill
 metadata:
   version: "1.0.0"
 ---
-# Python Developer
+# Software Engineer
 """)
     return skills
 
 @pytest.mark.parametrize("skill_name,should_exist", [
-    ("python-developer", True),
+    ("software-engineer", True),
     ("nonexistent", False),
 ])
 def test_skill_loader(temp_skills_dir: Path, skill_name: str, should_exist: bool) -> None:
@@ -145,7 +146,7 @@ def test_skill_discovery_and_execution(executor: SkillExecutor) -> None:
     assert len(skills) > 0
     
     # Execute
-    result = executor.execute(skill_name="python-developer", args={})
+    result = executor.execute(skill_name="software-engineer", args={})
     assert result.exit_code == 0
     assert "success" in result.output.lower()
 
@@ -186,11 +187,11 @@ def test_agent_cli_skill_invocation() -> None:
         text=True,
     )
     assert result.returncode == 0
-    assert "python-developer" in result.stdout
+    assert "software-engineer" in result.stdout
     
     # Invoke skill
     result = subprocess.run(
-        ["agent", "invoke", "python-developer", "--help"],
+        ["agent", "invoke", "software-engineer", "--help"],
         capture_output=True,
         text=True,
     )
@@ -306,6 +307,5 @@ jobs:
 - [pytest-mock](https://pytest-mock.readthedocs.io/) — Fixture for mocking
 - [pytest-benchmark](https://pytest-benchmark.readthedocs.io/) — Performance testing
 - [Coverage.py](https://coverage.readthedocs.io/) — Code coverage measurement
-- [Python Developer skill](../python-developer/SKILL.md) — Language patterns and testing examples
-- [Code Reviewer skill](../code-reviewer/SKILL.md) — Test quality assessment
+- [Software Engineer skill](../software-engineer/SKILL.md) - Language patterns and test quality assessment
 - [Security Reviewer skill](../security-reviewer/SKILL.md) — Security testing patterns

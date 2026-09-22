@@ -11,7 +11,7 @@ metadata:
   triggers: architecture explanation, system design communication, data flow documentation, technical writing, concept translation, documentation review, consistency review
   scope: technical-documentation
   output-format: explanatory-markdown
-  related-skills: requirement-engineer, code-reviewer, cloud-architect
+  related-skills: requirement-engineer, software-engineer, cloud-architect
 argument-hint: "Describe what to write or review, and optionally: target audience and depth (overview/deep-dive)"
 ---
 

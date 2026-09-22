@@ -60,7 +60,7 @@
       ],
       "files": [
         {
-          "digest": "0efb7fedca52c1b54779780e8f360bce688a4ea6bcaa6d0875d466a3d4a41e36",
+          "digest": "62ac1d71e6da4ec5ce8401b6e44cde4350339577abeeccb628aa9084b0a293ac",
           "source": "skills/cli-developer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -104,7 +104,7 @@
             "development",
             "review"
           ],
-          "digest": "a6f7a1ce148112c25d6bcd5b2d4f6df28df63b48a86de89c0a537a945f61e40b",
+          "digest": "6f5b26a7d2b082ccc8389e65466d3b1d2c59283eaceb3f4d1ccda330f57183ee",
           "name": "implement-review-discussions.md",
           "source": "instructions/review/implement-review-discussions.md",
           "target": "references/implement-review-discussions.md"
@@ -114,7 +114,7 @@
             "development",
             "review"
           ],
-          "digest": "06a8e7d59e1180b40bda2be70bec779b5ed122ab6ce0a5652d6589fbeb9699a2",
+          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
           "name": "python.md",
           "source": "instructions/languages/python.md",
           "target": "references/python.md"
@@ -191,118 +191,6 @@
     },
     {
       "categories": [
-        "review"
-      ],
-      "description": "Review agent skill implementations and codebase changes for bugs, security vulnerabilities, performance issues, and architectural alignment. Analyzes code diffs, identifies code smells, produces structured review reports with prioritized, actionable feedback. Use for pull request reviews, code quality audits, security pattern analysis, testing gaps, and architectural concerns.",
-      "domains": [
-        "quality-assurance"
-      ],
-      "files": [
-        {
-          "digest": "56777142fec16187745dab1da8b60db43a08e7cd90058eb164373cf7bba6c3a6",
-          "source": "skills/code-reviewer/SKILL.md",
-          "target": "SKILL.md"
-        }
-      ],
-      "name": "code-reviewer",
-      "references": [
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "c490280db145b0f224fb1db473430a13bfd05717309a1e6dc66771868a82fbd7",
-          "name": "clean-code.md",
-          "source": "instructions/general/clean-code.md",
-          "target": "references/clean-code.md"
-        },
-        {
-          "categories": [
-            "development",
-            "documentation",
-            "engineering",
-            "review"
-          ],
-          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
-          "name": "conventional-commits.md",
-          "source": "instructions/general/conventional-commits.md",
-          "target": "references/conventional-commits.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "9685c72b35c3afeffb6926b7c8fbc57281c51210b6350143f4f5f2e99ff78f19",
-          "name": "golang.md",
-          "source": "instructions/languages/golang.md",
-          "target": "references/golang.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "a6f7a1ce148112c25d6bcd5b2d4f6df28df63b48a86de89c0a537a945f61e40b",
-          "name": "implement-review-discussions.md",
-          "source": "instructions/review/implement-review-discussions.md",
-          "target": "references/implement-review-discussions.md"
-        },
-        {
-          "categories": [
-            "documentation",
-            "review"
-          ],
-          "digest": "03d340dfc878a6c33efd29bc7ea5b3e0f47b1a0f1125c55b42b6811c94e36ced",
-          "name": "markdown-style-guide.md",
-          "source": "instructions/general/markdown-style-guide.md",
-          "target": "references/markdown-style-guide.md"
-        },
-        {
-          "categories": [
-            "review"
-          ],
-          "digest": "af3b35a860a0b4d7926fb8da0de171a20dec7a566e9339f0dc273cc0cb0ba565",
-          "name": "merge-request-guidelines.md",
-          "source": "instructions/review/merge-request-guidelines.md",
-          "target": "references/merge-request-guidelines.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "06a8e7d59e1180b40bda2be70bec779b5ed122ab6ce0a5652d6589fbeb9699a2",
-          "name": "python.md",
-          "source": "instructions/languages/python.md",
-          "target": "references/python.md"
-        },
-        {
-          "categories": [
-            "development",
-            "engineering",
-            "review"
-          ],
-          "digest": "ce8cc43cdb2e13146f0e800d3b7455635c4594c953faadb96f062a220164df25",
-          "name": "shell.md",
-          "source": "instructions/languages/shell.md",
-          "target": "references/shell.md"
-        },
-        {
-          "categories": [
-            "review"
-          ],
-          "digest": "22182c6af21fb4f5ec93d508836186aca0d991f1d0a3b9b15af583708b3aed55",
-          "name": "telecontext-gitlab-workflow.md",
-          "source": "instructions/review/telecontext-gitlab-workflow.md",
-          "target": "references/telecontext-gitlab-workflow.md"
-        }
-      ],
-      "source": "skills/code-reviewer/SKILL.md",
-      "version": "1.1.0"
-    },
-    {
-      "categories": [
         "development",
         "engineering"
       ],
@@ -356,7 +244,7 @@
             "development",
             "review"
           ],
-          "digest": "a6f7a1ce148112c25d6bcd5b2d4f6df28df63b48a86de89c0a537a945f61e40b",
+          "digest": "6f5b26a7d2b082ccc8389e65466d3b1d2c59283eaceb3f4d1ccda330f57183ee",
           "name": "implement-review-discussions.md",
           "source": "instructions/review/implement-review-discussions.md",
           "target": "references/implement-review-discussions.md"
@@ -366,7 +254,7 @@
             "development",
             "review"
           ],
-          "digest": "06a8e7d59e1180b40bda2be70bec779b5ed122ab6ce0a5652d6589fbeb9699a2",
+          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
           "name": "python.md",
           "source": "instructions/languages/python.md",
           "target": "references/python.md"
@@ -397,7 +285,7 @@
       ],
       "files": [
         {
-          "digest": "38aa2d5b3d113a1aae7aefbc9ed67c13ff864f1f5051673418fac3d2805b6b8b",
+          "digest": "2ff115a4d28a0343f7e4fb90d3e9f00fb1063a683915f6b93397398e3114a186",
           "source": "skills/gitlab-mr-resolve/SKILL.md",
           "target": "SKILL.md"
         }
@@ -441,7 +329,7 @@
             "development",
             "review"
           ],
-          "digest": "a6f7a1ce148112c25d6bcd5b2d4f6df28df63b48a86de89c0a537a945f61e40b",
+          "digest": "6f5b26a7d2b082ccc8389e65466d3b1d2c59283eaceb3f4d1ccda330f57183ee",
           "name": "implement-review-discussions.md",
           "source": "instructions/review/implement-review-discussions.md",
           "target": "references/implement-review-discussions.md"
@@ -470,7 +358,7 @@
             "development",
             "review"
           ],
-          "digest": "06a8e7d59e1180b40bda2be70bec779b5ed122ab6ce0a5652d6589fbeb9699a2",
+          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
           "name": "python.md",
           "source": "instructions/languages/python.md",
           "target": "references/python.md"
@@ -509,7 +397,7 @@
       ],
       "files": [
         {
-          "digest": "f7155e7a7d361514e85a3c01ad0b63e37d1899e5e691af708190594ce5b532e7",
+          "digest": "dde4a82fe531dcc397ca2124c11bd9792d65c9d1cbe759729e9c39e8a8dd3183",
           "source": "skills/gitlab-mr-review/SKILL.md",
           "target": "SKILL.md"
         }
@@ -553,7 +441,7 @@
             "development",
             "review"
           ],
-          "digest": "a6f7a1ce148112c25d6bcd5b2d4f6df28df63b48a86de89c0a537a945f61e40b",
+          "digest": "6f5b26a7d2b082ccc8389e65466d3b1d2c59283eaceb3f4d1ccda330f57183ee",
           "name": "implement-review-discussions.md",
           "source": "instructions/review/implement-review-discussions.md",
           "target": "references/implement-review-discussions.md"
@@ -582,7 +470,7 @@
             "development",
             "review"
           ],
-          "digest": "06a8e7d59e1180b40bda2be70bec779b5ed122ab6ce0a5652d6589fbeb9699a2",
+          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
           "name": "python.md",
           "source": "instructions/languages/python.md",
           "target": "references/python.md"
@@ -609,90 +497,6 @@
         }
       ],
       "source": "skills/gitlab-mr-review/SKILL.md",
-      "version": "1.1.0"
-    },
-    {
-      "categories": [
-        "development"
-      ],
-      "description": "Build type-safe, production-ready Python 3.11+ skills and agent utilities. Generates type-annotated code with mypy strict mode, pytest suites with >90% coverage, and validates with black/ruff. Use for implementing skill logic, CLI tools, data processing, async operations, and agent automation.",
-      "domains": [
-        "development"
-      ],
-      "files": [
-        {
-          "digest": "ddbf42e191cfd50453dfa66433d4e2fb25bd862291c87a5758914e042e806175",
-          "source": "skills/python-developer/SKILL.md",
-          "target": "SKILL.md"
-        }
-      ],
-      "name": "python-developer",
-      "references": [
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "c490280db145b0f224fb1db473430a13bfd05717309a1e6dc66771868a82fbd7",
-          "name": "clean-code.md",
-          "source": "instructions/general/clean-code.md",
-          "target": "references/clean-code.md"
-        },
-        {
-          "categories": [
-            "development",
-            "documentation",
-            "engineering",
-            "review"
-          ],
-          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
-          "name": "conventional-commits.md",
-          "source": "instructions/general/conventional-commits.md",
-          "target": "references/conventional-commits.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "9685c72b35c3afeffb6926b7c8fbc57281c51210b6350143f4f5f2e99ff78f19",
-          "name": "golang.md",
-          "source": "instructions/languages/golang.md",
-          "target": "references/golang.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "a6f7a1ce148112c25d6bcd5b2d4f6df28df63b48a86de89c0a537a945f61e40b",
-          "name": "implement-review-discussions.md",
-          "source": "instructions/review/implement-review-discussions.md",
-          "target": "references/implement-review-discussions.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "06a8e7d59e1180b40bda2be70bec779b5ed122ab6ce0a5652d6589fbeb9699a2",
-          "name": "python.md",
-          "source": "instructions/languages/python.md",
-          "target": "references/python.md"
-        },
-        {
-          "categories": [
-            "development",
-            "engineering",
-            "review"
-          ],
-          "digest": "ce8cc43cdb2e13146f0e800d3b7455635c4594c953faadb96f062a220164df25",
-          "name": "shell.md",
-          "source": "instructions/languages/shell.md",
-          "target": "references/shell.md"
-        }
-      ],
-      "source": "skills/python-developer/SKILL.md",
       "version": "1.1.0"
     },
     {
@@ -748,7 +552,7 @@
       ],
       "files": [
         {
-          "digest": "012ce55a86c97dcd1bbe1abca848202e0bafd2bc0bd8fcff30a0a50329afd83c",
+          "digest": "e6a236763f3a13bb7ee2bbf398708f822376f46e5bbcc7f7d622666c90c73175",
           "source": "skills/security-reviewer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -792,7 +596,7 @@
             "development",
             "review"
           ],
-          "digest": "a6f7a1ce148112c25d6bcd5b2d4f6df28df63b48a86de89c0a537a945f61e40b",
+          "digest": "6f5b26a7d2b082ccc8389e65466d3b1d2c59283eaceb3f4d1ccda330f57183ee",
           "name": "implement-review-discussions.md",
           "source": "instructions/review/implement-review-discussions.md",
           "target": "references/implement-review-discussions.md"
@@ -821,7 +625,7 @@
             "development",
             "review"
           ],
-          "digest": "06a8e7d59e1180b40bda2be70bec779b5ed122ab6ce0a5652d6589fbeb9699a2",
+          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
           "name": "python.md",
           "source": "instructions/languages/python.md",
           "target": "references/python.md"
@@ -852,6 +656,121 @@
     },
     {
       "categories": [
+        "development",
+        "review"
+      ],
+      "description": "Build and review production software across supported languages. Use for feature implementation, debugging, refactoring, pull request review, code quality audits, architecture assessment, performance analysis, and testing strategy.",
+      "domains": [
+        "development",
+        "quality-assurance",
+        "test-engineering"
+      ],
+      "files": [
+        {
+          "digest": "a57d3acf089ee6cec209187b74cbfefa77fb1e021a82f4243805ac75de1e04c7",
+          "source": "skills/software-engineer/SKILL.md",
+          "target": "SKILL.md"
+        }
+      ],
+      "name": "software-engineer",
+      "references": [
+        {
+          "categories": [
+            "development",
+            "review"
+          ],
+          "digest": "c490280db145b0f224fb1db473430a13bfd05717309a1e6dc66771868a82fbd7",
+          "name": "clean-code.md",
+          "source": "instructions/general/clean-code.md",
+          "target": "references/clean-code.md"
+        },
+        {
+          "categories": [
+            "development",
+            "documentation",
+            "engineering",
+            "review"
+          ],
+          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
+          "name": "conventional-commits.md",
+          "source": "instructions/general/conventional-commits.md",
+          "target": "references/conventional-commits.md"
+        },
+        {
+          "categories": [
+            "development",
+            "review"
+          ],
+          "digest": "9685c72b35c3afeffb6926b7c8fbc57281c51210b6350143f4f5f2e99ff78f19",
+          "name": "golang.md",
+          "source": "instructions/languages/golang.md",
+          "target": "references/golang.md"
+        },
+        {
+          "categories": [
+            "development",
+            "review"
+          ],
+          "digest": "6f5b26a7d2b082ccc8389e65466d3b1d2c59283eaceb3f4d1ccda330f57183ee",
+          "name": "implement-review-discussions.md",
+          "source": "instructions/review/implement-review-discussions.md",
+          "target": "references/implement-review-discussions.md"
+        },
+        {
+          "categories": [
+            "documentation",
+            "review"
+          ],
+          "digest": "03d340dfc878a6c33efd29bc7ea5b3e0f47b1a0f1125c55b42b6811c94e36ced",
+          "name": "markdown-style-guide.md",
+          "source": "instructions/general/markdown-style-guide.md",
+          "target": "references/markdown-style-guide.md"
+        },
+        {
+          "categories": [
+            "review"
+          ],
+          "digest": "af3b35a860a0b4d7926fb8da0de171a20dec7a566e9339f0dc273cc0cb0ba565",
+          "name": "merge-request-guidelines.md",
+          "source": "instructions/review/merge-request-guidelines.md",
+          "target": "references/merge-request-guidelines.md"
+        },
+        {
+          "categories": [
+            "development",
+            "review"
+          ],
+          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
+          "name": "python.md",
+          "source": "instructions/languages/python.md",
+          "target": "references/python.md"
+        },
+        {
+          "categories": [
+            "development",
+            "engineering",
+            "review"
+          ],
+          "digest": "ce8cc43cdb2e13146f0e800d3b7455635c4594c953faadb96f062a220164df25",
+          "name": "shell.md",
+          "source": "instructions/languages/shell.md",
+          "target": "references/shell.md"
+        },
+        {
+          "categories": [
+            "review"
+          ],
+          "digest": "22182c6af21fb4f5ec93d508836186aca0d991f1d0a3b9b15af583708b3aed55",
+          "name": "telecontext-gitlab-workflow.md",
+          "source": "instructions/review/telecontext-gitlab-workflow.md",
+          "target": "references/telecontext-gitlab-workflow.md"
+        }
+      ],
+      "source": "skills/software-engineer/SKILL.md",
+      "version": "1.0.0"
+    },
+    {
+      "categories": [
         "documentation",
         "review"
       ],
@@ -861,7 +780,7 @@
       ],
       "files": [
         {
-          "digest": "35c6dc91a559d14c9f837c608647192a1572f54a4b0f21d4cb1a319fb032e5fd",
+          "digest": "de04c16fea4f148f9ab5910d9378f6c5ea0f37555b7a8490486c33c5a3c8c3f0",
           "source": "skills/tech-writer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -905,7 +824,7 @@
             "development",
             "review"
           ],
-          "digest": "a6f7a1ce148112c25d6bcd5b2d4f6df28df63b48a86de89c0a537a945f61e40b",
+          "digest": "6f5b26a7d2b082ccc8389e65466d3b1d2c59283eaceb3f4d1ccda330f57183ee",
           "name": "implement-review-discussions.md",
           "source": "instructions/review/implement-review-discussions.md",
           "target": "references/implement-review-discussions.md"
@@ -934,7 +853,7 @@
             "development",
             "review"
           ],
-          "digest": "06a8e7d59e1180b40bda2be70bec779b5ed122ab6ce0a5652d6589fbeb9699a2",
+          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
           "name": "python.md",
           "source": "instructions/languages/python.md",
           "target": "references/python.md"
@@ -974,7 +893,7 @@
       ],
       "files": [
         {
-          "digest": "a762b97d68be84118b4f0a506ac9e9c88bce117ec9c5541e9e0038b5e934353d",
+          "digest": "2989a894d2870048463c6edc9c585217c2441afc0e5dec9a9d66ec5f8bb4a8ba",
           "source": "skills/test-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -1018,7 +937,7 @@
             "development",
             "review"
           ],
-          "digest": "a6f7a1ce148112c25d6bcd5b2d4f6df28df63b48a86de89c0a537a945f61e40b",
+          "digest": "6f5b26a7d2b082ccc8389e65466d3b1d2c59283eaceb3f4d1ccda330f57183ee",
           "name": "implement-review-discussions.md",
           "source": "instructions/review/implement-review-discussions.md",
           "target": "references/implement-review-discussions.md"
@@ -1047,7 +966,7 @@
             "development",
             "review"
           ],
-          "digest": "06a8e7d59e1180b40bda2be70bec779b5ed122ab6ce0a5652d6589fbeb9699a2",
+          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
           "name": "python.md",
           "source": "instructions/languages/python.md",
           "target": "references/python.md"
@@ -1077,5 +996,5 @@
       "version": "1.1.0"
     }
   ],
-  "skillsetVersion": "2.0.0"
+  "skillsetVersion": "3.0.0"
 }
