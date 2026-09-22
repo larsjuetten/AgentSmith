@@ -242,8 +242,6 @@ Embed Telecontext-Gitlab calls in agent prompts to:
 3. **Knowledge capture** — Document findings directly in MR for team visibility
 4. **Automation** — Trigger related issue creation or label updates
 
-See the `/gitlab-mr-review` prompt for a complete code review template that stages findings and uses this MCP to post them.
-
 ## API Reference
 
 Complete Telecontext-Gitlab MCP tool reference: https://telecontext.telekom.net/mcp

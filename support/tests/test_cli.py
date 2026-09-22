@@ -66,7 +66,7 @@ def test_lock_rejects_check_with_version(repo_root: Path) -> None:
 def test_validate_command(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Validate source metadata and report the locked skill count."""
     assert run(["validate"], repo_root) == 0
-    assert "validation passed for 11 skill(s)" in capsys.readouterr().out
+    assert "validation passed for 9 skill(s)" in capsys.readouterr().out
 
 
 def test_dispatches_all_read_only_commands(

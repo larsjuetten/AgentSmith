@@ -8,9 +8,8 @@ categories:
 # Implement Review Discussion Findings
 
 Reference for resolving code review feedback from GitLab merge request discussions. The
-operational workflow lives in the `gitlab-mr-resolve` skill and the `/gitlab-mr-resolve`
-prompt; this instruction defines the **criticality levels**, the **skill mapping**, and the
-**resolution policy** those workflows depend on. See the **telecontext-gitlab-workflow**
+This instruction defines the **criticality levels**, the **skill mapping**, and the
+**resolution policy** for those workflows. See the **telecontext-gitlab-workflow**
 instructions for the MCP API reference.
 
 ## Criticality Levels
@@ -70,6 +69,3 @@ resolution once the fix is confirmed.
 ## Related Resources
 
 - the **telecontext-gitlab-workflow** instructions — MCP API reference
-- the `gitlab-mr-resolve` skill — resolution workflow
-- the `gitlab-mr-review` skill — produces the discussions this workflow resolves
-- the `/gitlab-mr-resolve` prompt — launcher for the resolution workflow

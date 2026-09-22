@@ -21,8 +21,8 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     validate_lock(repo_root, repo_root / "skillset.lock")
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert lock.skillset_version == "4.0.0"
-    assert len(lock.skills) == 11
+    assert lock.skillset_version == "5.0.0"
+    assert len(lock.skills) == 9
     assert [skill.name for skill in lock.skills] == sorted(
         skill.name for skill in lock.skills
     )
