@@ -34,7 +34,7 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
 
 
 def test_category_intersection_resolves_references(repo_root: Path) -> None:
-    """Include instructions sharing at least one skill category."""
+    """Include references sharing at least one skill category."""
     lock = build_lock(repo_root, "5.0.0")
     software_engineer = next(
         skill for skill in lock.skills if skill.name == "software-engineer"

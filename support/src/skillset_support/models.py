@@ -8,8 +8,8 @@ from typing import Any
 
 
 @dataclass(frozen=True)
-class Instruction:
-    """A validated source instruction."""
+class Reference:
+    """A validated source reference."""
 
     path: Path
     source: str

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .errors import SkillsetError
 from .frontmatter import parse_frontmatter
-from .models import Instruction, Lock, LockedFile, LockedReference, LockedSkill, Skill
+from .models import Lock, LockedFile, LockedReference, LockedSkill, Reference, Skill
 
 ALLOWED_CATEGORIES = (
     "coding-clean-code",
@@ -98,9 +98,9 @@ def _validate_category_links(path: Path, categories: tuple[str, ...]) -> None:
         )
 
 
-def discover_instructions(root: Path) -> tuple[Instruction, ...]:
+def discover_references(root: Path) -> tuple[Reference, ...]:
     """Discover and validate all reference Markdown files."""
-    instructions: list[Instruction] = []
+    references: list[Reference] = []
     seen_targets: dict[str, Path] = {}
     for path in sorted((root / "references").rglob("*.md")):
         metadata = parse_frontmatter(path)
@@ -122,8 +122,8 @@ def discover_instructions(root: Path) -> tuple[Instruction, ...]:
                 f"reference basename collision for '{path.name}': {path} and {previous}"
             )
         seen_targets[path.name] = path
-        instructions.append(
-            Instruction(
+        references.append(
+            Reference(
                 path=path,
                 source=_relative(path, root),
                 name=path.name,
@@ -131,12 +131,10 @@ def discover_instructions(root: Path) -> tuple[Instruction, ...]:
                 categories=categories,
             )
         )
-    return tuple(instructions)
+    return tuple(references)
 
 
-def discover_skills(
-    root: Path, instructions: tuple[Instruction, ...]
-) -> tuple[Skill, ...]:
+def discover_skills(root: Path, references: tuple[Reference, ...]) -> tuple[Skill, ...]:
     """Discover and validate all source skill directories."""
     skills_root = root / "skills"
     for entry in sorted(skills_root.iterdir()):
@@ -149,7 +147,7 @@ def discover_skills(
 
     skills: list[Skill] = []
     seen_names: set[str] = set()
-    instruction_names = {instruction.name for instruction in instructions}
+    reference_names = {reference.name for reference in references}
     category_names = {f"{category}.md" for category in ALLOWED_CATEGORIES}
     for path in sorted(skills_root.glob("*/SKILL.md")):
         metadata = parse_frontmatter(path)
@@ -202,9 +200,7 @@ def discover_skills(
             for item in (path.parent / "references").glob("*")
             if item.exists()
         }
-        collision = sorted(
-            source_reference_names & (instruction_names | category_names)
-        )
+        collision = sorted(source_reference_names & (reference_names | category_names))
         if collision:
             message = (
                 f"{path}: source file collides with generated reference "
@@ -226,10 +222,10 @@ def discover_skills(
     return tuple(skills)
 
 
-def validate_sources(root: Path) -> tuple[tuple[Skill, ...], tuple[Instruction, ...]]:
+def validate_sources(root: Path) -> tuple[tuple[Skill, ...], tuple[Reference, ...]]:
     """Validate and return the complete source catalog."""
-    instructions = discover_instructions(root)
-    return discover_skills(root, instructions), instructions
+    references = discover_references(root)
+    return discover_skills(root, references), references
 
 
 def digest(path: Path) -> str:
@@ -241,7 +237,7 @@ def build_lock(root: Path, skillset_version: str) -> Lock:
     """Build a deterministic lock snapshot from validated source metadata."""
     if not SEMANTIC_VERSION.fullmatch(skillset_version):
         raise SkillsetError(f"invalid skill-set semantic version: {skillset_version}")
-    skills, instructions = validate_sources(root)
+    skills, references = validate_sources(root)
     locked_skills: list[LockedSkill] = []
     for skill in skills:
         files = tuple(
@@ -254,16 +250,16 @@ def build_lock(root: Path, skillset_version: str) -> Lock:
                 item for item in skill.path.parent.rglob("*") if item.is_file()
             )
         )
-        references = tuple(
+        locked_references = tuple(
             LockedReference(
-                source=instruction.source,
-                target=f"references/{instruction.name}",
-                digest=digest(instruction.path),
-                name=instruction.name,
-                categories=instruction.categories,
+                source=reference.source,
+                target=f"references/{reference.name}",
+                digest=digest(reference.path),
+                name=reference.name,
+                categories=reference.categories,
             )
-            for instruction in instructions
-            if set(skill.categories) & set(instruction.categories)
+            for reference in references
+            if set(skill.categories) & set(reference.categories)
         )
         locked_skills.append(
             LockedSkill(
@@ -274,7 +270,9 @@ def build_lock(root: Path, skillset_version: str) -> Lock:
                 domains=skill.domains,
                 categories=skill.categories,
                 files=tuple(sorted(files, key=lambda item: item.target)),
-                references=tuple(sorted(references, key=lambda item: item.target)),
+                references=tuple(
+                    sorted(locked_references, key=lambda item: item.target)
+                ),
             )
         )
     return Lock(
