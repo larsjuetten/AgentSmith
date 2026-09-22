@@ -60,15 +60,15 @@ manually. Its schema is:
   "categories": ["development", "documentation", "engineering", "review"],
   "skills": [
     {
-      "name": "python-developer",
-      "version": "1.1.0",
+      "name": "software-engineer",
+      "version": "1.0.0",
       "description": "...",
-      "source": "skills/python-developer/SKILL.md",
-      "domains": ["development"],
-      "categories": ["development"],
+      "source": "skills/software-engineer/SKILL.md",
+      "domains": ["development", "quality-assurance", "test-engineering"],
+      "categories": ["development", "review"],
       "files": [
         {
-          "source": "skills/python-developer/SKILL.md",
+          "source": "skills/software-engineer/SKILL.md",
           "target": "SKILL.md",
           "digest": "<sha256>"
         }
@@ -157,7 +157,7 @@ support/bin/skillset install
 Install a selection:
 
 ```bash
-support/bin/skillset install --name '^python-developer$'
+support/bin/skillset install --name '^software-engineer$'
 support/bin/skillset install --category '^review$'
 ```
 
