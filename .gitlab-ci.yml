@@ -1,15 +1,26 @@
 skillset_validation:
   stage: test
-  image: debian:bookworm-slim
+  image: python:3.12-slim
   before_script:
-    - apt-get update
-    - apt-get install --yes --no-install-recommends bats jq perl shellcheck
+    - python -m pip install --disable-pip-version-check -e '.[dev]'
   script:
-    - scripts/update-skillset-lock.sh --check
-    - shellcheck scripts/*.sh scripts/lib/*.sh
-    - bats tests/catalog.bats tests/installer.bats
-    - scripts/installer.sh overview --json | jq --exit-status '.status == "current"'
-    - scripts/validate-markdown-links.sh
+    - support/bin/skillset lock --check
+    - ruff format --check support/src support/tests support/bin/skillset
+    - ruff check support/src support/tests support/bin/skillset
+    - mypy --strict support/src
+    - support/bin/skillset overview --json
+    - support/bin/skillset validate-links
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "main"'
+
+skillset_tests:
+  stage: test
+  image: python:3.12-slim
+  before_script:
+    - python -m pip install --disable-pip-version-check -e '.[dev]'
+  script:
+    - pytest
+  rules:
+    - changes:
+        - 'support/**/*'
