@@ -4,7 +4,7 @@ description: Design cloud architectures for agent platform deployment and multi-
 metadata:
   version: "1.1.1"
   domain:
-    - infrastructure
+    - infrastructure-provisioning
   categories:
     - documentation
     - engineering

@@ -4,7 +4,7 @@ description: Build command-line interfaces for agent skill deployment and platfo
 metadata:
   version: "1.1.0"
   domain:
-    - development
+    - software-engineering
   categories:
     - development
   triggers: CLI tool building, argument parsing, interactive prompts, shell completions, agent tooling, deployment automation

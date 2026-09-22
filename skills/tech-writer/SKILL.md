@@ -4,7 +4,7 @@ description: "Explain and review complex technical relationships, architectures,
 metadata:
   version: "1.2.0"
   domain:
-    - documentation
+    - technical-documentation
   categories:
     - documentation
     - review

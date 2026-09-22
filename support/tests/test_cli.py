@@ -60,7 +60,7 @@ def test_expected_command_failure_exits_one(
 def test_lock_rejects_check_with_version(repo_root: Path) -> None:
     """Reject incompatible lock options without modifying the lock."""
     with pytest.raises(UsageError, match="--check cannot be combined"):
-        run(["lock", "--check", "--version", "3.0.0"], repo_root)
+        run(["lock", "--check", "--version", "4.0.0"], repo_root)
 
 
 def test_validate_command(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:

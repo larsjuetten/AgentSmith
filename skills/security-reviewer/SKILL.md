@@ -4,7 +4,7 @@ description: Audit agent platform code and infrastructure for security vulnerabi
 metadata:
   version: "1.1.1"
   domain:
-    - security
+    - security-engineering
   categories:
     - review
   triggers: Security audit, vulnerability assessment, SAST, secret scanning, compliance review, DevSecOps, penetration testing, security patterns

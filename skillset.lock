@@ -56,11 +56,11 @@
       ],
       "description": "Build command-line interfaces for agent skill deployment and platform tooling. Creates argument parsing, interactive prompts, progress indicators, and shell completion scripts. Use for agent CLI tools, deployment automation, interactive skill discovery, configuration management, and cross-platform terminal applications using Go (primary), Python, or shell.",
       "domains": [
-        "development"
+        "software-engineering"
       ],
       "files": [
         {
-          "digest": "62ac1d71e6da4ec5ce8401b6e44cde4350339577abeeccb628aa9084b0a293ac",
+          "digest": "95578d66fa2aec71faa306d6ab22b5a9e35d56c573af3a89c01ee91233208819",
           "source": "skills/cli-developer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -141,11 +141,11 @@
       ],
       "description": "Design cloud architectures for agent platform deployment and multi-region strategy. Creates AWS/Azure/GCP infrastructure plans, cost optimization strategies, disaster recovery designs, and multi-cloud deployment patterns. Use for cloud architecture decisions, migration planning, cost analysis, security posture, scalability design, and multi-region resilience.",
       "domains": [
-        "infrastructure"
+        "infrastructure-provisioning"
       ],
       "files": [
         {
-          "digest": "39aeacff0d6da4c34080e2009b425488d9c4055c41f88d2c687cee80bf13b96e",
+          "digest": "ea2cab3b5d6cf46e8ee3c37dde595aea345d5261b25958fe8d528697ca3224b3",
           "source": "skills/cloud-architect/SKILL.md",
           "target": "SKILL.md"
         }
@@ -196,11 +196,11 @@
       ],
       "description": "Design and implement CI/CD pipelines, containerization, Kubernetes workloads, and infrastructure for agent deployment. Creates Dockerfiles, CI workflows, Helm charts, secure Kubernetes manifests, and Terraform configurations. Use for deployment automation, GitOps, RBAC, NetworkPolicies, Pod Security Standards, incident response, multi-cluster operations, and platform engineering.",
       "domains": [
-        "infrastructure"
+        "infrastructure-provisioning"
       ],
       "files": [
         {
-          "digest": "3db7c5a4ae4c703905305df699fe8eb48295cedeae7e2c96fb8a6631b8a3fdf7",
+          "digest": "d94911b9c3ca74a321e8054d4062d5c150c5b54881b15b292c73475cb0733b8e",
           "source": "skills/devops-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -548,11 +548,11 @@
       ],
       "description": "Audit agent platform code and infrastructure for security vulnerabilities, compliance gaps, and risk exposure. Identifies injection flaws, credential exposure, weak authentication, policy violations, and produces structured vulnerability reports with severity ratings and remediation guidance. Use for security audits, vulnerability assessment, supply chain security, secrets scanning, compliance reviews, and DevSecOps practices.",
       "domains": [
-        "security"
+        "security-engineering"
       ],
       "files": [
         {
-          "digest": "e6a236763f3a13bb7ee2bbf398708f822376f46e5bbcc7f7d622666c90c73175",
+          "digest": "5ea25ba7d817207ae5b4f68bcda31e9ee4087556aab0d1184c669f349d8709dc",
           "source": "skills/security-reviewer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -661,13 +661,13 @@
       ],
       "description": "Build and review production software across supported languages. Use for feature implementation, debugging, refactoring, pull request review, code quality audits, architecture assessment, performance analysis, and testing strategy.",
       "domains": [
-        "development",
         "quality-assurance",
+        "software-engineering",
         "test-engineering"
       ],
       "files": [
         {
-          "digest": "a57d3acf089ee6cec209187b74cbfefa77fb1e021a82f4243805ac75de1e04c7",
+          "digest": "d0aaa4089497de313c1174a5181e6334c2030f26354c58dc7d0b692f3e9b4047",
           "source": "skills/software-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -776,11 +776,11 @@
       ],
       "description": "Explain and review complex technical relationships, architectures, and systems in clear, perceivable prose. Supports write and review flows with explicit naming, wording, and diagram-to-text consistency checks.",
       "domains": [
-        "documentation"
+        "technical-documentation"
       ],
       "files": [
         {
-          "digest": "de04c16fea4f148f9ab5910d9378f6c5ea0f37555b7a8490486c33c5a3c8c3f0",
+          "digest": "4cb0f47ffba61e589f89639492cfcfc3652e34d4933d198b6fb7df6efab53320",
           "source": "skills/tech-writer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -996,5 +996,5 @@
       "version": "1.1.0"
     }
   ],
-  "skillsetVersion": "3.0.0"
+  "skillsetVersion": "4.0.0"
 }

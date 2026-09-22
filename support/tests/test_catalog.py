@@ -21,7 +21,7 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     validate_lock(repo_root, repo_root / "skillset.lock")
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert lock.skillset_version == "3.0.0"
+    assert lock.skillset_version == "4.0.0"
     assert len(lock.skills) == 11
     assert [skill.name for skill in lock.skills] == sorted(
         skill.name for skill in lock.skills
@@ -35,7 +35,7 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
 
 def test_category_intersection_resolves_references(repo_root: Path) -> None:
     """Include instructions sharing at least one skill category."""
-    lock = build_lock(repo_root, "3.0.0")
+    lock = build_lock(repo_root, "4.0.0")
     software_engineer = next(
         skill for skill in lock.skills if skill.name == "software-engineer"
     )
@@ -43,8 +43,8 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
 
     assert software_engineer.categories == ("development", "review")
     assert software_engineer.domains == (
-        "development",
         "quality-assurance",
+        "software-engineering",
         "test-engineering",
     )
     assert "clean-code.md" in references

@@ -64,7 +64,7 @@ manually. Its schema is:
       "version": "1.0.0",
       "description": "...",
       "source": "skills/software-engineer/SKILL.md",
-      "domains": ["development", "quality-assurance", "test-engineering"],
+      "domains": ["quality-assurance", "software-engineering", "test-engineering"],
       "categories": ["development", "review"],
       "files": [
         {

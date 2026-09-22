@@ -12,13 +12,13 @@ from .models import Instruction, Lock, LockedFile, LockedReference, LockedSkill,
 
 ALLOWED_CATEGORIES = ("development", "documentation", "engineering", "review")
 ALLOWED_DOMAINS = (
-    "development",
-    "documentation",
-    "infrastructure",
+    "infrastructure-provisioning",
     "product-management",
     "quality-assurance",
     "review-operations",
-    "security",
+    "security-engineering",
+    "software-engineering",
+    "technical-documentation",
     "test-engineering",
 )
 ALLOWED_SCOPES = (

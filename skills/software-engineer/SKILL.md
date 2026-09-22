@@ -4,8 +4,8 @@ description: Build and review production software across supported languages. Us
 metadata:
   version: "1.0.0"
   domain:
-    - development
     - quality-assurance
+    - software-engineering
     - test-engineering
   categories:
     - development

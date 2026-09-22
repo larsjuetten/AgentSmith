@@ -4,7 +4,7 @@ description: Design and implement CI/CD pipelines, containerization, Kubernetes 
 metadata:
   version: "1.2.0"
   domain:
-    - infrastructure
+    - infrastructure-provisioning
   categories:
     - development
     - engineering
