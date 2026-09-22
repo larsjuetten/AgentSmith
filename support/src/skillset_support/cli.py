@@ -23,7 +23,7 @@ def repository_root() -> Path:
     """Return the repository root containing the support directory."""
     candidates = (Path.cwd(), Path(__file__).resolve().parents[3])
     for candidate in candidates:
-        if all((candidate / name).exists() for name in ("skills", "instructions")):
+        if all((candidate / name).exists() for name in ("skills", "references")):
             return candidate
     raise SkillsetError("cannot locate a skill-set repository")
 

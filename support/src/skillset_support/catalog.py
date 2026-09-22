@@ -1,4 +1,4 @@
-"""Discover and validate source skills and shared instructions."""
+"""Discover and validate source skills and shared references."""
 
 from __future__ import annotations
 
@@ -99,10 +99,10 @@ def _validate_category_links(path: Path, categories: tuple[str, ...]) -> None:
 
 
 def discover_instructions(root: Path) -> tuple[Instruction, ...]:
-    """Discover and validate all instruction Markdown files."""
+    """Discover and validate all reference Markdown files."""
     instructions: list[Instruction] = []
     seen_targets: dict[str, Path] = {}
-    for path in sorted((root / "instructions").rglob("*.md")):
+    for path in sorted((root / "references").rglob("*.md")):
         metadata = parse_frontmatter(path)
         description = metadata.scalar("description")
         categories = metadata.items("categories")

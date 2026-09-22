@@ -38,7 +38,7 @@
           ],
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
-          "source": "instructions/general/conventional-commits.md",
+          "source": "references/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         },
         {
@@ -49,7 +49,7 @@
           ],
           "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
-          "source": "instructions/general/markdown-style-guide.md",
+          "source": "references/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         }
       ],
@@ -83,7 +83,7 @@
           ],
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
-          "source": "instructions/general/clean-code.md",
+          "source": "references/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
@@ -92,7 +92,7 @@
           ],
           "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
           "name": "golang.md",
-          "source": "instructions/languages/golang.md",
+          "source": "references/languages/golang.md",
           "target": "references/golang.md"
         },
         {
@@ -101,7 +101,7 @@
           ],
           "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
           "name": "python.md",
-          "source": "instructions/languages/python.md",
+          "source": "references/languages/python.md",
           "target": "references/python.md"
         },
         {
@@ -110,7 +110,7 @@
           ],
           "digest": "043a758a434ac6a48a6ab79467907e0d323504bb883060416c9aae2806288a1e",
           "name": "shell.md",
-          "source": "instructions/languages/shell.md",
+          "source": "references/languages/shell.md",
           "target": "references/shell.md"
         }
       ],
@@ -143,7 +143,7 @@
           ],
           "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
-          "source": "instructions/general/markdown-style-guide.md",
+          "source": "references/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         }
       ],
@@ -183,7 +183,7 @@
           ],
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
-          "source": "instructions/general/clean-code.md",
+          "source": "references/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
@@ -192,7 +192,7 @@
           ],
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
-          "source": "instructions/general/conventional-commits.md",
+          "source": "references/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         },
         {
@@ -201,7 +201,7 @@
           ],
           "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
           "name": "golang.md",
-          "source": "instructions/languages/golang.md",
+          "source": "references/languages/golang.md",
           "target": "references/golang.md"
         },
         {
@@ -212,7 +212,7 @@
           ],
           "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
-          "source": "instructions/general/markdown-style-guide.md",
+          "source": "references/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         },
         {
@@ -221,7 +221,7 @@
           ],
           "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
           "name": "python.md",
-          "source": "instructions/languages/python.md",
+          "source": "references/languages/python.md",
           "target": "references/python.md"
         },
         {
@@ -230,7 +230,7 @@
           ],
           "digest": "043a758a434ac6a48a6ab79467907e0d323504bb883060416c9aae2806288a1e",
           "name": "shell.md",
-          "source": "instructions/languages/shell.md",
+          "source": "references/languages/shell.md",
           "target": "references/shell.md"
         }
       ],
@@ -263,7 +263,7 @@
           ],
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
-          "source": "instructions/general/clean-code.md",
+          "source": "references/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
@@ -272,7 +272,7 @@
           ],
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
-          "source": "instructions/general/conventional-commits.md",
+          "source": "references/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         },
         {
@@ -283,7 +283,7 @@
           ],
           "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
-          "source": "instructions/general/markdown-style-guide.md",
+          "source": "references/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         }
       ],
@@ -316,7 +316,7 @@
           ],
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
-          "source": "instructions/general/clean-code.md",
+          "source": "references/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
@@ -325,7 +325,7 @@
           ],
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
-          "source": "instructions/general/conventional-commits.md",
+          "source": "references/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         },
         {
@@ -336,7 +336,7 @@
           ],
           "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
-          "source": "instructions/general/markdown-style-guide.md",
+          "source": "references/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         }
       ],
@@ -375,7 +375,7 @@
           ],
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
-          "source": "instructions/general/clean-code.md",
+          "source": "references/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
@@ -384,7 +384,7 @@
           ],
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
-          "source": "instructions/general/conventional-commits.md",
+          "source": "references/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         },
         {
@@ -393,7 +393,7 @@
           ],
           "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
           "name": "golang.md",
-          "source": "instructions/languages/golang.md",
+          "source": "references/languages/golang.md",
           "target": "references/golang.md"
         },
         {
@@ -404,7 +404,7 @@
           ],
           "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
-          "source": "instructions/general/markdown-style-guide.md",
+          "source": "references/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         },
         {
@@ -413,7 +413,7 @@
           ],
           "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
           "name": "python.md",
-          "source": "instructions/languages/python.md",
+          "source": "references/languages/python.md",
           "target": "references/python.md"
         },
         {
@@ -422,7 +422,7 @@
           ],
           "digest": "043a758a434ac6a48a6ab79467907e0d323504bb883060416c9aae2806288a1e",
           "name": "shell.md",
-          "source": "instructions/languages/shell.md",
+          "source": "references/languages/shell.md",
           "target": "references/shell.md"
         }
       ],
@@ -457,7 +457,7 @@
           ],
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
-          "source": "instructions/general/clean-code.md",
+          "source": "references/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
@@ -466,7 +466,7 @@
           ],
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
-          "source": "instructions/general/conventional-commits.md",
+          "source": "references/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         },
         {
@@ -477,7 +477,7 @@
           ],
           "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
-          "source": "instructions/general/markdown-style-guide.md",
+          "source": "references/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         },
         {
@@ -486,7 +486,7 @@
           ],
           "digest": "5a16549ad6956c3f0d54c361b12a7c46348cfaa58b00378cfcc7543e6495e1f0",
           "name": "merge-request-guidelines.md",
-          "source": "instructions/review/merge-request-guidelines.md",
+          "source": "references/review/merge-request-guidelines.md",
           "target": "references/merge-request-guidelines.md"
         }
       ],
@@ -520,7 +520,7 @@
           ],
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
-          "source": "instructions/general/clean-code.md",
+          "source": "references/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
@@ -529,7 +529,7 @@
           ],
           "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
           "name": "python.md",
-          "source": "instructions/languages/python.md",
+          "source": "references/languages/python.md",
           "target": "references/python.md"
         }
       ],

@@ -85,7 +85,7 @@ def test_dispatches_all_read_only_commands(
 
 def test_lock_command_writes_requested_version(repo_root: Path, tmp_path: Path) -> None:
     """Generate a requested version and increment it atomically."""
-    for name in ("skills", "instructions"):
+    for name in ("skills", "references"):
         shutil.copytree(repo_root / name, tmp_path / name)
     shutil.copy2(repo_root / "skillset.lock", tmp_path / "skillset.lock")
 

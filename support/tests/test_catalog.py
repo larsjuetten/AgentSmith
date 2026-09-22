@@ -64,7 +64,7 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
 
 def test_lock_validation_detects_source_drift(repo_root: Path, tmp_path: Path) -> None:
     """Reject a lock after source content changes."""
-    for name in ("skills", "instructions"):
+    for name in ("skills", "references"):
         shutil.copytree(repo_root / name, tmp_path / name)
     shutil.copy2(repo_root / "skillset.lock", tmp_path / "skillset.lock")
     path = tmp_path / "skills/software-engineer/SKILL.md"
@@ -77,12 +77,12 @@ def test_lock_validation_detects_source_drift(repo_root: Path, tmp_path: Path) -
 def test_source_validation_rejects_reference_collision(
     repo_root: Path, tmp_path: Path
 ) -> None:
-    """Reject instructions with duplicate installation basenames."""
+    """Reject references with duplicate installation basenames."""
     shutil.copytree(repo_root / "skills", tmp_path / "skills")
-    shutil.copytree(repo_root / "instructions", tmp_path / "instructions")
-    duplicate = tmp_path / "instructions/duplicate/clean-code.md"
+    shutil.copytree(repo_root / "references", tmp_path / "references")
+    duplicate = tmp_path / "references/duplicate/clean-code.md"
     duplicate.parent.mkdir()
-    shutil.copy2(tmp_path / "instructions/general/clean-code.md", duplicate)
+    shutil.copy2(tmp_path / "references/general/clean-code.md", duplicate)
 
     with pytest.raises(SkillsetError, match="reference basename collision"):
         validate_sources(tmp_path)
