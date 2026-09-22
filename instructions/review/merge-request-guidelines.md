@@ -2,7 +2,7 @@
 description: "Standard process and quality gates for conducting GitLab merge request code reviews."
 applyTo: "**"
 categories:
-  - review
+  - review-merge-requests
 ---
 # GitLab Merge Request Review Guidelines
 

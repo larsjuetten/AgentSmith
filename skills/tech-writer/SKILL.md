@@ -6,8 +6,11 @@ metadata:
   domain:
     - technical-documentation
   categories:
-    - documentation
-    - review
+    - code-reviews
+    - git-commits
+    - review-merge-requests
+    - review-technical-documentation
+    - write-markdown
   triggers: architecture explanation, system design communication, data flow documentation, technical writing, concept translation, documentation review, consistency review
   scope: technical-documentation
   output-format: explanatory-markdown
@@ -20,8 +23,11 @@ argument-hint: "Describe what to write or review, and optionally: target audienc
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Documentation guidance](./references/documentation.md)
-- [Review guidance](./references/review.md)
+- [Code review guidance](./references/code-reviews.md)
+- [Git commit guidance](./references/git-commits.md)
+- [Merge request review guidance](./references/review-merge-requests.md)
+- [Technical documentation review guidance](./references/review-technical-documentation.md)
+- [Markdown writing guidance](./references/write-markdown.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

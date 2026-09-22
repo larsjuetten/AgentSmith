@@ -2,8 +2,8 @@
 description: "General clean-code principles for writing readable, maintainable code across all languages."
 applyTo: "**"
 categories:
-  - development
-  - review
+  - code-reviews
+  - coding-clean-code
 ---
 # General Clean Code Guidelines
 

@@ -2,9 +2,7 @@
 description: "Shell scripting guidelines for robust, secure, predictable Bash and shell scripts."
 applyTo: "**/*.sh,**/*.bash"
 categories:
-  - development
-  - engineering
-  - review
+  - coding-shell-scripts
 ---
 # Shell Scripting Guidelines
 

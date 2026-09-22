@@ -6,8 +6,8 @@ metadata:
   domain:
     - infrastructure-provisioning
   categories:
-    - documentation
-    - engineering
+    - review-technical-documentation
+    - write-markdown
   triggers: Cloud architecture, AWS, Azure, GCP, multi-cloud, migration planning, cost optimization, disaster recovery, scalability
   scope: strategy-and-design
   output-format: architecture-documents
@@ -19,8 +19,8 @@ metadata:
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Documentation guidance](./references/documentation.md)
-- [Engineering guidance](./references/engineering.md)
+- [Technical documentation review guidance](./references/review-technical-documentation.md)
+- [Markdown writing guidance](./references/write-markdown.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

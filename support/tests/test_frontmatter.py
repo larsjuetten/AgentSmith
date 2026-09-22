@@ -14,8 +14,13 @@ def test_parser_reads_only_first_frontmatter(repo_root: Path) -> None:
     assert metadata.scalar("name") == "software-engineer"
     assert metadata.scalar("version", metadata=True) == "1.0.0"
     assert metadata.items("categories", metadata=True) == (
-        "development",
-        "review",
+        "code-reviews",
+        "coding-clean-code",
+        "coding-golang",
+        "coding-python",
+        "coding-shell-scripts",
+        "git-commits",
+        "write-markdown",
     )
 
 

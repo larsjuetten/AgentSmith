@@ -2,8 +2,7 @@
 description: "Python 3.10+ engineering guidance for type-safe, maintainable production code and tests."
 applyTo: "**/*.py"
 categories:
-  - development
-  - review
+  - coding-python
 ---
 # Python Engineering Guide
 

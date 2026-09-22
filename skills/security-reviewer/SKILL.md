@@ -6,7 +6,9 @@ metadata:
   domain:
     - security-engineering
   categories:
-    - review
+    - code-reviews
+    - git-commits
+    - write-markdown
   triggers: Security audit, vulnerability assessment, SAST, secret scanning, compliance review, DevSecOps, penetration testing, security patterns
   scope: security-review
   output-format: audit-report
@@ -18,7 +20,9 @@ metadata:
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Review guidance](./references/review.md)
+- [Code review guidance](./references/code-reviews.md)
+- [Git commit guidance](./references/git-commits.md)
+- [Markdown writing guidance](./references/write-markdown.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

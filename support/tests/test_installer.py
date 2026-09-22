@@ -38,7 +38,7 @@ def test_filter_semantics(repo_root: Path) -> None:
     )
     assert [skill.name for skill in selected] == ["cli-developer", "software-engineer"]
 
-    selected = select_skills(lock, ["engineer$"], ["^engineering$"])
+    selected = select_skills(lock, ["^devops-engineer$"], ["^code-reviews$"])
     assert [skill.name for skill in selected] == ["devops-engineer"]
 
 
@@ -61,7 +61,7 @@ def test_overview_emits_filtered_json(
         repo_root,
         _namespace(
             name=["^software-engineer$"],
-            category=["^development$"],
+            category=["^coding-python$"],
             json=True,
         ),
     )
@@ -70,7 +70,7 @@ def test_overview_emits_filtered_json(
     assert result == 0
     assert output["status"] == "current"
     assert [skill["name"] for skill in output["skills"]] == ["software-engineer"]
-    assert output["categories"][0]["name"] == "development"
+    assert output["categories"][0]["name"] == "coding-clean-code"
 
 
 def test_overview_emits_human_output(
@@ -94,10 +94,10 @@ def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -
     assert run_install_command(repo_root, namespace) == 0
     installed = target / "software-engineer"
     assert (installed / "SKILL.md").is_file()
-    assert (installed / "references/development.md").is_file()
+    assert (installed / "references/coding-python.md").is_file()
     assert (installed / "references/python.md").is_file()
     assert (installed / "references/markdown-style-guide.md").is_file()
-    assert "./python.md" in (installed / "references/development.md").read_text()
+    assert "./python.md" in (installed / "references/coding-python.md").read_text()
 
     stale = installed / "references/stale.md"
     stale.touch()

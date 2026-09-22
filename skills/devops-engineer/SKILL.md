@@ -4,10 +4,18 @@ description: Design and implement CI/CD pipelines, containerization, Kubernetes 
 metadata:
   version: "1.2.0"
   domain:
+    - devops-engineering
     - infrastructure-provisioning
+    - quality-assurance
+    - software-engineering
   categories:
-    - development
-    - engineering
+    - code-reviews
+    - coding-clean-code
+    - coding-golang
+    - coding-python
+    - coding-shell-scripts
+    - git-commits
+    - write-markdown
   triggers: CI/CD pipelines, Docker, Kubernetes, K8s, kubectl, Helm, Terraform, GitHub Actions, GitOps, deployment, container orchestration, RBAC, NetworkPolicy, Ingress, troubleshooting, multi-cluster, platform engineering
   scope: infrastructure-implementation
   output-format: manifests-and-configs
@@ -19,8 +27,13 @@ metadata:
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Development guidance](./references/development.md)
-- [Engineering guidance](./references/engineering.md)
+- [Clean code guidance](./references/coding-clean-code.md)
+- [Go coding guidance](./references/coding-golang.md)
+- [Python coding guidance](./references/coding-python.md)
+- [Shell coding guidance](./references/coding-shell-scripts.md)
+- [Code review guidance](./references/code-reviews.md)
+- [Git commit guidance](./references/git-commits.md)
+- [Markdown writing guidance](./references/write-markdown.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

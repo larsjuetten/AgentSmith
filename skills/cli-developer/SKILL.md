@@ -6,7 +6,10 @@ metadata:
   domain:
     - software-engineering
   categories:
-    - development
+    - coding-clean-code
+    - coding-golang
+    - coding-python
+    - coding-shell-scripts
   triggers: CLI tool building, argument parsing, interactive prompts, shell completions, agent tooling, deployment automation
   scope: tooling-implementation
   output-format: code
@@ -18,7 +21,10 @@ metadata:
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Development guidance](./references/development.md)
+- [Clean code guidance](./references/coding-clean-code.md)
+- [Go coding guidance](./references/coding-golang.md)
+- [Python coding guidance](./references/coding-python.md)
+- [Shell coding guidance](./references/coding-shell-scripts.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

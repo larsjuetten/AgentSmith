@@ -6,7 +6,9 @@ metadata:
   domain:
     - product-management
   categories:
-    - documentation
+    - code-reviews
+    - git-commits
+    - write-markdown
   triggers: requirements engineering, specification writing, acceptance criteria, RFC 2119, requirement validation, traceability
   scope: requirements-engineering
   output-format: requirements-specification
@@ -19,7 +21,9 @@ argument-hint: 'Describe the feature, system, or need to capture requirements fo
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Documentation guidance](./references/documentation.md)
+- [Code review guidance](./references/code-reviews.md)
+- [Git commit guidance](./references/git-commits.md)
+- [Markdown writing guidance](./references/write-markdown.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

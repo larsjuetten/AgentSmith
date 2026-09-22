@@ -8,8 +8,13 @@ metadata:
     - software-engineering
     - test-engineering
   categories:
-    - development
-    - review
+    - code-reviews
+    - coding-clean-code
+    - coding-golang
+    - coding-python
+    - coding-shell-scripts
+    - git-commits
+    - write-markdown
   triggers: Software implementation, code review, PR review, refactoring, debugging, architecture review, code quality, language best practices
   scope: software-engineering
   output-format: code-and-review-report
@@ -22,8 +27,13 @@ metadata:
 
 ## Category References
 
-- [Development guidance](./references/development.md)
-- [Review guidance](./references/review.md)
+- [Clean code guidance](./references/coding-clean-code.md)
+- [Go coding guidance](./references/coding-golang.md)
+- [Python coding guidance](./references/coding-python.md)
+- [Shell coding guidance](./references/coding-shell-scripts.md)
+- [Code review guidance](./references/code-reviews.md)
+- [Git commit guidance](./references/git-commits.md)
+- [Markdown writing guidance](./references/write-markdown.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

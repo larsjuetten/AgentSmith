@@ -1,15 +1,23 @@
 {
   "categories": [
-    "development",
-    "documentation",
-    "engineering",
-    "review"
+    "coding-clean-code",
+    "coding-golang",
+    "coding-python",
+    "coding-shell-scripts",
+    "code-reviews",
+    "git-commits",
+    "review-merge-requests",
+    "review-technical-documentation",
+    "write-markdown",
+    "write-technical-documentation"
   ],
   "lockVersion": 1,
   "skills": [
     {
       "categories": [
-        "documentation"
+        "git-commits",
+        "review-technical-documentation",
+        "write-markdown"
       ],
       "description": "Build and maintain a product backlog of epics and user stories in a local ./backlog directory. Use when creating epics, writing user stories, grooming or refining a backlog, adding acceptance criteria, linking work to issue trackers (issue/ticket URLs), or tagging work by affected area (documentation, testing, operations, software-engineering, devops-engineering, ...). Assigns unique prefixed IDs (EPIC:/USER-STORY:), keeps an auditable append-only changelog with unique timestamps, and maintains an index in BACKLOG.md.",
       "domains": [
@@ -17,7 +25,7 @@
       ],
       "files": [
         {
-          "digest": "e066617bbb3c2cddf07e159759771a1d83c2d09e3d4dcdbabe662697f22d0a33",
+          "digest": "9db714958ed2ae7b0b7794fdcb2b2fbf53486ce12b7ab67be79a4afff2ea2a61",
           "source": "skills/backlog-builder/SKILL.md",
           "target": "SKILL.md"
         }
@@ -26,22 +34,20 @@
       "references": [
         {
           "categories": [
-            "development",
-            "documentation",
-            "engineering",
-            "review"
+            "git-commits"
           ],
-          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
+          "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
           "source": "instructions/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         },
         {
           "categories": [
-            "documentation",
-            "review"
+            "review-technical-documentation",
+            "write-markdown",
+            "write-technical-documentation"
           ],
-          "digest": "03d340dfc878a6c33efd29bc7ea5b3e0f47b1a0f1125c55b42b6811c94e36ced",
+          "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
           "source": "instructions/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
@@ -52,7 +58,10 @@
     },
     {
       "categories": [
-        "development"
+        "coding-clean-code",
+        "coding-golang",
+        "coding-python",
+        "coding-shell-scripts"
       ],
       "description": "Build command-line interfaces for agent skill deployment and platform tooling. Creates argument parsing, interactive prompts, progress indicators, and shell completion scripts. Use for agent CLI tools, deployment automation, interactive skill discovery, configuration management, and cross-platform terminal applications using Go (primary), Python, or shell.",
       "domains": [
@@ -60,7 +69,7 @@
       ],
       "files": [
         {
-          "digest": "95578d66fa2aec71faa306d6ab22b5a9e35d56c573af3a89c01ee91233208819",
+          "digest": "ed65ce50e9e53227d9af293b37e33528b01d093c94edd82b2c2a84b24f528a85",
           "source": "skills/cli-developer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -69,63 +78,37 @@
       "references": [
         {
           "categories": [
-            "development",
-            "review"
+            "code-reviews",
+            "coding-clean-code"
           ],
-          "digest": "c490280db145b0f224fb1db473430a13bfd05717309a1e6dc66771868a82fbd7",
+          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "instructions/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
           "categories": [
-            "development",
-            "documentation",
-            "engineering",
-            "review"
+            "coding-golang"
           ],
-          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
-          "name": "conventional-commits.md",
-          "source": "instructions/general/conventional-commits.md",
-          "target": "references/conventional-commits.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "9685c72b35c3afeffb6926b7c8fbc57281c51210b6350143f4f5f2e99ff78f19",
+          "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
           "name": "golang.md",
           "source": "instructions/languages/golang.md",
           "target": "references/golang.md"
         },
         {
           "categories": [
-            "development",
-            "review"
+            "coding-python"
           ],
-          "digest": "16f3f4bc6c319b1fe9d3c40c9e0dedad7e2b05c6f3cdff0b90c67951933bdf99",
-          "name": "implement-review-discussions.md",
-          "source": "instructions/review/implement-review-discussions.md",
-          "target": "references/implement-review-discussions.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
+          "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
           "name": "python.md",
           "source": "instructions/languages/python.md",
           "target": "references/python.md"
         },
         {
           "categories": [
-            "development",
-            "engineering",
-            "review"
+            "coding-shell-scripts"
           ],
-          "digest": "ce8cc43cdb2e13146f0e800d3b7455635c4594c953faadb96f062a220164df25",
+          "digest": "043a758a434ac6a48a6ab79467907e0d323504bb883060416c9aae2806288a1e",
           "name": "shell.md",
           "source": "instructions/languages/shell.md",
           "target": "references/shell.md"
@@ -136,8 +119,8 @@
     },
     {
       "categories": [
-        "documentation",
-        "engineering"
+        "review-technical-documentation",
+        "write-markdown"
       ],
       "description": "Design cloud architectures for agent platform deployment and multi-region strategy. Creates AWS/Azure/GCP infrastructure plans, cost optimization strategies, disaster recovery designs, and multi-cloud deployment patterns. Use for cloud architecture decisions, migration planning, cost analysis, security posture, scalability design, and multi-region resilience.",
       "domains": [
@@ -145,7 +128,7 @@
       ],
       "files": [
         {
-          "digest": "ea2cab3b5d6cf46e8ee3c37dde595aea345d5261b25958fe8d528697ca3224b3",
+          "digest": "163fd678233c6fa2c2c28171f7168ec70db173a2ecd6f6e01d00bf5ab6e4646d",
           "source": "skills/cloud-architect/SKILL.md",
           "target": "SKILL.md"
         }
@@ -154,36 +137,14 @@
       "references": [
         {
           "categories": [
-            "development",
-            "documentation",
-            "engineering",
-            "review"
+            "review-technical-documentation",
+            "write-markdown",
+            "write-technical-documentation"
           ],
-          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
-          "name": "conventional-commits.md",
-          "source": "instructions/general/conventional-commits.md",
-          "target": "references/conventional-commits.md"
-        },
-        {
-          "categories": [
-            "documentation",
-            "review"
-          ],
-          "digest": "03d340dfc878a6c33efd29bc7ea5b3e0f47b1a0f1125c55b42b6811c94e36ced",
+          "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
           "source": "instructions/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
-        },
-        {
-          "categories": [
-            "development",
-            "engineering",
-            "review"
-          ],
-          "digest": "ce8cc43cdb2e13146f0e800d3b7455635c4594c953faadb96f062a220164df25",
-          "name": "shell.md",
-          "source": "instructions/languages/shell.md",
-          "target": "references/shell.md"
         }
       ],
       "source": "skills/cloud-architect/SKILL.md",
@@ -191,16 +152,24 @@
     },
     {
       "categories": [
-        "development",
-        "engineering"
+        "code-reviews",
+        "coding-clean-code",
+        "coding-golang",
+        "coding-python",
+        "coding-shell-scripts",
+        "git-commits",
+        "write-markdown"
       ],
       "description": "Design and implement CI/CD pipelines, containerization, Kubernetes workloads, and infrastructure for agent deployment. Creates Dockerfiles, CI workflows, Helm charts, secure Kubernetes manifests, and Terraform configurations. Use for deployment automation, GitOps, RBAC, NetworkPolicies, Pod Security Standards, incident response, multi-cluster operations, and platform engineering.",
       "domains": [
-        "infrastructure-provisioning"
+        "devops-engineering",
+        "infrastructure-provisioning",
+        "quality-assurance",
+        "software-engineering"
       ],
       "files": [
         {
-          "digest": "d94911b9c3ca74a321e8054d4062d5c150c5b54881b15b292c73475cb0733b8e",
+          "digest": "a69c19354a12bbd30735a8ae3cdcd84517e6d4dc30589171c4a38961ef1c44c6",
           "source": "skills/devops-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -209,63 +178,57 @@
       "references": [
         {
           "categories": [
-            "development",
-            "review"
+            "code-reviews",
+            "coding-clean-code"
           ],
-          "digest": "c490280db145b0f224fb1db473430a13bfd05717309a1e6dc66771868a82fbd7",
+          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "instructions/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
           "categories": [
-            "development",
-            "documentation",
-            "engineering",
-            "review"
+            "git-commits"
           ],
-          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
+          "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
           "source": "instructions/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         },
         {
           "categories": [
-            "development",
-            "review"
+            "coding-golang"
           ],
-          "digest": "9685c72b35c3afeffb6926b7c8fbc57281c51210b6350143f4f5f2e99ff78f19",
+          "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
           "name": "golang.md",
           "source": "instructions/languages/golang.md",
           "target": "references/golang.md"
         },
         {
           "categories": [
-            "development",
-            "review"
+            "review-technical-documentation",
+            "write-markdown",
+            "write-technical-documentation"
           ],
-          "digest": "16f3f4bc6c319b1fe9d3c40c9e0dedad7e2b05c6f3cdff0b90c67951933bdf99",
-          "name": "implement-review-discussions.md",
-          "source": "instructions/review/implement-review-discussions.md",
-          "target": "references/implement-review-discussions.md"
+          "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
+          "name": "markdown-style-guide.md",
+          "source": "instructions/general/markdown-style-guide.md",
+          "target": "references/markdown-style-guide.md"
         },
         {
           "categories": [
-            "development",
-            "review"
+            "coding-python"
           ],
-          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
+          "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
           "name": "python.md",
           "source": "instructions/languages/python.md",
           "target": "references/python.md"
         },
         {
           "categories": [
-            "development",
-            "engineering",
-            "review"
+            "coding-shell-scripts"
           ],
-          "digest": "ce8cc43cdb2e13146f0e800d3b7455635c4594c953faadb96f062a220164df25",
+          "digest": "043a758a434ac6a48a6ab79467907e0d323504bb883060416c9aae2806288a1e",
           "name": "shell.md",
           "source": "instructions/languages/shell.md",
           "target": "references/shell.md"
@@ -276,7 +239,9 @@
     },
     {
       "categories": [
-        "documentation"
+        "code-reviews",
+        "git-commits",
+        "write-markdown"
       ],
       "description": "Elicit, write, and maintain verifiable software requirements in REQS.md. Use when capturing requirements, writing specs, defining acceptance criteria, reviewing requirement quality, or translating stakeholder needs into testable statements. Assigns area-prefixed, timestamped IDs (SEC, PERF, OPS, FUNC, ...) and enforces RFC 2119 keywords (MUST, SHOULD, MUST NOT).",
       "domains": [
@@ -284,7 +249,7 @@
       ],
       "files": [
         {
-          "digest": "1ca518878b825a76068e27190b8d8ee1ace7b9af9eef53909ce09f065b069e91",
+          "digest": "6dc38b7ac7a15429082d09f3db9391ba872ef62ca0a724f5bb01fc769a3a0dc4",
           "source": "skills/requirement-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -293,22 +258,30 @@
       "references": [
         {
           "categories": [
-            "development",
-            "documentation",
-            "engineering",
-            "review"
+            "code-reviews",
+            "coding-clean-code"
           ],
-          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
+          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
+          "name": "clean-code.md",
+          "source": "instructions/general/clean-code.md",
+          "target": "references/clean-code.md"
+        },
+        {
+          "categories": [
+            "git-commits"
+          ],
+          "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
           "source": "instructions/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         },
         {
           "categories": [
-            "documentation",
-            "review"
+            "review-technical-documentation",
+            "write-markdown",
+            "write-technical-documentation"
           ],
-          "digest": "03d340dfc878a6c33efd29bc7ea5b3e0f47b1a0f1125c55b42b6811c94e36ced",
+          "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
           "source": "instructions/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
@@ -319,7 +292,9 @@
     },
     {
       "categories": [
-        "review"
+        "code-reviews",
+        "git-commits",
+        "write-markdown"
       ],
       "description": "Audit agent platform code and infrastructure for security vulnerabilities, compliance gaps, and risk exposure. Identifies injection flaws, credential exposure, weak authentication, policy violations, and produces structured vulnerability reports with severity ratings and remediation guidance. Use for security audits, vulnerability assessment, supply chain security, secrets scanning, compliance reviews, and DevSecOps practices.",
       "domains": [
@@ -327,7 +302,7 @@
       ],
       "files": [
         {
-          "digest": "5ea25ba7d817207ae5b4f68bcda31e9ee4087556aab0d1184c669f349d8709dc",
+          "digest": "044d731e98f5588887f7902b20f040d2242bae89d290440020ea1686ebf981ae",
           "source": "skills/security-reviewer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -336,94 +311,33 @@
       "references": [
         {
           "categories": [
-            "development",
-            "review"
+            "code-reviews",
+            "coding-clean-code"
           ],
-          "digest": "c490280db145b0f224fb1db473430a13bfd05717309a1e6dc66771868a82fbd7",
+          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "instructions/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
           "categories": [
-            "development",
-            "documentation",
-            "engineering",
-            "review"
+            "git-commits"
           ],
-          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
+          "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
           "source": "instructions/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         },
         {
           "categories": [
-            "development",
-            "review"
+            "review-technical-documentation",
+            "write-markdown",
+            "write-technical-documentation"
           ],
-          "digest": "9685c72b35c3afeffb6926b7c8fbc57281c51210b6350143f4f5f2e99ff78f19",
-          "name": "golang.md",
-          "source": "instructions/languages/golang.md",
-          "target": "references/golang.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "16f3f4bc6c319b1fe9d3c40c9e0dedad7e2b05c6f3cdff0b90c67951933bdf99",
-          "name": "implement-review-discussions.md",
-          "source": "instructions/review/implement-review-discussions.md",
-          "target": "references/implement-review-discussions.md"
-        },
-        {
-          "categories": [
-            "documentation",
-            "review"
-          ],
-          "digest": "03d340dfc878a6c33efd29bc7ea5b3e0f47b1a0f1125c55b42b6811c94e36ced",
+          "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
           "source": "instructions/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
-        },
-        {
-          "categories": [
-            "review"
-          ],
-          "digest": "af3b35a860a0b4d7926fb8da0de171a20dec7a566e9339f0dc273cc0cb0ba565",
-          "name": "merge-request-guidelines.md",
-          "source": "instructions/review/merge-request-guidelines.md",
-          "target": "references/merge-request-guidelines.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
-          "name": "python.md",
-          "source": "instructions/languages/python.md",
-          "target": "references/python.md"
-        },
-        {
-          "categories": [
-            "development",
-            "engineering",
-            "review"
-          ],
-          "digest": "ce8cc43cdb2e13146f0e800d3b7455635c4594c953faadb96f062a220164df25",
-          "name": "shell.md",
-          "source": "instructions/languages/shell.md",
-          "target": "references/shell.md"
-        },
-        {
-          "categories": [
-            "review"
-          ],
-          "digest": "68f813bc79f5f0fdb2c0fae93682954206803eaaa3812c65be49aff1f6f1c316",
-          "name": "telecontext-gitlab-workflow.md",
-          "source": "instructions/review/telecontext-gitlab-workflow.md",
-          "target": "references/telecontext-gitlab-workflow.md"
         }
       ],
       "source": "skills/security-reviewer/SKILL.md",
@@ -431,8 +345,13 @@
     },
     {
       "categories": [
-        "development",
-        "review"
+        "code-reviews",
+        "coding-clean-code",
+        "coding-golang",
+        "coding-python",
+        "coding-shell-scripts",
+        "git-commits",
+        "write-markdown"
       ],
       "description": "Build and review production software across supported languages. Use for feature implementation, debugging, refactoring, pull request review, code quality audits, architecture assessment, performance analysis, and testing strategy.",
       "domains": [
@@ -442,7 +361,7 @@
       ],
       "files": [
         {
-          "digest": "d0aaa4089497de313c1174a5181e6334c2030f26354c58dc7d0b692f3e9b4047",
+          "digest": "5cf22c7a0eda04f4dda52f3fe5c26811d6c36cdddbfc931419b33c595eb1f438",
           "source": "skills/software-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -451,94 +370,60 @@
       "references": [
         {
           "categories": [
-            "development",
-            "review"
+            "code-reviews",
+            "coding-clean-code"
           ],
-          "digest": "c490280db145b0f224fb1db473430a13bfd05717309a1e6dc66771868a82fbd7",
+          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "instructions/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
           "categories": [
-            "development",
-            "documentation",
-            "engineering",
-            "review"
+            "git-commits"
           ],
-          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
+          "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
           "source": "instructions/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         },
         {
           "categories": [
-            "development",
-            "review"
+            "coding-golang"
           ],
-          "digest": "9685c72b35c3afeffb6926b7c8fbc57281c51210b6350143f4f5f2e99ff78f19",
+          "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
           "name": "golang.md",
           "source": "instructions/languages/golang.md",
           "target": "references/golang.md"
         },
         {
           "categories": [
-            "development",
-            "review"
+            "review-technical-documentation",
+            "write-markdown",
+            "write-technical-documentation"
           ],
-          "digest": "16f3f4bc6c319b1fe9d3c40c9e0dedad7e2b05c6f3cdff0b90c67951933bdf99",
-          "name": "implement-review-discussions.md",
-          "source": "instructions/review/implement-review-discussions.md",
-          "target": "references/implement-review-discussions.md"
-        },
-        {
-          "categories": [
-            "documentation",
-            "review"
-          ],
-          "digest": "03d340dfc878a6c33efd29bc7ea5b3e0f47b1a0f1125c55b42b6811c94e36ced",
+          "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
           "source": "instructions/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         },
         {
           "categories": [
-            "review"
+            "coding-python"
           ],
-          "digest": "af3b35a860a0b4d7926fb8da0de171a20dec7a566e9339f0dc273cc0cb0ba565",
-          "name": "merge-request-guidelines.md",
-          "source": "instructions/review/merge-request-guidelines.md",
-          "target": "references/merge-request-guidelines.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
+          "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
           "name": "python.md",
           "source": "instructions/languages/python.md",
           "target": "references/python.md"
         },
         {
           "categories": [
-            "development",
-            "engineering",
-            "review"
+            "coding-shell-scripts"
           ],
-          "digest": "ce8cc43cdb2e13146f0e800d3b7455635c4594c953faadb96f062a220164df25",
+          "digest": "043a758a434ac6a48a6ab79467907e0d323504bb883060416c9aae2806288a1e",
           "name": "shell.md",
           "source": "instructions/languages/shell.md",
           "target": "references/shell.md"
-        },
-        {
-          "categories": [
-            "review"
-          ],
-          "digest": "68f813bc79f5f0fdb2c0fae93682954206803eaaa3812c65be49aff1f6f1c316",
-          "name": "telecontext-gitlab-workflow.md",
-          "source": "instructions/review/telecontext-gitlab-workflow.md",
-          "target": "references/telecontext-gitlab-workflow.md"
         }
       ],
       "source": "skills/software-engineer/SKILL.md",
@@ -546,8 +431,11 @@
     },
     {
       "categories": [
-        "documentation",
-        "review"
+        "code-reviews",
+        "git-commits",
+        "review-merge-requests",
+        "review-technical-documentation",
+        "write-markdown"
       ],
       "description": "Explain and review complex technical relationships, architectures, and systems in clear, perceivable prose. Supports write and review flows with explicit naming, wording, and diagram-to-text consistency checks.",
       "domains": [
@@ -555,7 +443,7 @@
       ],
       "files": [
         {
-          "digest": "4cb0f47ffba61e589f89639492cfcfc3652e34d4933d198b6fb7df6efab53320",
+          "digest": "db9c05161501ff418128ef634e38b019836ce3f04c9fdccdb3e812e9fe72c7db",
           "source": "skills/tech-writer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -564,94 +452,42 @@
       "references": [
         {
           "categories": [
-            "development",
-            "review"
+            "code-reviews",
+            "coding-clean-code"
           ],
-          "digest": "c490280db145b0f224fb1db473430a13bfd05717309a1e6dc66771868a82fbd7",
+          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "instructions/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
           "categories": [
-            "development",
-            "documentation",
-            "engineering",
-            "review"
+            "git-commits"
           ],
-          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
+          "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
           "source": "instructions/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         },
         {
           "categories": [
-            "development",
-            "review"
+            "review-technical-documentation",
+            "write-markdown",
+            "write-technical-documentation"
           ],
-          "digest": "9685c72b35c3afeffb6926b7c8fbc57281c51210b6350143f4f5f2e99ff78f19",
-          "name": "golang.md",
-          "source": "instructions/languages/golang.md",
-          "target": "references/golang.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "16f3f4bc6c319b1fe9d3c40c9e0dedad7e2b05c6f3cdff0b90c67951933bdf99",
-          "name": "implement-review-discussions.md",
-          "source": "instructions/review/implement-review-discussions.md",
-          "target": "references/implement-review-discussions.md"
-        },
-        {
-          "categories": [
-            "documentation",
-            "review"
-          ],
-          "digest": "03d340dfc878a6c33efd29bc7ea5b3e0f47b1a0f1125c55b42b6811c94e36ced",
+          "digest": "9d460cb08ab87157a1bb8cfa776f8d6f65f066f82569ec0b163b0594a245993e",
           "name": "markdown-style-guide.md",
           "source": "instructions/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         },
         {
           "categories": [
-            "review"
+            "review-merge-requests"
           ],
-          "digest": "af3b35a860a0b4d7926fb8da0de171a20dec7a566e9339f0dc273cc0cb0ba565",
+          "digest": "5a16549ad6956c3f0d54c361b12a7c46348cfaa58b00378cfcc7543e6495e1f0",
           "name": "merge-request-guidelines.md",
           "source": "instructions/review/merge-request-guidelines.md",
           "target": "references/merge-request-guidelines.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
-          "name": "python.md",
-          "source": "instructions/languages/python.md",
-          "target": "references/python.md"
-        },
-        {
-          "categories": [
-            "development",
-            "engineering",
-            "review"
-          ],
-          "digest": "ce8cc43cdb2e13146f0e800d3b7455635c4594c953faadb96f062a220164df25",
-          "name": "shell.md",
-          "source": "instructions/languages/shell.md",
-          "target": "references/shell.md"
-        },
-        {
-          "categories": [
-            "review"
-          ],
-          "digest": "68f813bc79f5f0fdb2c0fae93682954206803eaaa3812c65be49aff1f6f1c316",
-          "name": "telecontext-gitlab-workflow.md",
-          "source": "instructions/review/telecontext-gitlab-workflow.md",
-          "target": "references/telecontext-gitlab-workflow.md"
         }
       ],
       "source": "skills/tech-writer/SKILL.md",
@@ -659,16 +495,18 @@
     },
     {
       "categories": [
-        "development",
-        "review"
+        "code-reviews",
+        "coding-python"
       ],
       "description": "Design and implement comprehensive test suites for agent skills and platform code. Creates unit tests, integration tests, E2E tests, test architectures, mocking strategies, coverage analysis, and performance test plans. Use for test automation, quality gates, gap analysis, flaky test debugging, security testing, and shift-left testing practices.",
       "domains": [
-        "quality-assurance"
+        "devops-engineering",
+        "quality-assurance",
+        "software-engineering"
       ],
       "files": [
         {
-          "digest": "2989a894d2870048463c6edc9c585217c2441afc0e5dec9a9d66ec5f8bb4a8ba",
+          "digest": "a1e5faf05939daa0045eaf5d4449320b4a7fa13d04c75be04c662091753f6054",
           "source": "skills/test-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -677,94 +515,22 @@
       "references": [
         {
           "categories": [
-            "development",
-            "review"
+            "code-reviews",
+            "coding-clean-code"
           ],
-          "digest": "c490280db145b0f224fb1db473430a13bfd05717309a1e6dc66771868a82fbd7",
+          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "instructions/general/clean-code.md",
           "target": "references/clean-code.md"
         },
         {
           "categories": [
-            "development",
-            "documentation",
-            "engineering",
-            "review"
+            "coding-python"
           ],
-          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
-          "name": "conventional-commits.md",
-          "source": "instructions/general/conventional-commits.md",
-          "target": "references/conventional-commits.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "9685c72b35c3afeffb6926b7c8fbc57281c51210b6350143f4f5f2e99ff78f19",
-          "name": "golang.md",
-          "source": "instructions/languages/golang.md",
-          "target": "references/golang.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "16f3f4bc6c319b1fe9d3c40c9e0dedad7e2b05c6f3cdff0b90c67951933bdf99",
-          "name": "implement-review-discussions.md",
-          "source": "instructions/review/implement-review-discussions.md",
-          "target": "references/implement-review-discussions.md"
-        },
-        {
-          "categories": [
-            "documentation",
-            "review"
-          ],
-          "digest": "03d340dfc878a6c33efd29bc7ea5b3e0f47b1a0f1125c55b42b6811c94e36ced",
-          "name": "markdown-style-guide.md",
-          "source": "instructions/general/markdown-style-guide.md",
-          "target": "references/markdown-style-guide.md"
-        },
-        {
-          "categories": [
-            "review"
-          ],
-          "digest": "af3b35a860a0b4d7926fb8da0de171a20dec7a566e9339f0dc273cc0cb0ba565",
-          "name": "merge-request-guidelines.md",
-          "source": "instructions/review/merge-request-guidelines.md",
-          "target": "references/merge-request-guidelines.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "35c812fe79991567230d95db4e129ccbd1986b51a8a4b2f11d02f52923a96dd4",
+          "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
           "name": "python.md",
           "source": "instructions/languages/python.md",
           "target": "references/python.md"
-        },
-        {
-          "categories": [
-            "development",
-            "engineering",
-            "review"
-          ],
-          "digest": "ce8cc43cdb2e13146f0e800d3b7455635c4594c953faadb96f062a220164df25",
-          "name": "shell.md",
-          "source": "instructions/languages/shell.md",
-          "target": "references/shell.md"
-        },
-        {
-          "categories": [
-            "review"
-          ],
-          "digest": "68f813bc79f5f0fdb2c0fae93682954206803eaaa3812c65be49aff1f6f1c316",
-          "name": "telecontext-gitlab-workflow.md",
-          "source": "instructions/review/telecontext-gitlab-workflow.md",
-          "target": "references/telecontext-gitlab-workflow.md"
         }
       ],
       "source": "skills/test-engineer/SKILL.md",

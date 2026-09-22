@@ -10,14 +10,25 @@ from .errors import SkillsetError
 from .frontmatter import parse_frontmatter
 from .models import Instruction, Lock, LockedFile, LockedReference, LockedSkill, Skill
 
-ALLOWED_CATEGORIES = ("development", "documentation", "engineering", "review")
+ALLOWED_CATEGORIES = (
+    "coding-clean-code",
+    "coding-golang",
+    "coding-python",
+    "coding-shell-scripts",
+    "code-reviews",
+    "git-commits",
+    "review-merge-requests",
+    "review-technical-documentation",
+    "write-markdown",
+    "write-technical-documentation",
+)
 ALLOWED_DOMAINS = (
     "infrastructure-provisioning",
     "product-management",
     "quality-assurance",
-    "review-operations",
     "security-engineering",
     "software-engineering",
+    "devops-engineering",
     "technical-documentation",
     "test-engineering",
 )

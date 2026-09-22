@@ -2,10 +2,7 @@
 description: "Conventional Commits specification for all commit messages to enable consistent history and automated changelogs."
 applyTo: "**"
 categories:
-  - development
-  - documentation
-  - engineering
-  - review
+  - git-commits
 ---
 # Conventional Commit Guidelines
 

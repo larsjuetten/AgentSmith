@@ -2,8 +2,7 @@
 description: "Go coding standards prioritizing clarity, performance, and idiomatic patterns."
 applyTo: "**/*.go"
 categories:
-  - development
-  - review
+  - coding-golang
 ---
 # Go Coding Style Guide
 

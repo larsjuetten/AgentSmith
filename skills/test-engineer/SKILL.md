@@ -4,10 +4,12 @@ description: Design and implement comprehensive test suites for agent skills and
 metadata:
   version: "1.1.0"
   domain:
+    - devops-engineering
     - quality-assurance
+    - software-engineering
   categories:
-    - development
-    - review
+    - code-reviews
+    - coding-python
   triggers: Testing strategy, test automation, pytest, unit testing, integration testing, E2E testing, test coverage, test architecture, flaky tests, security testing
   scope: testing-implementation
   output-format: test-code-and-plans
@@ -19,8 +21,8 @@ metadata:
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Development guidance](./references/development.md)
-- [Review guidance](./references/review.md)
+- [Python coding guidance](./references/coding-python.md)
+- [Code review guidance](./references/code-reviews.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

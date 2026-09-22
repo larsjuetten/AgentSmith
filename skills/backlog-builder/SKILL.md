@@ -6,7 +6,9 @@ metadata:
   domain:
     - product-management
   categories:
-    - documentation
+    - git-commits
+    - review-technical-documentation
+    - write-markdown
   triggers: backlog creation, epic planning, user stories, acceptance criteria, backlog grooming, issue linkage, prioritization
   scope: backlog-implementation
   output-format: markdown-backlog-artifacts
@@ -19,7 +21,9 @@ argument-hint: 'Describe the epic, story, or backlog need to capture'
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Documentation guidance](./references/documentation.md)
+- [Git commit guidance](./references/git-commits.md)
+- [Technical documentation review guidance](./references/review-technical-documentation.md)
+- [Markdown writing guidance](./references/write-markdown.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 
