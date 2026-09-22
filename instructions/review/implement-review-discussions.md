@@ -1,6 +1,9 @@
 ---
 description: "Criticality definitions, skill mapping, and resolution policy for implementing GitLab MR review discussions."
 applyTo: "**"
+categories:
+  - development
+  - review
 ---
 # Implement Review Discussion Findings
 
@@ -42,10 +45,10 @@ Map the issue type to the implementing skill:
 | ------------------------ | ---------------------------------- | ---------------------- |
 | Syntax/parsing error     | (edit directly)                    | code-reviewer (verify) |
 | Missing test coverage    | test-engineer                      | language-specific      |
-| Incomplete documentation | tech-explainer                     | code-reviewer          |
+| Incomplete documentation | tech-writer                        | code-reviewer          |
 | Code quality / refactor  | code-reviewer                      | language-specific      |
 | Security vulnerability   | security-reviewer                  | code-reviewer          |
-| Architecture / design    | cloud-architect                    | tech-explainer         |
+| Architecture / design    | cloud-architect                    | tech-writer            |
 | Configuration / CI       | devops-engineer                    | language-specific      |
 | Language best practice   | python-developer, cli-developer, … | code-reviewer          |
 

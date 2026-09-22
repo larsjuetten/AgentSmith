@@ -1,93 +1,223 @@
-# Agents
+# Versioned Agent Skills
 
+This repository distributes a reproducible set of Agent Skills. Skill and
+instruction frontmatter is the authoring source of truth. The generated
+`skillset.lock` records the exact inventory, category mapping, and content
+hashes used by overview and installation commands.
 
+## Repository Layout
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+```text
+.github/prompts/              Repository-local maintenance workflows
+instructions/                 Shared guidance classified by category
+prompts/                      Retained source prompts; not installed
+scripts/lib/catalog.sh        Shared discovery, parsing, and lock logic
+scripts/installer.sh          Locked overview and installation CLI
+scripts/update-skillset-lock.sh
+skillset.lock                 Committed release snapshot
+skills/<name>/SKILL.md        Source skill definitions
+tests/                        Bats behavior tests
 ```
-cd existing_repo
-git remote add origin https://gitlab.devops.telekom.de/lars.juetten/agents.git
-git branch -M main
-git push -uf origin main
+
+Installed skills use this layout:
+
+```text
+~/.agents/skills/<name>/
+├── SKILL.md
+└── references/
+    ├── development.md
+    └── <locked-instruction>.md
 ```
 
-## Integrate with your tools
+Each category index links to the installed instruction files assigned to that
+category. A skill's `SKILL.md` links directly to its category indexes.
 
-* [Set up project integrations](https://gitlab.devops.telekom.de/lars.juetten/agents/-/settings/integrations)
+## Categories And Domains
 
-## Collaborate with your team
+Categories describe workflow intent and control reference provisioning:
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+- `development`: implementation, tooling, and test creation.
+- `engineering`: architecture, infrastructure, platform, and operations work.
+- `documentation`: requirements, planning, and technical writing.
+- `review`: evaluation, assurance, and review-resolution workflows.
 
-## Test and Deploy
+Skills declare sorted, list-valued `metadata.categories` and
+`metadata.domain` fields. Instructions declare a sorted, top-level
+`categories` list. An instruction is provisioned when at least one of its
+categories intersects the selected skill's categories.
 
-Use the built-in continuous integration in GitLab.
+Domains remain the more specific subject classification. Categories and domains
+may both contain multiple values.
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+## Lock File
 
-***
+`skillset.lock` is generated JSON and must be committed. Do not edit it
+manually. Its schema is:
 
-# Editing this README
+```json
+{
+  "lockVersion": 1,
+  "skillsetVersion": "1.0.0",
+  "categories": ["development", "documentation", "engineering", "review"],
+  "skills": [
+    {
+      "name": "python-developer",
+      "version": "1.1.0",
+      "description": "...",
+      "source": "skills/python-developer/SKILL.md",
+      "domains": ["development"],
+      "categories": ["development"],
+      "files": [
+        {
+          "source": "skills/python-developer/SKILL.md",
+          "target": "SKILL.md",
+          "digest": "<sha256>"
+        }
+      ],
+      "references": [
+        {
+          "name": "python.md",
+          "source": "instructions/languages/python.md",
+          "target": "references/python.md",
+          "digest": "<sha256>",
+          "categories": ["development", "review"]
+        }
+      ]
+    }
+  ]
+}
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Generate the initial lock or set an explicit version:
 
-## Suggestions for a good README
+```bash
+scripts/update-skillset-lock.sh --version 1.0.0
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Regenerate it with a semantic version bump:
 
-## Name
-Choose a self-explaining name for your project.
+```bash
+scripts/update-skillset-lock.sh --bump patch
+scripts/update-skillset-lock.sh --bump minor
+scripts/update-skillset-lock.sh --bump major
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Check metadata, source hashes, resolved references, and lock freshness without
+writing:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+```bash
+scripts/update-skillset-lock.sh --check
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Versioning policy:
+
+- Patch: compatible fixes to existing skills or references.
+- Minor: new skills, categories, or compatible features.
+- Major: removals or incompatible metadata, category, CLI, or layout changes.
+
+Also bump an individual skill's `metadata.version` whenever its behavior or
+bundled references change.
+
+## Overview
+
+Show the complete locked catalog:
+
+```bash
+scripts/installer.sh overview
+```
+
+Filter by canonical skill name or category using POSIX extended regular
+expressions:
+
+```bash
+scripts/installer.sh overview --name '^gitlab-' --category '^review$'
+scripts/installer.sh overview --category 'development|engineering'
+```
+
+Repeated filters within one dimension use OR semantics. Name and category
+filter groups combine with AND.
+
+Use stable JSON for automation:
+
+```bash
+scripts/installer.sh overview --category '^review$' --json
+```
+
+The overview reports the skill-set version, categories, skills, individual
+versions, domains, descriptions, and resolved references. Diagnostics are
+written to standard error so JSON on standard output remains parseable.
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Install all locked skills:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```bash
+scripts/installer.sh install
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Install a selection:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+```bash
+scripts/installer.sh install --name '^python-developer$'
+scripts/installer.sh install --category '^review$'
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+The default destination is `~/.agents/skills`. Override it explicitly or with
+`SKILLSET_TARGET_DIR`:
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```bash
+scripts/installer.sh install --target /tmp/agent-skills
+SKILLSET_TARGET_DIR=/tmp/agent-skills scripts/installer.sh install
+```
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Preview changes without writing:
 
-## License
-For open source projects, say how it is licensed.
+```bash
+scripts/installer.sh install --category '^engineering$' --dry-run
+```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Existing skill directories are preserved and skipped by default. Use `--force`
+to replace selected skills from a staged directory and remove stale bundled
+references:
+
+```bash
+scripts/installer.sh install --name '^cli-developer$' --force
+```
+
+For migration compatibility, option-only invocation still defaults to
+`install`. Prompts and global instruction files are no longer installed. The
+installer does not remove files created by older versions.
+
+Exit statuses are:
+
+- `0`: success.
+- `1`: validation or installation failure, including no matching skills.
+- `2`: invalid arguments or regular expressions.
+
+## Maintaining The Skill Set
+
+Use the repository-local `/manage-skillset` prompt defined in
+`.github/prompts/manage-skillset.prompt.md`. It guides metadata updates, semantic
+version selection, lock regeneration, review, and validation.
+
+The prompt assists the workflow, but repository scripts enforce the contract.
+The lock generator discovers source files; overview and installation consume
+only the committed lock.
+
+## Development And Validation
+
+Required tools are Bash, `jq`, `sha256sum`, Perl, ShellCheck, and Bats.
+
+Run the complete local validation suite:
+
+```bash
+scripts/update-skillset-lock.sh --check
+shellcheck scripts/*.sh scripts/lib/*.sh
+bats tests/catalog.bats tests/installer.bats
+scripts/installer.sh overview --json | jq --exit-status '.status == "current"'
+scripts/validate-markdown-links.sh
+```
+
+GitLab CI runs the same checks. The repository keeps prompt sources for future
+migration, but converting them to skills and supporting additional agent
+backends are outside the current scope.

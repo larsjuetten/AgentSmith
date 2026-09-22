@@ -1,6 +1,8 @@
 ---
 description: "Use the Telecontext-Gitlab MCP server to automate GitLab code review workflows (merge requests, discussion comments)."
 applyTo: "**"
+categories:
+  - review
 ---
 # Telecontext-Gitlab MCP for Code Review Workflows
 

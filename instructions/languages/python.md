@@ -1,6 +1,9 @@
 ---
 description: "Python coding style targeting 3.10+ with strict type safety and code quality standards."
 applyTo: "**/*.py"
+categories:
+  - development
+  - review
 ---
 # Python Coding Style Guide
 

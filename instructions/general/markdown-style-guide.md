@@ -1,6 +1,9 @@
 ---
 description: "Markdown authoring conventions for consistent, readable, maintainable documentation."
 applyTo: "**/*.md"
+categories:
+  - documentation
+  - review
 ---
 # Markdown Style Guide
 

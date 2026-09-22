@@ -2,16 +2,26 @@
 name: backlog-builder
 description: 'Build and maintain a product backlog of epics and user stories in a local ./backlog directory. Use when creating epics, writing user stories, grooming or refining a backlog, adding acceptance criteria, linking work to issue trackers (issue/ticket URLs), or tagging work by affected area (documentation, testing, operations, software-engineering, devops-engineering, ...). Assigns unique prefixed IDs (EPIC:/USER-STORY:), keeps an auditable append-only changelog with unique timestamps, and maintains an index in BACKLOG.md.'
 metadata:
-  version: "1.0.0"
-  domain: product-management
+  version: "1.1.0"
+  domain:
+    - product-management
+  categories:
+    - documentation
   triggers: backlog creation, epic planning, user stories, acceptance criteria, backlog grooming, issue linkage, prioritization
   scope: backlog-implementation
   output-format: markdown-backlog-artifacts
-  related-skills: requirement-engineer, tech-explainer
+  related-skills: requirement-engineer, tech-writer
 argument-hint: 'Describe the epic, story, or backlog need to capture'
 ---
 
 # Backlog Builder
+
+<!-- BEGIN MANAGED CATEGORY REFERENCES -->
+## Category References
+
+- [Documentation guidance](./references/documentation.md)
+
+<!-- END MANAGED CATEGORY REFERENCES -->
 
 Turn goals, feature ideas, and stakeholder needs into an auditable product
 backlog of **epics** and **user stories**, persisted as Markdown in a local

@@ -2,8 +2,11 @@
 name: python-developer
 description: Build type-safe, production-ready Python 3.11+ skills and agent utilities. Generates type-annotated code with mypy strict mode, pytest suites with >90% coverage, and validates with black/ruff. Use for implementing skill logic, CLI tools, data processing, async operations, and agent automation.
 metadata:
-  version: "1.0.0"
-    domain: development
+  version: "1.1.0"
+  domain:
+    - development
+  categories:
+    - development
   triggers: Python skill implementation, type hints, async patterns, pytest fixtures, agent utilities
   scope: skill-implementation
   output-format: code
@@ -11,6 +14,13 @@ metadata:
 ---
 
 # Python Developer — Agent-Focused Type-Safe Development
+
+<!-- BEGIN MANAGED CATEGORY REFERENCES -->
+## Category References
+
+- [Development guidance](./references/development.md)
+
+<!-- END MANAGED CATEGORY REFERENCES -->
 
 Specialist in building production-grade Python utilities and skill implementations for the agents framework.
 

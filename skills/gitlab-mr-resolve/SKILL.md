@@ -1,13 +1,17 @@
 ---
-name: GitLab MR Resolve
+name: gitlab-mr-resolve
 description: Resolve code review findings from GitLab MR discussions — fetch discussions, prioritize by criticality, gate on user decision, implement fixes via mapped skills, post completion notes, and resolve threads.
 metadata:
-  version: "1.0.0"
-  domain: review-operations
+  version: "1.1.0"
+  domain:
+    - review-operations
+  categories:
+    - development
+    - review
   triggers: merge request discussions, review feedback resolution, blocking issue fixes, discussion workflow, gitlab review implementation
   scope: review-implementation
   output-format: implementation-and-resolution-notes
-  related-skills: gitlab-mr-review, code-reviewer, test-engineer, security-reviewer, tech-explainer
+  related-skills: gitlab-mr-review, code-reviewer, test-engineer, security-reviewer, tech-writer
 skills:
   - gitlab_merge_request_discussion_list
   - gitlab_merge_request_discussion_note_add
@@ -19,6 +23,14 @@ applyTo:
 ---
 
 # GitLab MR Resolve
+
+<!-- BEGIN MANAGED CATEGORY REFERENCES -->
+## Category References
+
+- [Development guidance](./references/development.md)
+- [Review guidance](./references/review.md)
+
+<!-- END MANAGED CATEGORY REFERENCES -->
 
 Implement and close out review feedback captured as GitLab MR discussions. This is the
 counterpart to the `gitlab-mr-review` skill; the `/gitlab-mr-resolve` prompt launches it.
@@ -96,10 +108,10 @@ Proceed only after the user picks a concrete approach.
 | ------------------- | ------------------ | ---------------------- |
 | Syntax error        | (edit directly)    | code-reviewer (verify) |
 | Missing tests       | test-engineer      | language-specific      |
-| Documentation gap   | tech-explainer     | code-reviewer          |
+| Documentation gap   | tech-writer        | code-reviewer          |
 | Code quality        | code-reviewer      | language-specific      |
 | Security issue      | security-reviewer  | code-reviewer          |
-| Architecture        | cloud-architect    | tech-explainer         |
+| Architecture        | cloud-architect    | tech-writer            |
 | Configuration/CI    | devops-engineer    | language-specific      |
 | Language idioms     | python-developer, cli-developer, … | code-reviewer |
 

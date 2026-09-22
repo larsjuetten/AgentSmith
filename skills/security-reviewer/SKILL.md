@@ -2,8 +2,11 @@
 name: security-reviewer
 description: Audit agent platform code and infrastructure for security vulnerabilities, compliance gaps, and risk exposure. Identifies injection flaws, credential exposure, weak authentication, policy violations, and produces structured vulnerability reports with severity ratings and remediation guidance. Use for security audits, vulnerability assessment, supply chain security, secrets scanning, compliance reviews, and DevSecOps practices.
 metadata:
-  version: "1.0.0"
-  domain: security
+  version: "1.1.0"
+  domain:
+    - security
+  categories:
+    - review
   triggers: Security audit, vulnerability assessment, SAST, secret scanning, compliance review, DevSecOps, penetration testing, security patterns
   scope: security-review
   output-format: audit-report
@@ -11,6 +14,13 @@ metadata:
 ---
 
 # Security Reviewer — Agent Platform Security Audits
+
+<!-- BEGIN MANAGED CATEGORY REFERENCES -->
+## Category References
+
+- [Review guidance](./references/review.md)
+
+<!-- END MANAGED CATEGORY REFERENCES -->
 
 Security specialist focused on identifying vulnerabilities, compliance gaps, and risk exposure in agent platform code and infrastructure.
 

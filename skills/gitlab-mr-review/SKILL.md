@@ -1,9 +1,12 @@
 ---
-name: GitLab MR Review
+name: gitlab-mr-review
 description: Review a GitLab merge request diff, stage findings to .context/REVIEW.md for user selection, and post selected findings as inline discussion comments on the MR diff via Telecontext-Gitlab MCP.
 metadata:
-  version: "1.0.0"
-  domain: review-operations
+  version: "1.1.0"
+  domain:
+    - review-operations
+  categories:
+    - review
   triggers: gitlab merge request review, code review posting, inline diff comments, review findings staging, discussion thread creation
   scope: review-integration
   output-format: gitlab-discussion-comments
@@ -20,6 +23,13 @@ skills:
 ---
 
 # GitLab MR Review
+
+<!-- BEGIN MANAGED CATEGORY REFERENCES -->
+## Category References
+
+- [Review guidance](./references/review.md)
+
+<!-- END MANAGED CATEGORY REFERENCES -->
 
 Analyze a merge request diff, stage findings for human selection, and post the chosen
 findings as **inline diff discussions** on the MR. This is the single entry point for

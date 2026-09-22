@@ -2,8 +2,12 @@
 name: test-engineer
 description: Design and implement comprehensive test suites for agent skills and platform code. Creates unit tests, integration tests, E2E tests, test architectures, mocking strategies, coverage analysis, and performance test plans. Use for test automation, quality gates, gap analysis, flaky test debugging, security testing, and shift-left testing practices.
 metadata:
-  version: "1.0.0"
-  domain: quality-assurance
+  version: "1.1.0"
+  domain:
+    - quality-assurance
+  categories:
+    - development
+    - review
   triggers: Testing strategy, test automation, pytest, unit testing, integration testing, E2E testing, test coverage, test architecture, flaky tests, security testing
   scope: testing-implementation
   output-format: test-code-and-plans
@@ -11,6 +15,14 @@ metadata:
 ---
 
 # Test Engineer — Agent Skill & Platform Testing
+
+<!-- BEGIN MANAGED CATEGORY REFERENCES -->
+## Category References
+
+- [Development guidance](./references/development.md)
+- [Review guidance](./references/review.md)
+
+<!-- END MANAGED CATEGORY REFERENCES -->
 
 Testing specialist focused on designing comprehensive test suites for agent skills and platform components.
 

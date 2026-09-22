@@ -2,8 +2,12 @@
 name: kubernetes-specialist
 description: Deploy and manage agent workloads on Kubernetes. Creates declarative manifests, configures networking and storage, implements security policies, and manages multi-cluster deployments. Use for Helm charts, RBAC, NetworkPolicies, Pod Security Standards, GitOps pipelines, troubleshooting workload issues, and cluster resource optimization.
 metadata:
-  version: "1.0.0"
-  domain: infrastructure
+  version: "1.1.0"
+  domain:
+    - infrastructure
+  categories:
+    - development
+    - engineering
   triggers: Kubernetes, K8s, kubectl, Helm, container orchestration, pod deployment, RBAC, NetworkPolicy, Ingress, Service, GitOps, ArgoCD, Flux, troubleshooting, multi-cluster
   scope: infrastructure-implementation
   output-format: manifests
@@ -11,6 +15,14 @@ metadata:
 ---
 
 # Kubernetes Specialist — Agent Workload Orchestration
+
+<!-- BEGIN MANAGED CATEGORY REFERENCES -->
+## Category References
+
+- [Development guidance](./references/development.md)
+- [Engineering guidance](./references/engineering.md)
+
+<!-- END MANAGED CATEGORY REFERENCES -->
 
 Infrastructure specialist focused on declarative Kubernetes deployments, security hardening, and reliable agent workload orchestration.
 

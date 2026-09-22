@@ -2,8 +2,12 @@
 name: devops-engineer
 description: Design and implement CI/CD pipelines, containerization, and infrastructure for agent deployment. Creates Dockerfiles, GitHub Actions workflows, Kubernetes manifests, and Terraform configurations for agent skill distribution and platform automation. Use for deployment automation, container orchestration, GitOps, incident response, and internal developer platform tooling.
 metadata:
-  version: "1.0.0"
-  domain: infrastructure
+  version: "1.1.0"
+  domain:
+    - infrastructure
+  categories:
+    - development
+    - engineering
   triggers: CI/CD pipelines, Docker, Kubernetes, Terraform, GitHub Actions, GitOps, deployment, container orchestration, platform engineering
   scope: infrastructure-implementation
   output-format: manifests-and-configs
@@ -11,6 +15,14 @@ metadata:
 ---
 
 # DevOps Engineer — Agent Platform Automation
+
+<!-- BEGIN MANAGED CATEGORY REFERENCES -->
+## Category References
+
+- [Development guidance](./references/development.md)
+- [Engineering guidance](./references/engineering.md)
+
+<!-- END MANAGED CATEGORY REFERENCES -->
 
 Infrastructure specialist focused on deploying agent skills, building CI/CD pipelines, and automating the platform that powers agent execution.
 

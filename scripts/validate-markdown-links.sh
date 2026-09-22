@@ -55,7 +55,16 @@ while IFS= read -r file; do
     fi
   done < <(
     perl -ne '
-      BEGIN { $in_code = 0; }
+      BEGIN { $in_code = 0; $in_managed_references = 0; }
+      if (/^<!-- BEGIN MANAGED CATEGORY REFERENCES -->$/) {
+        $in_managed_references = 1;
+        next;
+      }
+      if (/^<!-- END MANAGED CATEGORY REFERENCES -->$/) {
+        $in_managed_references = 0;
+        next;
+      }
+      next if $in_managed_references;
       if (/^```/) { $in_code = !$in_code; next; }
       next if $in_code;
       while (/\[[^\]]+\]\(([^)]+)\)/g) {

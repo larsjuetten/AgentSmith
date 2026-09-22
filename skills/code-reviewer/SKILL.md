@@ -2,8 +2,11 @@
 name: code-reviewer
 description: Review agent skill implementations and codebase changes for bugs, security vulnerabilities, performance issues, and architectural alignment. Analyzes code diffs, identifies code smells, produces structured review reports with prioritized, actionable feedback. Use for pull request reviews, code quality audits, security pattern analysis, testing gaps, and architectural concerns.
 metadata:
-  version: "1.0.0"
-  domain: quality-assurance
+  version: "1.1.0"
+  domain:
+    - quality-assurance
+  categories:
+    - review
   triggers: Code review, PR review, code quality, architecture review, security patterns, performance analysis, testing coverage
   scope: review-assurance
   output-format: review-report
@@ -11,6 +14,13 @@ metadata:
 ---
 
 # Code Reviewer — Agent Skill Quality Assurance
+
+<!-- BEGIN MANAGED CATEGORY REFERENCES -->
+## Category References
+
+- [Review guidance](./references/review.md)
+
+<!-- END MANAGED CATEGORY REFERENCES -->
 
 Quality specialist focused on reviewing agent skill implementations for correctness, security, performance, and alignment with agent architecture patterns.
 

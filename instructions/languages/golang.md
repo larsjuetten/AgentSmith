@@ -1,6 +1,9 @@
 ---
 description: "Go coding standards prioritizing clarity, performance, and idiomatic patterns."
 applyTo: "**/*.go"
+categories:
+  - development
+  - review
 ---
 # Go Coding Style Guide
 

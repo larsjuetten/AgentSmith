@@ -1,8 +1,15 @@
-markdown_link_validation:
+skillset_validation:
   stage: test
-  image: perl:5.40
+  image: debian:bookworm-slim
+  before_script:
+    - apt-get update
+    - apt-get install --yes --no-install-recommends bats jq perl shellcheck
   script:
-    - bash scripts/validate-markdown-links.sh
+    - scripts/update-skillset-lock.sh --check
+    - shellcheck scripts/*.sh scripts/lib/*.sh
+    - bats tests/catalog.bats tests/installer.bats
+    - scripts/installer.sh overview --json | jq --exit-status '.status == "current"'
+    - scripts/validate-markdown-links.sh
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "main"'

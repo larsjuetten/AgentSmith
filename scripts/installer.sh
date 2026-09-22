@@ -1,80 +1,104 @@
 #!/usr/bin/env bash
-#
-# installer.sh — Install custom instructions and prompts for AI coding agents.
-#
-# Copies this repository's `instructions/` and `prompts/` into the global,
-# user-scoped location of the selected coding agent so they are available across
-# all projects.
-#
-# Default agent is GitHub Copilot (VS Code). In WSL2 its user prompts live in:
-#   ~/.vscode-server/data/User/prompts/
-#
-# Instruction files (instructions/**/*.md) are copied there and renamed to
-# `<basename>.instructions.md`. Prompt files (prompts/**/*.prompt.md) are copied
-# with their name unchanged. Both file types share the same flat destination.
-#
-# Usage:
-#   scripts/installer.sh [--agent NAME] [--dry-run] [--force] [--help]
-#
-# See --help for details.
-
 set -euo pipefail
+IFS=$'\n\t'
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck disable=SC1091
+source "$repo_root/scripts/lib/catalog.sh"
 
-# Defaults (overridable via flags / environment).
-agent="github-copilot"
+lock_file="$repo_root/skillset.lock"
+command_name="install"
+target_dir="${SKILLSET_TARGET_DIR:-${HOME}/.agents/skills}"
 dry_run=false
 force=false
-VSCODE_PROMPTS_DIR="${VSCODE_PROMPTS_DIR:-${HOME}/.vscode-server/data/User/prompts}"
+json_output=false
+name_filters=()
+category_filters=()
+selected_names=()
 
-log() { printf '%s\n' "$*"; }
-err() { printf 'error: %s\n' "$*" >&2; }
+log() {
+  printf '%s\n' "$*"
+}
 
 usage() {
   cat <<'EOF'
-Install custom instructions and prompts for an AI coding agent.
+Install and inspect the locked Agent Skill distribution.
 
 USAGE:
+  scripts/installer.sh install [OPTIONS]
+  scripts/installer.sh overview [OPTIONS]
   scripts/installer.sh [OPTIONS]
 
-OPTIONS:
-  --agent NAME   Target agentic framework. Default: github-copilot.
-                 Supported: github-copilot
-                 Accepted (not yet implemented): claude-code, gemini-cli
-  --dry-run      Show what would be installed without writing any files.
-  --force        Overwrite existing files at the destination.
-  -h, --help     Show this help and exit.
+COMMANDS:
+  install    Install selected skill bundles. This is the default command.
+  overview   Show locked categories, skills, versions, and references.
 
-ENVIRONMENT:
-  VSCODE_PROMPTS_DIR   Override the github-copilot destination directory.
-                       Default: ~/.vscode-server/data/User/prompts
+FILTERS:
+  --name REGEX       Match canonical skill names. Repeat for OR semantics.
+  --category REGEX   Match category values. Repeat for OR semantics.
+                     Name and category filter groups combine with AND.
 
-BEHAVIOR:
-  instructions/**/*.md    -> <dest>/<basename>.instructions.md
-  prompts/**/*.prompt.md  -> <dest>/<basename>.prompt.md
+INSTALL OPTIONS:
+  --target DIR       Installation root. Default: ~/.agents/skills
+  --dry-run          Show selected operations without writing files.
+  --force            Replace existing selected skill directories.
 
-  Existing files are skipped unless --force is given. Instruction file names
-  are flattened; a basename collision is a fatal error.
+OVERVIEW OPTIONS:
+  --json             Emit stable JSON on stdout.
 
-EXAMPLES:
-  scripts/installer.sh --dry-run
-  scripts/installer.sh
-  scripts/installer.sh --force
-  scripts/installer.sh --agent github-copilot
+GENERAL OPTIONS:
+  -h, --help         Show this help and exit.
+
+EXIT STATUS:
+  0  Success.
+  1  Validation failure, installation failure, or no matching skills.
+  2  Invalid arguments or regular expressions.
 EOF
 }
 
+require_value() {
+  local option="$1"
+  local count="$2"
+
+  if [[ "$count" -lt 2 ]]; then
+    catalog_error "$option requires a value"
+    exit 2
+  fi
+}
+
 parse_args() {
+  if [[ $# -gt 0 && ( "$1" == "install" || "$1" == "overview" ) ]]; then
+    command_name="$1"
+    shift
+  fi
+
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      --agent)
-        [[ $# -ge 2 ]] || { err "--agent requires a value"; exit 2; }
-        agent="$2"
+      --name)
+        require_value "$1" "$#"
+        name_filters+=("$2")
         shift 2
         ;;
-      --agent=*)
-        agent="${1#*=}"
+      --name=*)
+        name_filters+=("${1#*=}")
+        shift
+        ;;
+      --category)
+        require_value "$1" "$#"
+        category_filters+=("$2")
+        shift 2
+        ;;
+      --category=*)
+        category_filters+=("${1#*=}")
+        shift
+        ;;
+      --target)
+        require_value "$1" "$#"
+        target_dir="$2"
+        shift 2
+        ;;
+      --target=*)
+        target_dir="${1#*=}"
         shift
         ;;
       --dry-run)
@@ -85,121 +109,338 @@ parse_args() {
         force=true
         shift
         ;;
+      --json)
+        json_output=true
+        shift
+        ;;
       -h|--help)
         usage
         exit 0
         ;;
       *)
-        err "unknown argument: $1"
+        catalog_error "unknown argument: $1"
         usage >&2
         exit 2
         ;;
     esac
   done
+
+  if [[ "$command_name" == "install" && "$json_output" == true ]]; then
+    catalog_error "--json is only valid with overview"
+    exit 2
+  fi
+  if [[ "$command_name" == "overview" && ( "$dry_run" == true || "$force" == true ) ]]; then
+    catalog_error "--dry-run and --force are only valid with install"
+    exit 2
+  fi
+  if [[ -z "$target_dir" ]]; then
+    catalog_error "--target must not be empty"
+    exit 2
+  fi
 }
 
-# copy_file SRC DEST — copy honoring --dry-run and --force.
-# Returns 0 when the file was (or would be) copied, 1 when skipped.
-copy_file() {
-  local src="$1" dest="$2"
+validate_regexes() {
+  local expression status
 
-  if [[ -e "$dest" && "$force" != true ]]; then
-    log "  skip   $(basename "$dest") (exists; use --force to overwrite)"
+  for expression in "${name_filters[@]}" "${category_filters[@]}"; do
+    [[ -n "$expression" ]] || {
+      catalog_error "filter expressions must not be empty"
+      return 2
+    }
+    status=0
+    # Bash returns 2 specifically for an invalid regular expression.
+    # shellcheck disable=SC2319
+    [[ "" =~ $expression ]] || status=$?
+    if [[ $status -eq 2 ]]; then
+      catalog_error "invalid POSIX ERE: $expression"
+      return 2
+    fi
+  done
+}
+
+matches_any() {
+  local value="$1"
+  local array_name="$2"
+  local -n expressions="$array_name"
+  local expression
+
+  if [[ ${#expressions[@]} -eq 0 ]]; then
+    return 0
+  fi
+  for expression in "${expressions[@]}"; do
+    if [[ "$value" =~ $expression ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+matches_categories() {
+  local categories_csv="$1"
+  local category
+  local -a categories
+
+  if [[ ${#category_filters[@]} -eq 0 ]]; then
+    return 0
+  fi
+
+  IFS=, read -r -a categories <<<"$categories_csv"
+  for category in "${categories[@]}"; do
+    if matches_any "$category" category_filters; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+select_skills() {
+  local name categories_csv
+
+  selected_names=()
+  while IFS=$'\t' read -r name categories_csv; do
+    if matches_any "$name" name_filters && matches_categories "$categories_csv"; then
+      selected_names+=("$name")
+    fi
+  done < <(jq -r '.skills[] | [.name, (.categories | join(","))] | @tsv' "$lock_file")
+
+  if [[ ${#selected_names[@]} -eq 0 ]]; then
+    catalog_error "no locked skills match the supplied filters"
+    return 1
+  fi
+}
+
+selected_names_json() {
+  printf '%s\n' "${selected_names[@]}" | catalog_lines_to_json
+}
+
+show_overview_json() {
+  local names_json
+
+  names_json="$(selected_names_json)"
+  jq --argjson names "$names_json" '
+    [.skills[] | select(.name as $name | $names | index($name))] as $selected
+    | {
+        lockVersion,
+        skillsetVersion,
+        status: "current",
+        categories: [
+          .categories[] as $category
+          | {
+              name: $category,
+              skills: [
+                $selected[]
+                | select(.categories | index($category))
+                | .name
+              ]
+            }
+          | select(.skills | length > 0)
+        ],
+        skills: [
+          $selected[]
+          | {
+              name,
+              version,
+              description,
+              domains,
+              categories,
+              references: [.references[].target]
+            }
+        ]
+      }
+  ' "$lock_file"
+}
+
+show_overview_human() {
+  local name version description categories domains references category skills
+  local names_json
+
+  names_json="$(selected_names_json)"
+  log "Skill set: $(jq -r '.skillsetVersion' "$lock_file") (current)"
+  log ""
+  log "Categories:"
+  while IFS=$'\t' read -r category skills; do
+    [[ -n "$skills" ]] || continue
+    log "  $category: $skills"
+  done < <(jq -r --argjson names "$names_json" '
+    .categories[] as $category
+    | [.skills[] | select(.name as $name | $names | index($name)) | select(.categories | index($category)) | .name] as $skills
+    | [$category, ($skills | join(", "))]
+    | @tsv
+  ' "$lock_file")
+
+  log ""
+  log "Skills:"
+  while IFS=$'\t' read -r name version categories domains references description; do
+    log "  $name $version"
+    log "    categories: $categories"
+    log "    domains: $domains"
+    log "    references: $references"
+    log "    $description"
+  done < <(jq -r --argjson names "$names_json" '
+    .skills[]
+    | select(.name as $name | $names | index($name))
+    | [
+        .name,
+        .version,
+        (.categories | join(", ")),
+        (.domains | join(", ")),
+        ([.references[].target] | join(", ")),
+        .description
+      ]
+    | @tsv
+  ' "$lock_file")
+}
+
+verify_digest() {
+  local source="$1"
+  local expected="$2"
+  local actual
+
+  if [[ ! -f "$repo_root/$source" ]]; then
+    catalog_error "locked source is missing: $source"
+    return 1
+  fi
+  actual="$(sha256sum "$repo_root/$source" | awk '{print $1}')"
+  if [[ "$actual" != "$expected" ]]; then
+    catalog_error "digest mismatch for locked source: $source"
+    return 1
+  fi
+}
+
+verify_selected_sources() {
+  local name source digest
+
+  for name in "${selected_names[@]}"; do
+    while IFS=$'\t' read -r source digest; do
+      verify_digest "$source" "$digest"
+    done < <(jq -r --arg name "$name" '
+      .skills[]
+      | select(.name == $name)
+      | (.files[] | [.source, .digest]), (.references[] | [.source, .digest])
+      | @tsv
+    ' "$lock_file")
+  done
+}
+
+generate_category_index() {
+  local name="$1"
+  local category="$2"
+  local destination="$3"
+  local title reference_name reference_target
+
+  title="${category^} guidance"
+  {
+    printf '# %s\n\n' "$title"
+    printf "Guidance included for the \`%s\` category in \`%s\`.\n\n" "$category" "$name"
+    while IFS=$'\t' read -r reference_name reference_target; do
+      printf -- '- [%s](./%s)\n' "${reference_name%.md}" "$(basename "$reference_target")"
+    done < <(jq -r --arg name "$name" --arg category "$category" '
+      .skills[]
+      | select(.name == $name)
+      | .references[]
+      | select(.categories | index($category))
+      | [.name, .target]
+      | @tsv
+    ' "$lock_file")
+  } >"$destination"
+}
+
+stage_skill() {
+  local name="$1"
+  local staging_directory="$2"
+  local source target digest category
+
+  while IFS=$'\t' read -r source target digest; do
+    verify_digest "$source" "$digest"
+    mkdir -p -- "$staging_directory/$(dirname "$target")"
+    cp -p -- "$repo_root/$source" "$staging_directory/$target"
+  done < <(jq -r --arg name "$name" '
+    .skills[] | select(.name == $name) | .files[] | [.source, .target, .digest] | @tsv
+  ' "$lock_file")
+
+  mkdir -p -- "$staging_directory/references"
+  while IFS=$'\t' read -r source target digest; do
+    verify_digest "$source" "$digest"
+    cp -p -- "$repo_root/$source" "$staging_directory/$target"
+  done < <(jq -r --arg name "$name" '
+    .skills[] | select(.name == $name) | .references[] | [.source, .target, .digest] | @tsv
+  ' "$lock_file")
+
+  while IFS= read -r category; do
+    generate_category_index "$name" "$category" "$staging_directory/references/$category.md"
+  done < <(jq -r --arg name "$name" '.skills[] | select(.name == $name) | .categories[]' "$lock_file")
+}
+
+install_skill() {
+  local name="$1"
+  local destination="$target_dir/$name"
+  local staging_directory backup_directory
+
+  if [[ -e "$destination" && "$force" != true ]]; then
+    log "skip  $name (exists; use --force to replace)"
+    return
+  fi
+  if [[ "$dry_run" == true ]]; then
+    log "would install $name -> $destination"
+    return
+  fi
+
+  mkdir -p -- "$target_dir"
+  staging_directory="$(mktemp -d "$target_dir/.${name}.tmp.XXXXXX")"
+  if ! stage_skill "$name" "$staging_directory"; then
+    rm -rf -- "$staging_directory"
     return 1
   fi
 
-  if [[ "$dry_run" == true ]]; then
-    log "  would  $(basename "$dest")"
+  if [[ -e "$destination" ]]; then
+    backup_directory="$target_dir/.${name}.backup.$$"
+    mv -- "$destination" "$backup_directory"
+    if mv -- "$staging_directory" "$destination"; then
+      rm -rf -- "$backup_directory"
+    else
+      mv -- "$backup_directory" "$destination"
+      rm -rf -- "$staging_directory"
+      return 1
+    fi
   else
-    cp -f -- "$src" "$dest"
-    log "  copy   $(basename "$dest")"
-  fi
-  return 0
-}
-
-install_github_copilot() {
-  local dest_dir="$VSCODE_PROMPTS_DIR"
-  local instr_dir="${repo_root}/instructions"
-  local prompt_dir="${repo_root}/prompts"
-
-  [[ -d "$instr_dir" ]] || { err "instructions directory not found: $instr_dir"; exit 1; }
-  [[ -d "$prompt_dir" ]] || { err "prompts directory not found: $prompt_dir"; exit 1; }
-
-  log "Agent:       github-copilot"
-  log "Source:      $repo_root"
-  log "Destination: $dest_dir"
-  [[ "$dry_run" == true ]] && log "Mode:        dry-run (no files written)"
-  log ""
-
-  if [[ "$dry_run" != true ]]; then
-    mkdir -p -- "$dest_dir"
+    mv -- "$staging_directory" "$destination"
   fi
 
-  local copied=0 skipped=0
-  local -A seen_targets=()
-
-  # Instructions: flatten and rename to *.instructions.md; detect collisions.
-  log "Instructions:"
-  local src base target
-  while IFS= read -r -d '' src; do
-    base="$(basename "$src")"
-    base="${base%.md}"
-    target="${base}.instructions.md"
-
-    if [[ -n "${seen_targets[$target]:-}" ]]; then
-      err "instruction name collision: '$target' from '$src' and '${seen_targets[$target]}'"
-      exit 1
-    fi
-    seen_targets[$target]="$src"
-
-    if copy_file "$src" "${dest_dir}/${target}"; then
-      copied=$((copied + 1))
-    else
-      skipped=$((skipped + 1))
-    fi
-  done < <(find "$instr_dir" -type f -name '*.md' -print0 | sort -z)
-
-  # Prompts: keep name as-is.
-  log ""
-  log "Prompts:"
-  while IFS= read -r -d '' src; do
-    target="$(basename "$src")"
-    if copy_file "$src" "${dest_dir}/${target}"; then
-      copied=$((copied + 1))
-    else
-      skipped=$((skipped + 1))
-    fi
-  done < <(find "$prompt_dir" -type f -name '*.prompt.md' -print0 | sort -z)
-
-  log ""
-  log "Summary: ${copied} copied, ${skipped} skipped."
-  [[ "$dry_run" == true ]] && log "Dry-run only — re-run without --dry-run to apply."
+  log "install $name -> $destination"
 }
 
-install_not_implemented() {
-  local name="$1"
-  err "agent '${name}' is not yet implemented."
-  err "Currently supported: github-copilot (default)."
-  exit 2
+install_selected() {
+  local name
+
+  verify_selected_sources
+  if [[ "$dry_run" == true ]]; then
+    log "Skill set: $(jq -r '.skillsetVersion' "$lock_file")"
+    log "Target:    $target_dir"
+    log "Mode:      dry-run"
+  fi
+  for name in "${selected_names[@]}"; do
+    install_skill "$name"
+  done
 }
 
 main() {
   parse_args "$@"
+  validate_regexes
+  catalog_validate_lock "$lock_file"
+  select_skills
 
-  case "$agent" in
-    github-copilot)
-      install_github_copilot
+  case "$command_name" in
+    overview)
+      if [[ "$json_output" == true ]]; then
+        show_overview_json
+      else
+        show_overview_human
+      fi
       ;;
-    claude-code|gemini-cli)
-      install_not_implemented "$agent"
-      ;;
-    *)
-      err "unknown agent: '${agent}'"
-      err "Supported: github-copilot, claude-code, gemini-cli"
-      exit 2
+    install)
+      install_selected
       ;;
   esac
 }
 
 main "$@"
-
