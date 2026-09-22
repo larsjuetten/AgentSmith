@@ -145,7 +145,7 @@
       ],
       "files": [
         {
-          "digest": "4621689a75519d2b515fdd274ff97002a9066b21f81d04967159dd9943bac698",
+          "digest": "39aeacff0d6da4c34080e2009b425488d9c4055c41f88d2c687cee80bf13b96e",
           "source": "skills/cloud-architect/SKILL.md",
           "target": "SKILL.md"
         }
@@ -187,7 +187,7 @@
         }
       ],
       "source": "skills/cloud-architect/SKILL.md",
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "categories": [
@@ -306,13 +306,13 @@
         "development",
         "engineering"
       ],
-      "description": "Design and implement CI/CD pipelines, containerization, and infrastructure for agent deployment. Creates Dockerfiles, GitHub Actions workflows, Kubernetes manifests, and Terraform configurations for agent skill distribution and platform automation. Use for deployment automation, container orchestration, GitOps, incident response, and internal developer platform tooling.",
+      "description": "Design and implement CI/CD pipelines, containerization, Kubernetes workloads, and infrastructure for agent deployment. Creates Dockerfiles, CI workflows, Helm charts, secure Kubernetes manifests, and Terraform configurations. Use for deployment automation, GitOps, RBAC, NetworkPolicies, Pod Security Standards, incident response, multi-cluster operations, and platform engineering.",
       "domains": [
         "infrastructure"
       ],
       "files": [
         {
-          "digest": "0e636d9e944cc29cb65847b90fb47df51ef75b1bc0eb8f767d2e7301c6f438d6",
+          "digest": "f8b800ab294bb8ff4a483c81e019eac8e1f01d25156f735cefb03e58612e7a7d",
           "source": "skills/devops-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -384,7 +384,7 @@
         }
       ],
       "source": "skills/devops-engineer/SKILL.md",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "categories": [
@@ -613,91 +613,6 @@
     },
     {
       "categories": [
-        "development",
-        "engineering"
-      ],
-      "description": "Deploy and manage agent workloads on Kubernetes. Creates declarative manifests, configures networking and storage, implements security policies, and manages multi-cluster deployments. Use for Helm charts, RBAC, NetworkPolicies, Pod Security Standards, GitOps pipelines, troubleshooting workload issues, and cluster resource optimization.",
-      "domains": [
-        "infrastructure"
-      ],
-      "files": [
-        {
-          "digest": "d667e3042d4a6761310026bb3450072f17c3ef76325e7bec66cf650668a2b6f6",
-          "source": "skills/kubernetes-specialist/SKILL.md",
-          "target": "SKILL.md"
-        }
-      ],
-      "name": "kubernetes-specialist",
-      "references": [
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "c490280db145b0f224fb1db473430a13bfd05717309a1e6dc66771868a82fbd7",
-          "name": "clean-code.md",
-          "source": "instructions/general/clean-code.md",
-          "target": "references/clean-code.md"
-        },
-        {
-          "categories": [
-            "development",
-            "documentation",
-            "engineering",
-            "review"
-          ],
-          "digest": "9587a9fcd71ca68cbad896dcc3fe375d34cd78619b0c1464494ea7c287463cca",
-          "name": "conventional-commits.md",
-          "source": "instructions/general/conventional-commits.md",
-          "target": "references/conventional-commits.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "9685c72b35c3afeffb6926b7c8fbc57281c51210b6350143f4f5f2e99ff78f19",
-          "name": "golang.md",
-          "source": "instructions/languages/golang.md",
-          "target": "references/golang.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "a6f7a1ce148112c25d6bcd5b2d4f6df28df63b48a86de89c0a537a945f61e40b",
-          "name": "implement-review-discussions.md",
-          "source": "instructions/review/implement-review-discussions.md",
-          "target": "references/implement-review-discussions.md"
-        },
-        {
-          "categories": [
-            "development",
-            "review"
-          ],
-          "digest": "06a8e7d59e1180b40bda2be70bec779b5ed122ab6ce0a5652d6589fbeb9699a2",
-          "name": "python.md",
-          "source": "instructions/languages/python.md",
-          "target": "references/python.md"
-        },
-        {
-          "categories": [
-            "development",
-            "engineering",
-            "review"
-          ],
-          "digest": "ce8cc43cdb2e13146f0e800d3b7455635c4594c953faadb96f062a220164df25",
-          "name": "shell.md",
-          "source": "instructions/languages/shell.md",
-          "target": "references/shell.md"
-        }
-      ],
-      "source": "skills/kubernetes-specialist/SKILL.md",
-      "version": "1.1.0"
-    },
-    {
-      "categories": [
         "development"
       ],
       "description": "Build type-safe, production-ready Python 3.11+ skills and agent utilities. Generates type-annotated code with mypy strict mode, pytest suites with >90% coverage, and validates with black/ruff. Use for implementing skill logic, CLI tools, data processing, async operations, and agent automation.",
@@ -833,7 +748,7 @@
       ],
       "files": [
         {
-          "digest": "ec47f141d052631ed5ea46460f1c6ff2bdaf26ab457c722e2bf6ffc9f3ade6f5",
+          "digest": "012ce55a86c97dcd1bbe1abca848202e0bafd2bc0bd8fcff30a0a50329afd83c",
           "source": "skills/security-reviewer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -933,7 +848,7 @@
         }
       ],
       "source": "skills/security-reviewer/SKILL.md",
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "categories": [
@@ -1162,5 +1077,5 @@
       "version": "1.1.0"
     }
   ],
-  "skillsetVersion": "1.0.0"
+  "skillsetVersion": "2.0.0"
 }

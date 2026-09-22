@@ -26,9 +26,9 @@ setup() {
 @test "lock inventory is canonical and complete" {
   run jq -e '
     .lockVersion == 1 and
-    .skillsetVersion == "1.0.0" and
+    .skillsetVersion == "2.0.0" and
     .categories == ["development", "documentation", "engineering", "review"] and
-    (.skills | length == 13) and
+    (.skills | length == 12) and
     ([.skills[].name] == ([.skills[].name] | sort | unique))
   ' "$repo_root/skillset.lock"
 

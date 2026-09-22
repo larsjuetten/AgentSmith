@@ -2,7 +2,7 @@
 name: security-reviewer
 description: Audit agent platform code and infrastructure for security vulnerabilities, compliance gaps, and risk exposure. Identifies injection flaws, credential exposure, weak authentication, policy violations, and produces structured vulnerability reports with severity ratings and remediation guidance. Use for security audits, vulnerability assessment, supply chain security, secrets scanning, compliance reviews, and DevSecOps practices.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   domain:
     - security
   categories:
@@ -10,7 +10,7 @@ metadata:
   triggers: Security audit, vulnerability assessment, SAST, secret scanning, compliance review, DevSecOps, penetration testing, security patterns
   scope: security-review
   output-format: audit-report
-  related-skills: code-reviewer, devops-engineer, kubernetes-specialist
+  related-skills: code-reviewer, devops-engineer
 ---
 
 # Security Reviewer — Agent Platform Security Audits
@@ -55,7 +55,8 @@ This skill audits:
 - Data handling (encryption, key management, audit logging)
 - Third-party integrations (API authentication, token management)
 
-See: [code-reviewer](../code-reviewer/SKILL.md) for code quality, [kubernetes-specialist](../kubernetes-specialist/SKILL.md) for infrastructure security.
+See: [code-reviewer](../code-reviewer/SKILL.md) for code quality and
+[devops-engineer](../devops-engineer/SKILL.md) for infrastructure security.
 
 ## Vulnerability Categories
 
@@ -253,6 +254,5 @@ echo "✅ Security checks passed"
 - [OWASP Application Security Verification Standard (ASVS)](https://owasp.org/www-project-application-security-verification-standard/) — Comprehensive security requirements
 - [CWE Top 25](https://cwe.mitre.org/top25/) — Most dangerous software weaknesses
 - [Code Reviewer skill](../code-reviewer/SKILL.md) — Code quality and correctness
-- [Kubernetes Specialist](../kubernetes-specialist/SKILL.md) — Infrastructure security
 - [Sealed Secrets in Kubernetes](https://sealed-secrets.dev/) — Secret management pattern
-- [DevSecOps Practices](../devops-engineer/SKILL.md) — Security in CI/CD pipelines
+- [DevOps Engineer](../devops-engineer/SKILL.md) — Kubernetes security and DevSecOps practices

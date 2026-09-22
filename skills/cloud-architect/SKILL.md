@@ -2,7 +2,7 @@
 name: cloud-architect
 description: Design cloud architectures for agent platform deployment and multi-region strategy. Creates AWS/Azure/GCP infrastructure plans, cost optimization strategies, disaster recovery designs, and multi-cloud deployment patterns. Use for cloud architecture decisions, migration planning, cost analysis, security posture, scalability design, and multi-region resilience.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   domain:
     - infrastructure
   categories:
@@ -11,7 +11,7 @@ metadata:
   triggers: Cloud architecture, AWS, Azure, GCP, multi-cloud, migration planning, cost optimization, disaster recovery, scalability
   scope: strategy-and-design
   output-format: architecture-documents
-  related-skills: devops-engineer, kubernetes-specialist, security-reviewer
+  related-skills: devops-engineer, security-reviewer
 ---
 
 # Cloud Architect — Agent Platform Cloud Strategy
@@ -56,7 +56,8 @@ This skill assumes:
 - Cost optimization critical for platform sustainability
 - Security and compliance (SOC2, HIPAA) may be required
 
-See: [devops-engineer](../devops-engineer/SKILL.md) for implementation, [kubernetes-specialist](../kubernetes-specialist/SKILL.md) for workload orchestration.
+See: [devops-engineer](../devops-engineer/SKILL.md) for infrastructure
+implementation and Kubernetes workload orchestration.
 
 ## Constraints
 
@@ -193,6 +194,5 @@ Layers of Defense:
 
 - [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/) — Operational excellence, security, reliability, performance efficiency, cost optimization
 - [AWS EKS Best Practices](https://aws.github.io/aws-eks-best-practices/) — Kubernetes on AWS guidance
-- [Kubernetes Specialist](../kubernetes-specialist/SKILL.md) — Workload design for cloud
-- [DevOps Engineer](../devops-engineer/SKILL.md) — Implementation on chosen platform
+- [DevOps Engineer](../devops-engineer/SKILL.md) — Infrastructure and Kubernetes implementation on the chosen platform
 - [Security Reviewer](../security-reviewer/SKILL.md) — Security audit and hardening
