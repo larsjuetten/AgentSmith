@@ -34,7 +34,7 @@ def test_legacy_option_only_invocation_defaults_to_install(
         )
         == 0
     )
-    assert (tmp_path / "backlog-builder/SKILL.md").is_file()
+    assert (tmp_path / "skills/backlog-builder/SKILL.md").is_file()
 
 
 def test_usage_errors_exit_two(capsys: pytest.CaptureFixture[str]) -> None:

@@ -27,13 +27,13 @@ metadata:
 
 ## Category References
 
-- [Clean code guidance](./references/coding-clean-code.md)
-- [Go coding guidance](./references/coding-golang.md)
-- [Python coding guidance](./references/coding-python.md)
-- [Shell coding guidance](./references/coding-shell-scripts.md)
-- [Code review guidance](./references/code-reviews.md)
-- [Git commit guidance](./references/git-commits.md)
-- [Markdown writing guidance](./references/write-markdown.md)
+- [Clean code guidance](../../references/coding-clean-code.md)
+- [Go coding guidance](../../references/coding-golang.md)
+- [Python coding guidance](../../references/coding-python.md)
+- [Shell coding guidance](../../references/coding-shell-scripts.md)
+- [Code review guidance](../../references/code-reviews.md)
+- [Git commit guidance](../../references/git-commits.md)
+- [Markdown writing guidance](../../references/write-markdown.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 
@@ -53,7 +53,7 @@ maintainability, security, performance, and architectural fit.
 
 1. **Gather context** - Understand the requested behavior, affected components,
    repository conventions, and integration points.
-2. **Load guidance** - Apply the clean-code and relevant language instructions.
+2. **Load guidance** - Apply the clean-code and relevant language references.
 3. **Assess the design** - Identify the owning abstraction, contracts, risks, and
    smallest coherent change.
 4. **Implement or review** - Make focused changes, or report concrete findings
@@ -64,19 +64,19 @@ maintainability, security, performance, and architectural fit.
    security checks available in the repository.
 7. **Report** - Summarize behavior, evidence, remaining risks, and verification.
 
-## Instruction References
+## Reference Guidance
 
-Start with the `clean-code.md` instruction, then apply every language guide
+Start with the `clean-code.md` reference, then apply every language guide
 relevant to the files being changed or reviewed:
 
 - `golang.md` for Go
 - `python.md` for Python
 - `shell.md` for shell scripts
 
-The installed `development.md` and `review.md` category indexes resolve these
-instructions.
+The installed category indexes under `../../references/` resolve these
+references.
 
-For other languages, follow the repository's local instructions and established
+For other languages, follow the repository's local references and established
 patterns. When instructions conflict, use the most specific applicable guidance.
 
 ## Engineering Focus
@@ -124,7 +124,7 @@ If no findings remain, state that clearly and identify any validation gaps.
 
 ### Must Do
 
-- Read the relevant clean-code and language instructions before changing code.
+- Read the relevant clean-code and language references before changing code.
 - Follow the repository's existing architecture, naming, and error conventions.
 - Keep changes narrowly scoped and preserve unrelated user work.
 - Use explicit types and structured data where the language supports them.

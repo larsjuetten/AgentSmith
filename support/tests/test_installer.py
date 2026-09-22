@@ -92,14 +92,16 @@ def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -
     namespace = _namespace(name=["^software-engineer$"], target=target)
 
     assert run_install_command(repo_root, namespace) == 0
-    installed = target / "software-engineer"
+    installed = target / "skills/software-engineer"
+    references = target / "references"
     assert (installed / "SKILL.md").is_file()
-    assert (installed / "references/coding-python.md").is_file()
-    assert (installed / "references/python.md").is_file()
-    assert (installed / "references/markdown-style-guide.md").is_file()
-    assert "./python.md" in (installed / "references/coding-python.md").read_text()
+    assert (references / "coding-python.md").is_file()
+    assert (references / "python.md").is_file()
+    assert (references / "markdown-style-guide.md").is_file()
+    assert "./python.md" in (references / "coding-python.md").read_text()
+    assert "../../references/coding-python.md" in (installed / "SKILL.md").read_text()
 
-    stale = installed / "references/stale.md"
+    stale = references / "stale.md"
     stale.touch()
     namespace.force = True
     run_install_command(repo_root, namespace)

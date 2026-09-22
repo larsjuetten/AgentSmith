@@ -25,7 +25,7 @@
       ],
       "files": [
         {
-          "digest": "9db714958ed2ae7b0b7794fdcb2b2fbf53486ce12b7ab67be79a4afff2ea2a61",
+          "digest": "045bbf1429d655224b56bc2fa92da3f5c3b4290b8c0049713c7890c728c93a0a",
           "source": "skills/backlog-builder/SKILL.md",
           "target": "SKILL.md"
         }
@@ -69,7 +69,7 @@
       ],
       "files": [
         {
-          "digest": "ed65ce50e9e53227d9af293b37e33528b01d093c94edd82b2c2a84b24f528a85",
+          "digest": "70d3c7f946c0f51b9b34f354da4cf09f2c4ce6f44796f5d01081374dc0041146",
           "source": "skills/cli-developer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -128,7 +128,7 @@
       ],
       "files": [
         {
-          "digest": "163fd678233c6fa2c2c28171f7168ec70db173a2ecd6f6e01d00bf5ab6e4646d",
+          "digest": "0f46fff9f046eb0baee0d3997196dc9e7e8e99cbac7d66ae0d452418954b7458",
           "source": "skills/cloud-architect/SKILL.md",
           "target": "SKILL.md"
         }
@@ -169,7 +169,7 @@
       ],
       "files": [
         {
-          "digest": "a69c19354a12bbd30735a8ae3cdcd84517e6d4dc30589171c4a38961ef1c44c6",
+          "digest": "a4ddcb4569273b72fa74983118ee4747d7ad3a23653f45572e1917c0cd51aa1e",
           "source": "skills/devops-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -249,7 +249,7 @@
       ],
       "files": [
         {
-          "digest": "6dc38b7ac7a15429082d09f3db9391ba872ef62ca0a724f5bb01fc769a3a0dc4",
+          "digest": "465d3432518cf2fc84693094dee352f5f7e07e575d2f344e6126a11a0982d6f6",
           "source": "skills/requirement-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -302,7 +302,7 @@
       ],
       "files": [
         {
-          "digest": "044d731e98f5588887f7902b20f040d2242bae89d290440020ea1686ebf981ae",
+          "digest": "0feaf886d0c363c6c0b3cef98db580e429ec298cf88371e689d578869e096f2d",
           "source": "skills/security-reviewer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -361,7 +361,7 @@
       ],
       "files": [
         {
-          "digest": "5cf22c7a0eda04f4dda52f3fe5c26811d6c36cdddbfc931419b33c595eb1f438",
+          "digest": "ccc2d917c440d961dc15bb656bfd8e8c2805054ae24fa8a5bd7db73873f13f4c",
           "source": "skills/software-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -443,7 +443,7 @@
       ],
       "files": [
         {
-          "digest": "db9c05161501ff418128ef634e38b019836ce3f04c9fdccdb3e812e9fe72c7db",
+          "digest": "36179ded22eff35c74c315129f8b26e6f695bf1744b35c0994bcefb79147848f",
           "source": "skills/tech-writer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -506,7 +506,7 @@
       ],
       "files": [
         {
-          "digest": "a1e5faf05939daa0045eaf5d4449320b4a7fa13d04c75be04c662091753f6054",
+          "digest": "d3bb063c9f0a28117e2cc8e11fce40f2a778a2b01209f87e0bcdc720667c3816",
           "source": "skills/test-engineer/SKILL.md",
           "target": "SKILL.md"
         }

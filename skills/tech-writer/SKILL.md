@@ -23,11 +23,11 @@ argument-hint: "Describe what to write or review, and optionally: target audienc
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Code review guidance](./references/code-reviews.md)
-- [Git commit guidance](./references/git-commits.md)
-- [Merge request review guidance](./references/review-merge-requests.md)
-- [Technical documentation review guidance](./references/review-technical-documentation.md)
-- [Markdown writing guidance](./references/write-markdown.md)
+- [Code review guidance](../../references/code-reviews.md)
+- [Git commit guidance](../../references/git-commits.md)
+- [Merge request review guidance](../../references/review-merge-requests.md)
+- [Technical documentation review guidance](../../references/review-technical-documentation.md)
+- [Markdown writing guidance](../../references/write-markdown.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

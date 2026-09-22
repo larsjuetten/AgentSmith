@@ -21,10 +21,10 @@ metadata:
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Clean code guidance](./references/coding-clean-code.md)
-- [Go coding guidance](./references/coding-golang.md)
-- [Python coding guidance](./references/coding-python.md)
-- [Shell coding guidance](./references/coding-shell-scripts.md)
+- [Clean code guidance](../../references/coding-clean-code.md)
+- [Go coding guidance](../../references/coding-golang.md)
+- [Python coding guidance](../../references/coding-python.md)
+- [Shell coding guidance](../../references/coding-shell-scripts.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

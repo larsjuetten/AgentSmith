@@ -116,9 +116,7 @@ def verify_selected_sources(root: Path, selected: tuple[LockedSkill, ...]) -> No
             _verify_source(root, source_file.source, source_file.digest)
 
 
-def _category_index(
-    skill: LockedSkill, category: str, references: tuple[LockedReference, ...]
-) -> str:
+def _category_index(category: str, references: tuple[LockedReference, ...]) -> str:
     relevant = [
         reference for reference in references if category in reference.categories
     ]
@@ -126,7 +124,7 @@ def _category_index(
     lines = [
         f"# {title}",
         "",
-        f"Guidance included for the `{category}` category in `{skill.name}`.",
+        f"Guidance included for the `{category}` category.",
         "",
     ]
     lines.extend(
@@ -142,28 +140,43 @@ def _stage_skill(root: Path, skill: LockedSkill, staging: Path) -> None:
         destination = staging / source_file.target
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
-    references_directory = staging / "references"
-    references_directory.mkdir(parents=True, exist_ok=True)
-    for reference in skill.references:
+
+
+def _stage_references(
+    root: Path,
+    references: tuple[LockedReference, ...],
+    categories: tuple[str, ...],
+    staging: Path,
+) -> None:
+    for reference in references:
         source = _verify_source(root, reference.source, reference.digest)
-        destination = staging / reference.target
+        destination = staging / Path(reference.target).name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
-    for category in skill.categories:
-        (references_directory / f"{category}.md").write_text(
-            _category_index(skill, category, skill.references), encoding="utf-8"
+    for category in categories:
+        (staging / f"{category}.md").write_text(
+            _category_index(category, references), encoding="utf-8"
         )
+
+
+def _locked_references(lock: Lock) -> tuple[LockedReference, ...]:
+    references = {
+        (reference.source, reference.target): reference
+        for skill in lock.skills
+        for reference in skill.references
+    }
+    return tuple(sorted(references.values(), key=lambda reference: reference.target))
 
 
 def _install_skill(
     root: Path,
     skill: LockedSkill,
-    target: Path,
+    skills_target: Path,
     *,
     dry_run: bool,
     force: bool,
 ) -> None:
-    destination = target / skill.name
+    destination = skills_target / skill.name
     if destination.exists() and not force:
         print(f"skip  {skill.name} (exists; use --force to replace)")
         return
@@ -171,9 +184,9 @@ def _install_skill(
         print(f"would install {skill.name} -> {destination}")
         return
 
-    target.mkdir(parents=True, exist_ok=True)
-    staging = Path(tempfile.mkdtemp(prefix=f".{skill.name}.tmp.", dir=target))
-    backup = target / f".{skill.name}.backup.{os.getpid()}"
+    skills_target.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=f".{skill.name}.tmp.", dir=skills_target))
+    backup = skills_target / f".{skill.name}.backup.{os.getpid()}"
     try:
         _stage_skill(root, skill, staging)
         if destination.exists():
@@ -192,6 +205,40 @@ def _install_skill(
         if staging.exists():
             shutil.rmtree(staging)
     print(f"install {skill.name} -> {destination}")
+
+
+def _install_references(
+    root: Path,
+    references: tuple[LockedReference, ...],
+    categories: tuple[str, ...],
+    target: Path,
+    *,
+    dry_run: bool,
+) -> None:
+    if dry_run:
+        print(f"would install references -> {target}")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".references.tmp.", dir=target.parent))
+    backup = target.parent / f".references.backup.{os.getpid()}"
+    try:
+        _stage_references(root, references, categories, staging)
+        if target.exists():
+            target.replace(backup)
+            try:
+                staging.replace(target)
+            except OSError:
+                backup.replace(target)
+                raise
+            shutil.rmtree(backup)
+        else:
+            staging.replace(target)
+    except OSError as error:
+        raise SkillsetError(f"cannot install references: {error}") from error
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
+    print(f"install references -> {target}")
 
 
 def run_overview_command(root: Path, namespace: argparse.Namespace) -> int:
@@ -216,10 +263,18 @@ def run_install_command(root: Path, namespace: argparse.Namespace) -> int:
     target = namespace.target
     if target is None:
         configured = os.environ.get("SKILLSET_TARGET_DIR")
-        target = Path(configured) if configured else Path.home() / ".agents" / "skills"
+        target = Path(configured) if configured else Path.home() / ".agents"
     if not str(target):
         raise UsageError("--target must not be empty")
     verify_selected_sources(root, selected)
+    references = _locked_references(lock)
+    _install_references(
+        root,
+        references,
+        lock.categories,
+        target / "references",
+        dry_run=namespace.dry_run,
+    )
     if namespace.dry_run:
         print(f"Skill set: {lock.skillset_version}")
         print(f"Target:    {target}")
@@ -228,7 +283,7 @@ def run_install_command(root: Path, namespace: argparse.Namespace) -> int:
         _install_skill(
             root,
             skill,
-            target,
+            target / "skills",
             dry_run=namespace.dry_run,
             force=namespace.force,
         )

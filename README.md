@@ -1,7 +1,7 @@
 # Versioned Agent Skills
 
 This repository distributes a reproducible set of Agent Skills. Skill and
-instruction frontmatter is the authoring source of truth. The generated
+reference frontmatter is the authoring source of truth. The generated
 `skillset.lock` records the exact inventory, category mapping, and content
 hashes used by overview and installation commands.
 
@@ -9,7 +9,7 @@ hashes used by overview and installation commands.
 
 ```text
 .github/prompts/              Repository-local maintenance workflows
-instructions/                 Shared guidance classified by category
+references/                   Shared guidance classified by category
 prompts/                      Retained source prompts; not installed
 support/bin/skillset          Executable repository CLI
 support/src/skillset_support/ Shared catalog, lock, and installation logic
@@ -21,28 +21,29 @@ skills/<name>/SKILL.md        Source skill definitions
 Installed skills use this layout:
 
 ```text
-~/.agents/skills/<name>/
-├── SKILL.md
-└── references/
-    ├── development.md
-    └── <locked-instruction>.md
+~/.agents/
+├── references/
+│   ├── coding-clean-code.md
+│   └── <locked-reference>.md
+└── skills/<name>/
+  └── SKILL.md
 ```
 
-Each category index links to the installed instruction files assigned to that
-category. A skill's `SKILL.md` links directly to its category indexes.
+Each category index links to the installed reference files assigned to that
+category. A skill's `SKILL.md` links directly to its shared category indexes.
 
 ## Categories And Domains
 
-Categories describe workflow intent and control reference provisioning:
+Categories describe the guidance covered by each reference:
 
-- `development`: implementation, tooling, and test creation.
-- `engineering`: architecture, infrastructure, platform, and operations work.
-- `documentation`: requirements, planning, and technical writing.
-- `review`: evaluation, assurance, and review-resolution workflows.
+- `coding-clean-code`, `coding-golang`, `coding-python`, `coding-shell-scripts`
+- `code-reviews`, `git-commits`, `review-merge-requests`
+- `review-technical-documentation`, `write-markdown`,
+  `write-technical-documentation`
 
 Skills declare sorted, list-valued `metadata.categories` and
-`metadata.domain` fields. Instructions declare a sorted, top-level
-`categories` list. An instruction is provisioned when at least one of its
+`metadata.domain` fields. References declare a sorted, top-level
+`categories` list. A reference is provisioned when at least one of its
 categories intersects the selected skill's categories.
 
 Domains remain the more specific subject classification. Categories and domains
@@ -57,7 +58,18 @@ manually. Its schema is:
 {
   "lockVersion": 1,
   "skillsetVersion": "1.0.0",
-  "categories": ["development", "documentation", "engineering", "review"],
+  "categories": [
+    "coding-clean-code",
+    "coding-golang",
+    "coding-python",
+    "coding-shell-scripts",
+    "code-reviews",
+    "git-commits",
+    "review-merge-requests",
+    "review-technical-documentation",
+    "write-markdown",
+    "write-technical-documentation"
+  ],
   "skills": [
     {
       "name": "software-engineer",
@@ -76,10 +88,10 @@ manually. Its schema is:
       "references": [
         {
           "name": "python.md",
-          "source": "instructions/languages/python.md",
+          "source": "references/languages/python.md",
           "target": "references/python.md",
           "digest": "<sha256>",
-          "categories": ["development", "review"]
+          "categories": ["coding-python"]
         }
       ]
     }
@@ -161,7 +173,7 @@ support/bin/skillset install --name '^software-engineer$'
 support/bin/skillset install --category '^review$'
 ```
 
-The default destination is `~/.agents/skills`. Override it explicitly or with
+The default destination is `~/.agents`. Override it explicitly or with
 `SKILLSET_TARGET_DIR`:
 
 ```bash
@@ -184,7 +196,8 @@ support/bin/skillset install --name '^cli-developer$' --force
 ```
 
 For migration compatibility, option-only invocation still defaults to
-`install`. Prompts and global instruction files are no longer installed. The
+`install`. Prompts are not installed; references are installed globally under
+`~/.agents/references`. The
 installer does not remove files created by older versions.
 
 Exit statuses are:

@@ -64,7 +64,7 @@ ALLOWED_OUTPUT_FORMATS = (
 )
 SEMANTIC_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-CATEGORY_LINK = re.compile(r"\./references/([a-z-]+)\.md")
+CATEGORY_LINK = re.compile(r"\.\./\.\./references/([a-z-]+)\.md")
 
 
 def _relative(path: Path, root: Path) -> str:
