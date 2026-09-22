@@ -1,0 +1,108 @@
+"""Typed source and lock models for the skill catalog."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+
+@dataclass(frozen=True)
+class Instruction:
+    """A validated source instruction."""
+
+    path: Path
+    source: str
+    name: str
+    description: str
+    categories: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Skill:
+    """A validated source skill."""
+
+    path: Path
+    source: str
+    name: str
+    version: str
+    description: str
+    domains: tuple[str, ...]
+    categories: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class LockedFile:
+    """A source file pinned by digest and installation target."""
+
+    source: str
+    target: str
+    digest: str
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return a JSON-compatible representation."""
+        return {
+            "source": self.source,
+            "target": self.target,
+            "digest": self.digest,
+        }
+
+
+@dataclass(frozen=True)
+class LockedReference(LockedFile):
+    """A locked instruction resolved for a skill."""
+
+    name: str
+    categories: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return a JSON-compatible representation."""
+        value = super().to_dict()
+        value.update({"name": self.name, "categories": list(self.categories)})
+        return value
+
+
+@dataclass(frozen=True)
+class LockedSkill:
+    """A complete installable skill recorded in the lock."""
+
+    name: str
+    version: str
+    description: str
+    source: str
+    domains: tuple[str, ...]
+    categories: tuple[str, ...]
+    files: tuple[LockedFile, ...]
+    references: tuple[LockedReference, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return a JSON-compatible representation."""
+        return {
+            "name": self.name,
+            "version": self.version,
+            "description": self.description,
+            "source": self.source,
+            "domains": list(self.domains),
+            "categories": list(self.categories),
+            "files": [file.to_dict() for file in self.files],
+            "references": [reference.to_dict() for reference in self.references],
+        }
+
+
+@dataclass(frozen=True)
+class Lock:
+    """The reproducible skill-set release snapshot."""
+
+    lock_version: int
+    skillset_version: str
+    categories: tuple[str, ...]
+    skills: tuple[LockedSkill, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return a JSON-compatible representation."""
+        return {
+            "lockVersion": self.lock_version,
+            "skillsetVersion": self.skillset_version,
+            "categories": list(self.categories),
+            "skills": [skill.to_dict() for skill in self.skills],
+        }

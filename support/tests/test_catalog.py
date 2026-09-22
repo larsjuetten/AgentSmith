@@ -1,0 +1,115 @@
+"""Tests for source catalog and lock behavior."""
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from skillset_support.catalog import build_lock, validate_sources
+from skillset_support.errors import SkillsetError, UsageError
+from skillset_support.lockfile import (
+    bump_version,
+    load_lock,
+    serialize_lock,
+    validate_lock,
+    write_lock,
+)
+
+
+def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
+    """Require generated content to match the committed lock exactly."""
+    validate_lock(repo_root, repo_root / "skillset.lock")
+    lock = load_lock(repo_root / "skillset.lock")
+
+    assert lock.skillset_version == "2.0.0"
+    assert len(lock.skills) == 12
+    assert [skill.name for skill in lock.skills] == sorted(
+        skill.name for skill in lock.skills
+    )
+    assert all(
+        len(source.digest) == 64
+        for skill in lock.skills
+        for source in (*skill.files, *skill.references)
+    )
+
+
+def test_category_intersection_resolves_references(repo_root: Path) -> None:
+    """Include instructions sharing at least one skill category."""
+    lock = build_lock(repo_root, "2.0.0")
+    python_skill = next(
+        skill for skill in lock.skills if skill.name == "python-developer"
+    )
+    references = {reference.name for reference in python_skill.references}
+
+    assert "python.md" in references
+    assert "markdown-style-guide.md" not in references
+
+
+def test_lock_validation_detects_source_drift(repo_root: Path, tmp_path: Path) -> None:
+    """Reject a lock after source content changes."""
+    for name in ("skills", "instructions"):
+        shutil.copytree(repo_root / name, tmp_path / name)
+    shutil.copy2(repo_root / "skillset.lock", tmp_path / "skillset.lock")
+    path = tmp_path / "skills/python-developer/SKILL.md"
+    path.write_text(path.read_text(encoding="utf-8") + "\nDrift.\n", encoding="utf-8")
+
+    with pytest.raises(SkillsetError, match="out of date"):
+        validate_lock(tmp_path, tmp_path / "skillset.lock")
+
+
+def test_source_validation_rejects_reference_collision(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """Reject instructions with duplicate installation basenames."""
+    shutil.copytree(repo_root / "skills", tmp_path / "skills")
+    shutil.copytree(repo_root / "instructions", tmp_path / "instructions")
+    duplicate = tmp_path / "instructions/duplicate/clean-code.md"
+    duplicate.parent.mkdir()
+    shutil.copy2(tmp_path / "instructions/general/clean-code.md", duplicate)
+
+    with pytest.raises(SkillsetError, match="reference basename collision"):
+        validate_sources(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("version", "level", "expected"),
+    [
+        ("1.2.3", "major", "2.0.0"),
+        ("1.2.3", "minor", "1.3.0"),
+        ("1.2.3", "patch", "1.2.4"),
+    ],
+)
+def test_bump_version(version: str, level: str, expected: str) -> None:
+    """Increment the requested semantic-version component."""
+    assert bump_version(version, level) == expected
+
+
+def test_bump_version_rejects_invalid_input() -> None:
+    """Reject invalid versions and bump levels."""
+    with pytest.raises(SkillsetError, match="invalid skill-set semantic version"):
+        bump_version("latest", "patch")
+    with pytest.raises(UsageError, match="invalid bump level"):
+        bump_version("1.0.0", "build")
+
+
+def test_write_and_load_lock(repo_root: Path, tmp_path: Path) -> None:
+    """Atomically write a generated lock that can be loaded again."""
+    path = tmp_path / "skillset.lock"
+    lock = build_lock(repo_root, "3.0.0")
+
+    write_lock(path, lock)
+
+    assert load_lock(path) == lock
+    assert json.loads(serialize_lock(lock))["skillsetVersion"] == "3.0.0"
+
+
+def test_load_lock_rejects_invalid_schema(tmp_path: Path) -> None:
+    """Reject malformed JSON and unsupported lock versions."""
+    path = tmp_path / "skillset.lock"
+    path.write_text("not json", encoding="utf-8")
+    with pytest.raises(SkillsetError, match="invalid lock file"):
+        load_lock(path)
+
+    path.write_text('{"lockVersion": 2}', encoding="utf-8")
+    with pytest.raises(SkillsetError, match="invalid lock schema"):
+        load_lock(path)

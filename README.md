@@ -11,12 +11,11 @@ hashes used by overview and installation commands.
 .github/prompts/              Repository-local maintenance workflows
 instructions/                 Shared guidance classified by category
 prompts/                      Retained source prompts; not installed
-scripts/lib/catalog.sh        Shared discovery, parsing, and lock logic
-scripts/installer.sh          Locked overview and installation CLI
-scripts/update-skillset-lock.sh
+support/bin/skillset          Executable repository CLI
+support/src/skillset_support/ Shared catalog, lock, and installation logic
+support/tests/                Pytest behavior and unit tests
 skillset.lock                 Committed release snapshot
 skills/<name>/SKILL.md        Source skill definitions
-tests/                        Bats behavior tests
 ```
 
 Installed skills use this layout:
@@ -91,22 +90,22 @@ manually. Its schema is:
 Generate the initial lock or set an explicit version:
 
 ```bash
-scripts/update-skillset-lock.sh --version 1.0.0
+support/bin/skillset lock --version 1.0.0
 ```
 
 Regenerate it with a semantic version bump:
 
 ```bash
-scripts/update-skillset-lock.sh --bump patch
-scripts/update-skillset-lock.sh --bump minor
-scripts/update-skillset-lock.sh --bump major
+support/bin/skillset lock --bump patch
+support/bin/skillset lock --bump minor
+support/bin/skillset lock --bump major
 ```
 
 Check metadata, source hashes, resolved references, and lock freshness without
 writing:
 
 ```bash
-scripts/update-skillset-lock.sh --check
+support/bin/skillset lock --check
 ```
 
 Versioning policy:
@@ -123,15 +122,15 @@ bundled references change.
 Show the complete locked catalog:
 
 ```bash
-scripts/installer.sh overview
+support/bin/skillset overview
 ```
 
-Filter by canonical skill name or category using POSIX extended regular
-expressions:
+Filter by canonical skill name or category using Python regular expressions.
+Common POSIX extended regular expressions use the same syntax:
 
 ```bash
-scripts/installer.sh overview --name '^gitlab-' --category '^review$'
-scripts/installer.sh overview --category 'development|engineering'
+support/bin/skillset overview --name '^gitlab-' --category '^review$'
+support/bin/skillset overview --category 'development|engineering'
 ```
 
 Repeated filters within one dimension use OR semantics. Name and category
@@ -140,7 +139,7 @@ filter groups combine with AND.
 Use stable JSON for automation:
 
 ```bash
-scripts/installer.sh overview --category '^review$' --json
+support/bin/skillset overview --category '^review$' --json
 ```
 
 The overview reports the skill-set version, categories, skills, individual
@@ -152,28 +151,28 @@ written to standard error so JSON on standard output remains parseable.
 Install all locked skills:
 
 ```bash
-scripts/installer.sh install
+support/bin/skillset install
 ```
 
 Install a selection:
 
 ```bash
-scripts/installer.sh install --name '^python-developer$'
-scripts/installer.sh install --category '^review$'
+support/bin/skillset install --name '^python-developer$'
+support/bin/skillset install --category '^review$'
 ```
 
 The default destination is `~/.agents/skills`. Override it explicitly or with
 `SKILLSET_TARGET_DIR`:
 
 ```bash
-scripts/installer.sh install --target /tmp/agent-skills
-SKILLSET_TARGET_DIR=/tmp/agent-skills scripts/installer.sh install
+support/bin/skillset install --target /tmp/agent-skills
+SKILLSET_TARGET_DIR=/tmp/agent-skills support/bin/skillset install
 ```
 
 Preview changes without writing:
 
 ```bash
-scripts/installer.sh install --category '^engineering$' --dry-run
+support/bin/skillset install --category '^engineering$' --dry-run
 ```
 
 Existing skill directories are preserved and skipped by default. Use `--force`
@@ -181,7 +180,7 @@ to replace selected skills from a staged directory and remove stale bundled
 references:
 
 ```bash
-scripts/installer.sh install --name '^cli-developer$' --force
+support/bin/skillset install --name '^cli-developer$' --force
 ```
 
 For migration compatibility, option-only invocation still defaults to
@@ -200,22 +199,29 @@ Use the repository-local `/manage-skillset` prompt defined in
 `.github/prompts/manage-skillset.prompt.md`. It guides metadata updates, semantic
 version selection, lock regeneration, review, and validation.
 
-The prompt assists the workflow, but repository scripts enforce the contract.
-The lock generator discovers source files; overview and installation consume
-only the committed lock.
+The prompt assists the workflow, but the repository CLI enforces the contract.
+The lock command discovers source files; overview and installation consume only
+the committed lock.
 
 ## Development And Validation
 
-Required tools are Bash, `jq`, `sha256sum`, Perl, ShellCheck, and Bats.
+Python 3.10 or newer is required. Install the package and development tools in
+an isolated environment:
+
+```bash
+python -m pip install -e '.[dev]'
+```
 
 Run the complete local validation suite:
 
 ```bash
-scripts/update-skillset-lock.sh --check
-shellcheck scripts/*.sh scripts/lib/*.sh
-bats tests/catalog.bats tests/installer.bats
-scripts/installer.sh overview --json | jq --exit-status '.status == "current"'
-scripts/validate-markdown-links.sh
+support/bin/skillset lock --check
+ruff format --check support/src support/tests support/bin/skillset
+ruff check support/src support/tests support/bin/skillset
+mypy --strict support/src
+pytest
+support/bin/skillset overview --json
+support/bin/skillset validate-links
 ```
 
 GitLab CI runs the same checks. The repository keeps prompt sources for future

@@ -137,8 +137,8 @@ Add a tracked VS Code custom prompt at
 - Running all metadata, digest, installer, and Markdown validations.
 - Preparing small Conventional Commits without committing automatically.
 
-The prompt is an authoring workflow, not the source of truth. Repository scripts
-must deterministically enforce all contracts without depending on an agent.
+The prompt is an authoring workflow, not the source of truth. Repository support
+code must deterministically enforce all contracts without depending on an agent.
 
 ## Validation And Migration
 
@@ -168,9 +168,10 @@ Include these source cleanups in the migration:
 - Remove the stale `skills/dashboarding` and `skills/promql` entries that have
   no readable `SKILL.md`.
 
-Keep the implementation in Bash and follow the repository's shell guidance.
-Add Bats coverage, ShellCheck, lock validation, installer tests, JSON validation,
-and the existing Markdown link checks to GitLab CI.
+Keep the implementation in typed Python under `support/src` and expose it through
+the executable `support/bin/skillset`. Add pytest coverage, Ruff, strict mypy,
+lock validation, installer tests, JSON validation, and Markdown link checks to
+GitLab CI.
 
 Replace the template README with documentation for:
 

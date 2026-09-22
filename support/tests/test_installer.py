@@ -1,0 +1,132 @@
+"""Tests for overview, filtering, and installation behavior."""
+
+import argparse
+import json
+from pathlib import Path
+
+import pytest
+from skillset_support.errors import SkillsetError, UsageError
+from skillset_support.installer import (
+    run_install_command,
+    run_overview_command,
+    select_skills,
+)
+from skillset_support.lockfile import load_lock
+
+
+def _namespace(**values: object) -> argparse.Namespace:
+    defaults: dict[str, object] = {
+        "name": [],
+        "category": [],
+        "json": False,
+        "target": None,
+        "dry_run": False,
+        "force": False,
+    }
+    defaults.update(values)
+    return argparse.Namespace(**defaults)
+
+
+def test_filter_semantics(repo_root: Path) -> None:
+    """Use OR within dimensions and AND between dimensions."""
+    lock = load_lock(repo_root / "skillset.lock")
+
+    selected = select_skills(
+        lock,
+        ["^python-developer$", "^cli-developer$"],
+        [],
+    )
+    assert [skill.name for skill in selected] == ["cli-developer", "python-developer"]
+
+    selected = select_skills(lock, ["engineer$"], ["^engineering$"])
+    assert [skill.name for skill in selected] == ["devops-engineer"]
+
+
+def test_filters_report_no_match_and_invalid_regex(repo_root: Path) -> None:
+    """Differentiate valid no-match filters from malformed expressions."""
+    lock = load_lock(repo_root / "skillset.lock")
+    with pytest.raises(SkillsetError, match="no locked skills match"):
+        select_skills(lock, ["^missing$"], [])
+    with pytest.raises(UsageError, match="invalid POSIX ERE"):
+        select_skills(lock, ["["], [])
+    with pytest.raises(UsageError, match="must not be empty"):
+        select_skills(lock, [""], [])
+
+
+def test_overview_emits_filtered_json(
+    repo_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Emit stable machine-readable output for selected skills."""
+    result = run_overview_command(
+        repo_root,
+        _namespace(
+            name=["^python-developer$"],
+            category=["^development$"],
+            json=True,
+        ),
+    )
+
+    output = json.loads(capsys.readouterr().out)
+    assert result == 0
+    assert output["status"] == "current"
+    assert [skill["name"] for skill in output["skills"]] == ["python-developer"]
+    assert output["categories"][0]["name"] == "development"
+
+
+def test_overview_emits_human_output(
+    repo_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Render the skill-set version, categories, and skill details."""
+    run_overview_command(
+        repo_root, _namespace(name=["^python-developer$"], category=[])
+    )
+
+    output = capsys.readouterr().out
+    assert "Skill set: 2.0.0 (current)" in output
+    assert "python-developer 1.1.0" in output
+
+
+def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -> None:
+    """Install only references resolved in the committed lock."""
+    target = tmp_path / "target with spaces"
+    namespace = _namespace(name=["^python-developer$"], target=target)
+
+    assert run_install_command(repo_root, namespace) == 0
+    installed = target / "python-developer"
+    assert (installed / "SKILL.md").is_file()
+    assert (installed / "references/development.md").is_file()
+    assert (installed / "references/python.md").is_file()
+    assert not (installed / "references/markdown-style-guide.md").exists()
+    assert "./python.md" in (installed / "references/development.md").read_text()
+
+    stale = installed / "references/stale.md"
+    stale.touch()
+    namespace.force = True
+    run_install_command(repo_root, namespace)
+    assert not stale.exists()
+
+
+def test_dry_run_creates_no_target(
+    repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Report installation without creating the target directory."""
+    target = tmp_path / "target"
+    namespace = _namespace(name=["^python-developer$"], target=target, dry_run=True)
+
+    run_install_command(repo_root, namespace)
+
+    assert not target.exists()
+    assert "would install python-developer" in capsys.readouterr().out
+
+
+def test_install_skips_existing_skill(
+    repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Preserve existing skill directories unless force is requested."""
+    target = tmp_path / "target"
+    namespace = _namespace(name=["^python-developer$"], target=target)
+    run_install_command(repo_root, namespace)
+
+    run_install_command(repo_root, namespace)
+
+    assert "skip  python-developer" in capsys.readouterr().out

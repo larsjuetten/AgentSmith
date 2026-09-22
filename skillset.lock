@@ -312,7 +312,7 @@
       ],
       "files": [
         {
-          "digest": "f8b800ab294bb8ff4a483c81e019eac8e1f01d25156f735cefb03e58612e7a7d",
+          "digest": "3db7c5a4ae4c703905305df699fe8eb48295cedeae7e2c96fb8a6631b8a3fdf7",
           "source": "skills/devops-engineer/SKILL.md",
           "target": "SKILL.md"
         }

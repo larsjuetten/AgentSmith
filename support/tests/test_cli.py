@@ -1,0 +1,111 @@
+"""Tests for public command dispatch and exit statuses."""
+
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+from skillset_support.cli import main, normalize_legacy_args, run
+from skillset_support.errors import UsageError
+from skillset_support.lockfile import load_lock
+
+
+def test_legacy_option_only_invocation_defaults_to_install(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """Keep the migration alias for the former installer CLI."""
+    assert normalize_legacy_args([]) == ["install"]
+    assert normalize_legacy_args(["--name", "example"]) == [
+        "install",
+        "--name",
+        "example",
+    ]
+    assert normalize_legacy_args(["--help"]) == ["--help"]
+    assert (
+        run(
+            [
+                "--name",
+                "^backlog-builder$",
+                "--target",
+                str(tmp_path),
+            ],
+            repo_root,
+        )
+        == 0
+    )
+    assert (tmp_path / "backlog-builder/SKILL.md").is_file()
+
+
+def test_usage_errors_exit_two(capsys: pytest.CaptureFixture[str]) -> None:
+    """Map malformed command-line arguments to status two."""
+    assert main(["unknown"]) == 2
+    assert "unrecognized arguments" in capsys.readouterr().err
+
+    assert main(["overview", "--name", "["]) == 2
+    assert "invalid POSIX ERE" in capsys.readouterr().err
+
+    assert main(["install", "--target="]) == 2
+    assert "target must not be empty" in capsys.readouterr().err
+
+
+def test_expected_command_failure_exits_one(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Map catalog and selection failures to status one."""
+    assert main(["overview", "--name", "^missing$"]) == 1
+    assert "no locked skills match" in capsys.readouterr().err
+
+
+def test_lock_rejects_check_with_version(repo_root: Path) -> None:
+    """Reject incompatible lock options without modifying the lock."""
+    with pytest.raises(UsageError, match="--check cannot be combined"):
+        run(["lock", "--check", "--version", "2.0.0"], repo_root)
+
+
+def test_validate_command(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Validate source metadata and report the locked skill count."""
+    assert run(["validate"], repo_root) == 0
+    assert "validation passed for 12 skill(s)" in capsys.readouterr().out
+
+
+def test_dispatches_all_read_only_commands(
+    repo_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Dispatch lock, overview, install preview, and link validation."""
+    assert run(["lock", "--check"], repo_root) == 0
+    assert run(["overview", "--name", "^cli-developer$"], repo_root) == 0
+    assert run(["install", "--name", "^cli-developer$", "--dry-run"], repo_root) == 0
+    assert run(["validate-links"], repo_root) == 0
+    output = capsys.readouterr().out
+    assert "skillset.lock is valid and current" in output
+    assert "cli-developer" in output
+    assert "Markdown link validation passed" in output
+
+
+def test_lock_command_writes_requested_version(repo_root: Path, tmp_path: Path) -> None:
+    """Generate a requested version and increment it atomically."""
+    for name in ("skills", "instructions"):
+        shutil.copytree(repo_root / name, tmp_path / name)
+    shutil.copy2(repo_root / "skillset.lock", tmp_path / "skillset.lock")
+
+    assert run(["lock", "--version", "3.2.1"], tmp_path) == 0
+    assert load_lock(tmp_path / "skillset.lock").skillset_version == "3.2.1"
+    assert run(["lock", "--bump", "patch"], tmp_path) == 0
+    assert load_lock(tmp_path / "skillset.lock").skillset_version == "3.2.2"
+
+
+def test_executable_runs_outside_repository(repo_root: Path) -> None:
+    """Bootstrap support/src regardless of the current working directory."""
+    executable = repo_root / "support/bin/skillset"
+    result = subprocess.run(
+        [str(executable), "overview", "--name=^python-developer$", "--json"],
+        cwd=Path("/tmp"),
+        check=False,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "PYTHONPATH": ""},
+    )
+
+    assert result.returncode == 0
+    assert '"name": "python-developer"' in result.stdout

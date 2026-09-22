@@ -1,0 +1,282 @@
+"""Discover and validate source skills and shared instructions."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from pathlib import Path
+
+from .errors import SkillsetError
+from .frontmatter import parse_frontmatter
+from .models import Instruction, Lock, LockedFile, LockedReference, LockedSkill, Skill
+
+ALLOWED_CATEGORIES = ("development", "documentation", "engineering", "review")
+ALLOWED_DOMAINS = (
+    "development",
+    "documentation",
+    "infrastructure",
+    "product-management",
+    "quality-assurance",
+    "review-operations",
+    "security",
+)
+ALLOWED_SCOPES = (
+    "backlog-implementation",
+    "infrastructure-implementation",
+    "requirements-engineering",
+    "review-assurance",
+    "review-implementation",
+    "review-integration",
+    "security-review",
+    "skill-implementation",
+    "strategy-and-design",
+    "technical-documentation",
+    "testing-implementation",
+    "tooling-implementation",
+)
+ALLOWED_OUTPUT_FORMATS = (
+    "architecture-documents",
+    "audit-report",
+    "code",
+    "explanatory-markdown",
+    "gitlab-discussion-comments",
+    "implementation-and-resolution-notes",
+    "manifests",
+    "manifests-and-configs",
+    "markdown-backlog-artifacts",
+    "requirements-specification",
+    "review-report",
+    "test-code-and-plans",
+)
+SEMANTIC_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
+SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+CATEGORY_LINK = re.compile(r"\./references/([a-z-]+)\.md")
+
+
+def _relative(path: Path, root: Path) -> str:
+    return path.relative_to(root).as_posix()
+
+
+def _validate_sorted_unique(label: str, values: tuple[str, ...]) -> None:
+    if values != tuple(sorted(set(values))):
+        raise SkillsetError(f"{label} must be sorted and contain no duplicates")
+
+
+def _validate_allowed(
+    label: str, values: tuple[str, ...], allowed: tuple[str, ...]
+) -> None:
+    for value in values:
+        if value not in allowed:
+            raise SkillsetError(f"{label}: unsupported value '{value}'")
+
+
+def _validate_category_links(path: Path, categories: tuple[str, ...]) -> None:
+    content = path.read_text(encoding="utf-8")
+    start = "<!-- BEGIN MANAGED CATEGORY REFERENCES -->"
+    end = "<!-- END MANAGED CATEGORY REFERENCES -->"
+    if start not in content or end not in content:
+        raise SkillsetError(f"{path}: missing managed category references section")
+    section = content.split(start, 1)[1].split(end, 1)[0]
+    actual = tuple(sorted(set(CATEGORY_LINK.findall(section))))
+    if actual != tuple(sorted(set(categories))):
+        raise SkillsetError(
+            f"{path}: category reference links do not match metadata.categories"
+        )
+
+
+def discover_instructions(root: Path) -> tuple[Instruction, ...]:
+    """Discover and validate all instruction Markdown files."""
+    instructions: list[Instruction] = []
+    seen_targets: dict[str, Path] = {}
+    for path in sorted((root / "instructions").rglob("*.md")):
+        metadata = parse_frontmatter(path)
+        description = metadata.scalar("description")
+        categories = metadata.items("categories")
+        if not description:
+            raise SkillsetError(f"{path}: missing description")
+        if not categories:
+            raise SkillsetError(f"{path}: categories must be a non-empty list")
+        _validate_sorted_unique(f"{path}: categories", categories)
+        _validate_allowed(f"{path}: categories", categories, ALLOWED_CATEGORIES)
+        if path.name in {f"{category}.md" for category in ALLOWED_CATEGORIES}:
+            raise SkillsetError(
+                f"{path}: basename collides with generated category index '{path.name}'"
+            )
+        previous = seen_targets.get(path.name)
+        if previous is not None:
+            raise SkillsetError(
+                f"reference basename collision for '{path.name}': {path} and {previous}"
+            )
+        seen_targets[path.name] = path
+        instructions.append(
+            Instruction(
+                path=path,
+                source=_relative(path, root),
+                name=path.name,
+                description=description,
+                categories=categories,
+            )
+        )
+    return tuple(instructions)
+
+
+def discover_skills(
+    root: Path, instructions: tuple[Instruction, ...]
+) -> tuple[Skill, ...]:
+    """Discover and validate all source skill directories."""
+    skills_root = root / "skills"
+    for entry in sorted(skills_root.iterdir()):
+        if (
+            entry.is_symlink()
+            or not entry.is_dir()
+            or not (entry / "SKILL.md").is_file()
+        ):
+            raise SkillsetError(f"invalid skill entry: {_relative(entry, root)}")
+
+    skills: list[Skill] = []
+    seen_names: set[str] = set()
+    instruction_names = {instruction.name for instruction in instructions}
+    category_names = {f"{category}.md" for category in ALLOWED_CATEGORIES}
+    for path in sorted(skills_root.glob("*/SKILL.md")):
+        metadata = parse_frontmatter(path)
+        name = metadata.scalar("name")
+        description = metadata.scalar("description")
+        version = metadata.scalar("version", metadata=True)
+        triggers = metadata.scalar("triggers", metadata=True)
+        scope = metadata.scalar("scope", metadata=True)
+        output_format = metadata.scalar("output-format", metadata=True)
+        related_skills = metadata.scalar("related-skills", metadata=True)
+        categories = metadata.items("categories", metadata=True)
+        domains = metadata.items("domain", metadata=True)
+
+        if not SKILL_NAME.fullmatch(name):
+            raise SkillsetError(f"{path}: invalid canonical skill name '{name}'")
+        if name != path.parent.name:
+            message = (
+                f"{path}: skill name '{name}' does not match directory "
+                f"'{path.parent.name}'"
+            )
+            raise SkillsetError(message)
+        if name in seen_names:
+            raise SkillsetError(f"{path}: duplicate skill name '{name}'")
+        seen_names.add(name)
+        if not description:
+            raise SkillsetError(f"{path}: missing description")
+        if not SEMANTIC_VERSION.fullmatch(version):
+            raise SkillsetError(f"{path}: invalid semantic version '{version}'")
+        if not triggers or not related_skills:
+            raise SkillsetError(
+                f"{path}: metadata.triggers and metadata.related-skills are required"
+            )
+        if scope not in ALLOWED_SCOPES:
+            raise SkillsetError(f"{path}: unsupported scope '{scope}'")
+        if output_format not in ALLOWED_OUTPUT_FORMATS:
+            raise SkillsetError(f"{path}: unsupported output format '{output_format}'")
+        if not categories:
+            raise SkillsetError(f"{path}: metadata.categories must be a non-empty list")
+        if not domains:
+            raise SkillsetError(f"{path}: metadata.domain must be a non-empty list")
+        _validate_sorted_unique(f"{path}: metadata.categories", categories)
+        _validate_sorted_unique(f"{path}: metadata.domain", domains)
+        _validate_allowed(
+            f"{path}: metadata.categories", categories, ALLOWED_CATEGORIES
+        )
+        _validate_allowed(f"{path}: metadata.domain", domains, ALLOWED_DOMAINS)
+
+        source_reference_names = {
+            item.name
+            for item in (path.parent / "references").glob("*")
+            if item.exists()
+        }
+        collision = sorted(
+            source_reference_names & (instruction_names | category_names)
+        )
+        if collision:
+            message = (
+                f"{path}: source file collides with generated reference "
+                f"'{collision[0]}'"
+            )
+            raise SkillsetError(message)
+        _validate_category_links(path, categories)
+        skills.append(
+            Skill(
+                path=path,
+                source=_relative(path, root),
+                name=name,
+                version=version,
+                description=description,
+                domains=domains,
+                categories=categories,
+            )
+        )
+    return tuple(skills)
+
+
+def validate_sources(root: Path) -> tuple[tuple[Skill, ...], tuple[Instruction, ...]]:
+    """Validate and return the complete source catalog."""
+    instructions = discover_instructions(root)
+    return discover_skills(root, instructions), instructions
+
+
+def digest(path: Path) -> str:
+    """Return the SHA-256 digest for a source file."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def build_lock(root: Path, skillset_version: str) -> Lock:
+    """Build a deterministic lock snapshot from validated source metadata."""
+    if not SEMANTIC_VERSION.fullmatch(skillset_version):
+        raise SkillsetError(f"invalid skill-set semantic version: {skillset_version}")
+    skills, instructions = validate_sources(root)
+    locked_skills: list[LockedSkill] = []
+    for skill in skills:
+        files = tuple(
+            LockedFile(
+                source=_relative(path, root),
+                target=path.relative_to(skill.path.parent).as_posix(),
+                digest=digest(path),
+            )
+            for path in sorted(
+                item for item in skill.path.parent.rglob("*") if item.is_file()
+            )
+        )
+        references = tuple(
+            LockedReference(
+                source=instruction.source,
+                target=f"references/{instruction.name}",
+                digest=digest(instruction.path),
+                name=instruction.name,
+                categories=instruction.categories,
+            )
+            for instruction in instructions
+            if set(skill.categories) & set(instruction.categories)
+        )
+        locked_skills.append(
+            LockedSkill(
+                name=skill.name,
+                version=skill.version,
+                description=skill.description,
+                source=skill.source,
+                domains=skill.domains,
+                categories=skill.categories,
+                files=tuple(sorted(files, key=lambda item: item.target)),
+                references=tuple(sorted(references, key=lambda item: item.target)),
+            )
+        )
+    return Lock(
+        lock_version=1,
+        skillset_version=skillset_version,
+        categories=ALLOWED_CATEGORIES,
+        skills=tuple(sorted(locked_skills, key=lambda item: item.name)),
+    )
+
+
+def run_validate_command(root: Path) -> int:
+    """Validate source metadata and the committed lock."""
+    from .lockfile import load_lock, validate_lock
+
+    validate_sources(root)
+    validate_lock(root, root / "skillset.lock")
+    skill_count = len(load_lock(root / "skillset.lock").skills)
+    print(f"Skill metadata and lock validation passed for {skill_count} skill(s).")
+    return 0
