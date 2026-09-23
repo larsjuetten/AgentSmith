@@ -47,7 +47,7 @@ def test_filters_report_no_match_and_invalid_regex(repo_root: Path) -> None:
     lock = load_lock(repo_root / "skillset.lock")
     with pytest.raises(SkillsetError, match="no locked skills match"):
         select_skills(lock, ["^missing$"], [])
-    with pytest.raises(UsageError, match="invalid POSIX ERE"):
+    with pytest.raises(UsageError, match="invalid Python regular expression"):
         select_skills(lock, ["["], [])
     with pytest.raises(UsageError, match="must not be empty"):
         select_skills(lock, [""], [])
@@ -102,10 +102,24 @@ def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -
     assert "../../references/coding-python.md" in (installed / "SKILL.md").read_text()
 
     stale = references / "stale.md"
-    stale.touch()
+    stale.write_text("stale", encoding="utf-8")
+    namespace.force = False
+    run_install_command(repo_root, namespace)
+    assert stale.exists()
+
     namespace.force = True
     run_install_command(repo_root, namespace)
     assert not stale.exists()
+
+
+def test_install_references_rejects_invalid_target_types(repo_root: Path, tmp_path: Path) -> None:
+    """Fail fast when the shared references target is not a directory."""
+    target = tmp_path / "target"
+    target.mkdir()
+    (target / "references").write_text("not a directory", encoding="utf-8")
+
+    with pytest.raises(SkillsetError, match="references target"):
+        run_install_command(repo_root, _namespace(name=["^software-engineer$"], target=target))
 
 
 def test_dry_run_creates_no_target(

@@ -43,7 +43,7 @@ def test_usage_errors_exit_two(capsys: pytest.CaptureFixture[str]) -> None:
     assert "unrecognized arguments" in capsys.readouterr().err
 
     assert main(["overview", "--name", "["]) == 2
-    assert "invalid POSIX ERE" in capsys.readouterr().err
+    assert "invalid Python regular expression" in capsys.readouterr().err
 
     assert main(["install", "--target="]) == 2
     assert "target must not be empty" in capsys.readouterr().err

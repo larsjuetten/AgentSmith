@@ -25,7 +25,7 @@ def _compile_filters(expressions: list[str]) -> tuple[Pattern[str], ...]:
         try:
             filters.append(re.compile(expression))
         except re.error as error:
-            raise UsageError(f"invalid POSIX ERE: {expression}") from error
+            raise UsageError(f"invalid Python regular expression: {expression}") from error
     return tuple(filters)
 
 
@@ -214,7 +214,15 @@ def _install_references(
     target: Path,
     *,
     dry_run: bool,
+    force: bool,
 ) -> None:
+    if target.exists() and not target.is_dir():
+        raise SkillsetError(f"references target is not a directory: {target}")
+    if target.is_symlink():
+        raise SkillsetError(f"references target must not be a symlink: {target}")
+    if target.exists() and not force:
+        print(f"skip  references -> {target} (exists; use --force to replace)")
+        return
     if dry_run:
         print(f"would install references -> {target}")
         return
@@ -228,9 +236,11 @@ def _install_references(
             try:
                 staging.replace(target)
             except OSError:
-                backup.replace(target)
+                if backup.exists():
+                    backup.replace(target)
                 raise
-            shutil.rmtree(backup)
+            if backup.exists():
+                shutil.rmtree(backup)
         else:
             staging.replace(target)
     except OSError as error:
@@ -274,6 +284,7 @@ def run_install_command(root: Path, namespace: argparse.Namespace) -> int:
         lock.categories,
         target / "references",
         dry_run=namespace.dry_run,
+        force=namespace.force,
     )
     if namespace.dry_run:
         print(f"Skill set: {lock.skillset_version}")
