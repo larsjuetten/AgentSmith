@@ -42,6 +42,7 @@ major sections so navigation stays stable as sections evolve.
 
 - [Purpose](#purpose)
 - [Mode Selection](#mode-selection)
+- [Writing Style](#writing-style)
 - [Shared Consistency Framework](#shared-consistency-framework)
 - [Write Flow](#write-flow)
 - [Review Flow](#review-flow)
@@ -66,6 +67,19 @@ Choose the mode from user intent:
 - Use review mode when the user asks to assess quality, consistency, or gaps.
 
 If intent is ambiguous, ask one short question to confirm mode before writing.
+
+## Writing Style
+
+Target a technical audience by default. Prose must be exact and concise:
+
+- Do not be chatty; avoid conversational filler, pleasantries, and
+  meta-commentary.
+- Focus on precise mechanics, concrete causality, and essential technical
+  context.
+- Keep statements verifiable, unambiguous, and information-dense.
+
+This is the default writing style. However, this style can be changed when
+prompted to use a different writing style.
 
 ## Shared Consistency Framework
 
@@ -142,7 +156,7 @@ Use format-aware checks for referenced diagrams.
 
 ### 1. Build Context
 
-- Identify audience and target depth.
+- Identify audience and target depth. If not told otherwise the audience is software and devops engineers.
 - Gather source material and referenced diagrams.
 
 ### 2. Define Canonical Terms
