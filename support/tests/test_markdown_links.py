@@ -15,7 +15,9 @@ def test_repository_markdown_links_are_valid(
     assert "Markdown link validation passed" in capsys.readouterr().out
 
 
-def test_broken_links_ignores_supported_exclusions(tmp_path: Path) -> None:
+def test_broken_links_ignores_supported_exclusions(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """Ignore external, anchored, fenced, and managed links."""
     document = tmp_path / "README.md"
     document.write_text(
@@ -35,3 +37,7 @@ def test_broken_links_ignores_supported_exclusions(tmp_path: Path) -> None:
     assert "missing.md" in errors[0]
     with pytest.raises(SkillsetError, match="1 error"):
         run_validate_links_command(tmp_path)
+
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "missing.md" in captured.err

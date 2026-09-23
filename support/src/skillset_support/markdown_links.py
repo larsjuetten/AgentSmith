@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -75,7 +76,7 @@ def run_validate_links_command(root: Path) -> int:
     errors = broken_links(root)
     if errors:
         for error in errors:
-            print(error)
+            print(error, file=sys.stderr)
         raise SkillsetError(
             f"Markdown link validation failed with {len(errors)} error(s)."
         )
