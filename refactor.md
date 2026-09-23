@@ -103,8 +103,8 @@ option-only invocation as an `install` alias during migration.
 
 Both subcommands must support repeatable filters:
 
-- `--name REGEX`: match canonical skill names using POSIX ERE.
-- `--category REGEX`: match individual category values using POSIX ERE.
+- `--name REGEX`: match canonical skill names using Python regular expressions.
+- `--category REGEX`: match individual category values using Python regular expressions.
 - Combine repeated filters within one dimension with OR.
 - Combine the name and category dimensions with AND.
 - Exit with status 1 when valid filters match no locked skills.

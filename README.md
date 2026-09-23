@@ -138,7 +138,7 @@ support/bin/skillset overview
 ```
 
 Filter by canonical skill name or category using Python regular expressions.
-Common POSIX extended regular expressions use the same syntax:
+The CLI compiles each expression with Python's `re` engine, so use standard Python regex syntax:
 
 ```bash
 support/bin/skillset overview --name '^gitlab-' --category '^review$'

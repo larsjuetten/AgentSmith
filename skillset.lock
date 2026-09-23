@@ -361,7 +361,7 @@
       ],
       "files": [
         {
-          "digest": "ccc2d917c440d961dc15bb656bfd8e8c2805054ae24fa8a5bd7db73873f13f4c",
+          "digest": "1e97c19fd34a7d09d559b5c2856f1a1116e077b69e45312b83c473c95215c878",
           "source": "skills/software-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -443,7 +443,7 @@
       ],
       "files": [
         {
-          "digest": "36179ded22eff35c74c315129f8b26e6f695bf1744b35c0994bcefb79147848f",
+          "digest": "6ebb6b65e3f10f080a8af05bd1fbc997207a2fc7a2a92b2aeba1f4bde37bab95",
           "source": "skills/tech-writer/SKILL.md",
           "target": "SKILL.md"
         }

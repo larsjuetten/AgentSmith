@@ -8,12 +8,13 @@ metadata:
     - software-engineering
     - test-engineering
   categories:
-    - clean-code.md
-    - conventional-commits.md
-    - golang.md
-    - markdown-style-guide.md
-    - python.md
-    - shell.md
+    - code-reviews
+    - coding-clean-code
+    - coding-golang
+    - coding-python
+    - coding-shell-scripts
+    - git-commits
+    - write-markdown
   triggers: Software implementation, code review, PR review, refactoring, debugging, architecture review, code quality, language best practices
   scope: software-engineering
   output-format: code-and-review-report
@@ -22,18 +23,18 @@ metadata:
 
 # Software Engineer
 
-<!-- BEGIN MANAGED REFERENCES -->
+<!-- BEGIN MANAGED CATEGORY REFERENCES -->
+## Category References
 
-## References
+- [Clean code guidance](../../references/coding-clean-code.md)
+- [Go coding guidance](../../references/coding-golang.md)
+- [Python coding guidance](../../references/coding-python.md)
+- [Shell coding guidance](../../references/coding-shell-scripts.md)
+- [Code review guidance](../../references/code-reviews.md)
+- [Git commit guidance](../../references/git-commits.md)
+- [Markdown writing guidance](../../references/write-markdown.md)
 
-- [Clean code guidance](../../references/clean-code.md)
-- [Conventional Commit guidance](../../references/conventional-commits.md)
-- [Go coding guidance](../../references/golang.md)
-- [Markdown guidance](../../references/markdown-style-guide.md)
-- [Python coding guidance](../../references/python.md)
-- [Shell coding guidance](../../references/shell.md)
-
-<!-- END MANAGED REFERENCES -->
+<!-- END MANAGED CATEGORY REFERENCES -->
 
 Build, improve, and review production software with attention to correctness,
 maintainability, security, performance, and architectural fit.
