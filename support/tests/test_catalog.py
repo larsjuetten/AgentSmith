@@ -1,6 +1,7 @@
 """Tests for source catalog and lock behavior."""
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -60,6 +61,28 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
     assert "python.md" in references
     assert "shell.md" in references
     assert "markdown-style-guide.md" in references
+
+
+def test_readme_lock_example_uses_catalog_categories(repo_root: Path) -> None:
+    """Keep the documented lock example compatible with the catalog contract.
+
+    """
+    readme = (repo_root / "README.md").read_text(encoding="utf-8")
+    match = re.search(
+        r"## Lock File\n\n.*?```json\n(.*?)\n```", readme, re.DOTALL
+    )
+
+    assert match is not None
+    example = json.loads(match.group(1))
+    software_engineer = example["skills"][0]
+    lock = build_lock(repo_root, "5.0.0")
+
+    expected_categories = next(
+        skill.categories
+        for skill in lock.skills
+        if skill.name == "software-engineer"
+    )
+    assert tuple(software_engineer["categories"]) == expected_categories
 
 
 def test_lock_validation_detects_source_drift(repo_root: Path, tmp_path: Path) -> None:

@@ -29,12 +29,13 @@ Installed skills use this layout:
   └── SKILL.md
 ```
 
-Each category index links to the installed reference files assigned to that
-category. A skill's `SKILL.md` links directly to its shared category indexes.
+Each generated category index links to the installed reference files assigned
+to that category. A skill's `SKILL.md` links directly to its shared category
+indexes.
 
 ## Categories And Domains
 
-Categories describe the guidance covered by each reference:
+Categories describe the guidance covered by each reference file:
 
 - `coding-clean-code`, `coding-golang`, `coding-python`, `coding-shell-scripts`
 - `code-reviews`, `git-commits`, `review-merge-requests`
@@ -42,9 +43,10 @@ Categories describe the guidance covered by each reference:
   `write-technical-documentation`
 
 Skills declare sorted, list-valued `metadata.categories` and
-`metadata.domain` fields. References declare a sorted, top-level
-`categories` list. A reference is provisioned when at least one of its
-categories intersects the selected skill's categories.
+`metadata.domain` fields. Reference files declare a
+`categories` list. A reference file is provisioned when at least one of its
+categories intersects the selected skill's categories. Installation generates
+one category index for every category and installs reference files globally.
 
 Domains remain the more specific subject classification. Categories and domains
 may both contain multiple values.
@@ -77,7 +79,15 @@ manually. Its schema is:
       "description": "...",
       "source": "skills/software-engineer/SKILL.md",
       "domains": ["quality-assurance", "software-engineering", "test-engineering"],
-      "categories": ["development", "review"],
+      "categories": [
+        "code-reviews",
+        "coding-clean-code",
+        "coding-golang",
+        "coding-python",
+        "coding-shell-scripts",
+        "git-commits",
+        "write-markdown"
+      ],
       "files": [
         {
           "source": "skills/software-engineer/SKILL.md",
@@ -141,8 +151,8 @@ Filter by canonical skill name or category using Python regular expressions.
 The CLI compiles each expression with Python's `re` engine, so use standard Python regex syntax:
 
 ```bash
-support/bin/skillset overview --name '^gitlab-' --category '^review$'
-support/bin/skillset overview --category 'development|engineering'
+support/bin/skillset overview --name '^software-engineer$' --category '^code-reviews$'
+support/bin/skillset overview --category 'coding-(python|golang)'
 ```
 
 Repeated filters within one dimension use OR semantics. Name and category
@@ -151,11 +161,11 @@ filter groups combine with AND.
 Use stable JSON for automation:
 
 ```bash
-support/bin/skillset overview --category '^review$' --json
+support/bin/skillset overview --category '^review-technical-documentation$' --json
 ```
 
 The overview reports the skill-set version, categories, skills, individual
-versions, domains, descriptions, and resolved references. Diagnostics are
+versions, domains, descriptions, and resolved reference files. Diagnostics are
 written to standard error so JSON on standard output remains parseable.
 
 ## Installation
@@ -170,7 +180,7 @@ Install a selection:
 
 ```bash
 support/bin/skillset install --name '^software-engineer$'
-support/bin/skillset install --category '^review$'
+support/bin/skillset install --category '^review-technical-documentation$'
 ```
 
 The default destination is `~/.agents`. Override it explicitly or with
@@ -184,21 +194,22 @@ SKILLSET_TARGET_DIR=/tmp/agent-skills support/bin/skillset install
 Preview changes without writing:
 
 ```bash
-support/bin/skillset install --category '^engineering$' --dry-run
+support/bin/skillset install --category '^coding-python$' --dry-run
 ```
 
-Existing skill directories are preserved and skipped by default. Use `--force`
-to replace selected skills from a staged directory and remove stale bundled
-references:
+Existing skill directories and the shared references directory are preserved
+and skipped by default. Use `--force` to replace selected skills and the shared
+references directory from staged content. This removes stale reference files
+and generated category indexes:
 
 ```bash
 support/bin/skillset install --name '^cli-developer$' --force
 ```
 
 For migration compatibility, option-only invocation still defaults to
-`install`. Prompts are not installed; references are installed globally under
-`~/.agents/references`. The
-installer does not remove files created by older versions.
+`install`. Prompts are not installed; reference files and generated category
+indexes are installed globally under `~/.agents/references`. Without `--force`,
+the installer does not remove files created by older versions.
 
 Exit statuses are:
 

@@ -1,0 +1,65 @@
+---
+name: Manage Skill Set
+description: Maintain the repository's versioned skill catalog, category references, and skillset.lock file.
+argument-hint: Describe the skills, reference files, categories, or release change
+agent: agent
+---
+
+# Manage the Versioned Skill Set
+
+Maintain this repository as a reproducible Agent Skill distribution. Treat
+skill and reference-file frontmatter as authoring input and `skillset.lock` as
+the generated release snapshot.
+
+## Workflow
+
+1. Read `README.md`, `skillset.lock`, and the affected source files.
+2. Inspect the working tree and preserve unrelated user changes.
+3. Apply the requested source changes:
+   - Keep skill names lowercase kebab-case and equal to their directory names.
+   - Keep `metadata.domain` and `metadata.categories` as sorted YAML lists.
+    - Use only the categories documented in `README.md`.
+    - Keep reference-file `categories` as sorted YAML lists.
+    - Keep each managed category-index link in `SKILL.md` aligned with the
+       skill's categories.
+4. Determine version changes:
+   - Bump each changed skill version when its behavior or references change.
+   - Use a patch skill-set bump for compatible fixes.
+   - Use a minor skill-set bump for additions and compatible features.
+   - Use a major skill-set bump for removals or incompatible changes.
+5. Regenerate the lock with exactly one of:
+
+   ```bash
+   support/bin/skillset lock --bump patch
+   support/bin/skillset lock --bump minor
+   support/bin/skillset lock --bump major
+   support/bin/skillset lock --version VERSION
+   ```
+
+6. Review the `skillset.lock` diff. Confirm that skill inventory, resolved
+   references, versions, and digests changed only as intended. Never edit the
+   lock manually.
+7. Run the complete validation suite:
+
+   ```bash
+   support/bin/skillset lock --check
+   ruff format --check support/src support/tests support/bin/skillset
+   ruff check support/src support/tests support/bin/skillset
+   mypy --strict support/src
+   pytest
+   support/bin/skillset overview --json
+   support/bin/skillset validate-links
+   ```
+
+8. Summarize the changes and propose small Conventional Commits in dependency
+   order. Do not create commits unless the user explicitly requests them.
+
+## Guardrails
+
+- Do not install from unlocked source discovery.
+- Do not weaken digest or metadata validation to make a stale lock pass.
+- Do not add per-skill reference-file overrides; reference files resolve by
+   category intersection and are exposed through generated category indexes.
+- Do not migrate or delete files under `prompts/` as part of skill maintenance.
+- Do not delete existing user-installed skills unless `--force` was explicitly
+  requested.
