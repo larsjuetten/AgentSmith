@@ -6,6 +6,13 @@ reference frontmatter is the authoring source of truth. The generated
 `skillset.lock` records the exact inventory, category mapping, and content
 hashes used by overview and installation commands.
 
+## Prerequisites
+
+- Python 3.10 or newer. The CLI has no third-party runtime dependencies.
+- Git, to clone the repository and review `skillset.lock` diffs.
+- For development only: the `dev` extras (Ruff, mypy, pytest), installed as
+  described in [Development And Validation](#development-and-validation).
+
 ## Repository Layout
 
 ```text
@@ -239,8 +246,7 @@ the committed lock.
 
 ## Development And Validation
 
-Python 3.10 or newer is required. Install the package and development tools in
-an isolated environment:
+Install the package and development tools in an isolated environment:
 
 ```bash
 python -m pip install -e '.[dev]'
@@ -261,3 +267,11 @@ support/bin/skillset validate-links
 GitLab CI runs the same checks. The repository keeps prompt sources for future
 migration, but converting them to skills and supporting additional agent
 backends are outside the current scope.
+
+## Contributing
+
+Change skills and reference files through the `/manage-skillset` workflow
+described in [Maintaining The Skill Set](#maintaining-the-skill-set). Before
+you open a merge request, run the complete validation suite from
+[Development And Validation](#development-and-validation) and commit the
+regenerated `skillset.lock` together with the source changes.

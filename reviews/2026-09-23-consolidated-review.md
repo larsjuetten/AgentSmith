@@ -36,7 +36,7 @@ the style guide that breaks its own rules (TW-02).
 | CON-02 | Low | CLI | Dry-run output ordering is inconsistent |
 | CON-03 | Low | Docs | Installed-layout tree in README is misaligned |
 | TW-03 | Low | Docs | Resolved: Terminology not canonicalized |
-| TW-04 | Low | Docs | No prerequisites or contributing section |
+| TW-04 | Low | Docs | Resolved: No prerequisites or contributing section |
 | CLI-02 | Low | CLI | No shell completion |
 | CON-04 | Info | Code | Unreachable checks in installer and lock validation |
 | CON-05 | Info | Code | Category index titles are awkwardly capitalized |
@@ -247,6 +247,9 @@ Merges the original CLI-01 and CLI-04.
 - Recommendation: Add a short "Prerequisites" section near the top. Add a
   "Contributing" pointer to the `/manage-skillset` prompt and the validation
   suite.
+- Status: Resolved on 2026-09-24. The README has a "Prerequisites" section
+  near the top and a closing "Contributing" section that points to the
+  `/manage-skillset` workflow and the validation suite.
 
 ## Strengths
 
@@ -265,8 +268,7 @@ Merges the original CLI-01 and CLI-04.
 
 1. CON-01: resolved on 2026-09-24 by renaming the source directories.
 2. CLI-01: resolved on 2026-09-24. CLI-03: restrict the legacy fallback.
-3. TW-02: fix the style guide, bump the dependent skill versions, and run
-   `skillset lock --bump patch`.
-4. TW-01, CON-03, TW-03, and TW-04: README pass.
+3. TW-02: resolved on 2026-09-24.
+4. TW-01, TW-03, and TW-04: resolved on 2026-09-24. CON-03: README pass.
 5. SE-01 and CON-02: installer polish with tests.
 6. Info items as time permits.
