@@ -157,13 +157,9 @@ def build_parser() -> ArgumentParser:
 def normalize_legacy_args(arguments: Sequence[str]) -> list[str]:
     """Map option-only invocation to the legacy default install command."""
     normalized = list(arguments)
-    commands = {"lock", "overview", "install", "validate", "validate-links"}
-    if not normalized:
-        normalized.append("install")
-    elif normalized[0] not in commands and normalized[0] not in {
-        "-h",
-        "--help",
-    }:
+    if not normalized or (
+        normalized[0].startswith("-") and normalized[0] not in {"-h", "--help"}
+    ):
         normalized.insert(0, "install")
     return normalized
 

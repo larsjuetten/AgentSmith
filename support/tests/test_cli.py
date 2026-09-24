@@ -22,6 +22,9 @@ def test_legacy_option_only_invocation_defaults_to_install(
         "example",
     ]
     assert normalize_legacy_args(["--help"]) == ["--help"]
+    assert normalize_legacy_args(["-h"]) == ["-h"]
+    assert normalize_legacy_args(["overview"]) == ["overview"]
+    assert normalize_legacy_args(["instal"]) == ["instal"]
     assert (
         run(
             [
@@ -39,7 +42,10 @@ def test_legacy_option_only_invocation_defaults_to_install(
 
 def test_usage_errors_exit_two(capsys: pytest.CaptureFixture[str]) -> None:
     """Map malformed command-line arguments to status two."""
-    assert main(["unknown"]) == 2
+    assert main(["instal"]) == 2
+    assert "invalid choice: 'instal'" in capsys.readouterr().err
+
+    assert main(["install", "unknown"]) == 2
     assert "unrecognized arguments" in capsys.readouterr().err
 
     assert main(["overview", "--name", "["]) == 2
