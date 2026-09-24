@@ -29,7 +29,7 @@ the style guide that breaks its own rules (TW-02).
 | --- | --- | --- | --- |
 | CON-01 | Medium | Code | Resolved: `repository_root()` misdetects `~/.agents` |
 | CLI-01 | Medium | CLI | Resolved: Arguments have no help text; env override hidden |
-| TW-02 | Medium | Docs | Markdown style guide violates its own list rule |
+| TW-02 | Medium | Docs | Resolved: Markdown style guide violates its own list rule |
 | TW-01 | Medium | Docs | Resolved: Generated category-index links not explained |
 | CLI-03 | Low | CLI | Implicit `install` fallback masks typos |
 | SE-01 | Low | Code | Symlink handling inconsistent between targets |
@@ -186,6 +186,9 @@ Merges the original CLI-01 and CLI-04.
 - Recommendation: Normalize to `- ` markers and align the line-length rule
   with the enforced linter configuration. Then bump the version of every
   skill that bundles this reference and regenerate the lock.
+- Status: Resolved on 2026-09-24. Bullets use `- ` with one space, and lines
+  are wrapped. The 120-character rule was kept by decision. Skill versions
+  were not bumped; the lock was regenerated at 0.7.1.
 
 ### TW-01 — Medium — Generated category-index links not explained
 
