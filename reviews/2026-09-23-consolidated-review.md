@@ -28,7 +28,7 @@ the style guide that breaks its own rules (TW-02).
 | ID | Severity | Area | Title |
 | --- | --- | --- | --- |
 | CON-01 | Medium | Code | Resolved: `repository_root()` misdetects `~/.agents` |
-| CLI-01 | Medium | CLI | Arguments have no help text; env override hidden |
+| CLI-01 | Medium | CLI | Resolved: Arguments have no help text; env override hidden |
 | TW-02 | Medium | Docs | Markdown style guide violates its own list rule |
 | TW-01 | Medium | Docs | Generated category-index links not explained |
 | CLI-03 | Low | CLI | Implicit `install` fallback masks typos |
@@ -138,6 +138,10 @@ Merges the original CLI-01 and CLI-04.
 - Recommendation: Add `help=` to every argument. Set an `epilog` with
   examples, the environment variable, and the exit codes, and use
   `formatter_class=argparse.RawDescriptionHelpFormatter`.
+- Status: Resolved on 2026-09-24. Every argument now has help text. The
+  top-level, `overview`, and `install` parsers use
+  `RawDescriptionHelpFormatter` with epilogs covering filter semantics,
+  examples, `SKILLSET_TARGET_DIR`, and exit codes. No new tests were added.
 
 ### CLI-03 — Low — Implicit `install` fallback masks mistakes
 
@@ -251,7 +255,7 @@ Merges the original CLI-01 and CLI-04.
 ## Recommended Order
 
 1. CON-01: resolved on 2026-09-24 by renaming the source directories.
-2. CLI-01 and CLI-03: add help texts and restrict the legacy fallback.
+2. CLI-01: resolved on 2026-09-24. CLI-03: restrict the legacy fallback.
 3. TW-02: fix the style guide, bump the dependent skill versions, and run
    `skillset lock --bump patch`.
 4. TW-01, CON-03, TW-03, and TW-04: README pass.

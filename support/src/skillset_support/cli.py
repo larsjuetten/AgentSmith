@@ -11,6 +11,43 @@ from typing import NoReturn
 from .catalog import REFERENCES_SOURCE_DIR, SKILLS_SOURCE_DIR
 from .errors import SkillsetError, UsageError
 
+_EXIT_STATUS = """\
+Exit status:
+  0  success
+  1  validation or installation failure, including no matching skills
+  2  invalid arguments or regular expressions"""
+
+_FILTERS = """\
+Filters are Python regular expressions matched with re.search (unanchored).
+Repeated filters of one kind combine with OR; --name and --category with AND."""
+
+_TOP_EPILOG = f"""\
+Run 'skillset <command> --help' for command options.
+
+{_EXIT_STATUS}
+"""
+
+_OVERVIEW_EPILOG = f"""\
+{_FILTERS}
+
+Examples:
+  skillset overview --name '^software-engineer$'
+  skillset overview --category 'coding-(python|golang)' --json
+"""
+
+_INSTALL_EPILOG = f"""\
+Target: --target, else $SKILLSET_TARGET_DIR, else ~/.agents.
+Existing skills and shared references are skipped unless --force is set.
+
+{_FILTERS}
+
+Examples:
+  skillset install --name '^software-engineer$' --dry-run
+  SKILLSET_TARGET_DIR=/tmp/skills skillset install --category '^coding-python$'
+
+{_EXIT_STATUS}
+"""
+
 
 class ArgumentParser(argparse.ArgumentParser):
     """Argument parser that maps usage errors to the documented exit status."""
@@ -40,9 +77,12 @@ def _target_path(value: str) -> Path:
 
 def build_parser() -> ArgumentParser:
     """Build the public command-line parser."""
+    formatter = argparse.RawDescriptionHelpFormatter
     parser = ArgumentParser(
         prog="skillset",
         description="Maintain and install the locked Agent Skill distribution.",
+        epilog=_TOP_EPILOG,
+        formatter_class=formatter,
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -50,22 +90,64 @@ def build_parser() -> ArgumentParser:
         "lock", help="Generate or validate the committed lock file."
     )
     version_group = lock_parser.add_mutually_exclusive_group()
-    version_group.add_argument("--version")
-    version_group.add_argument("--bump", choices=("major", "minor", "patch"))
-    lock_parser.add_argument("--check", action="store_true")
+    version_group.add_argument(
+        "--version",
+        metavar="X.Y.Z",
+        help="Write the lock with this skill-set version.",
+    )
+    version_group.add_argument(
+        "--bump",
+        choices=("major", "minor", "patch"),
+        help="Increment the current skill-set version before writing.",
+    )
+    lock_parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Verify the lock without writing; excludes --version and --bump.",
+    )
 
-    for command in ("overview", "install"):
-        command_parser = subparsers.add_parser(
-            command, help=f"{command.capitalize()} locked skill bundles."
-        )
-        command_parser.add_argument("--name", action="append", default=[])
-        command_parser.add_argument("--category", action="append", default=[])
-        if command == "overview":
-            command_parser.add_argument("--json", action="store_true")
-        else:
-            command_parser.add_argument("--target", type=_target_path)
-            command_parser.add_argument("--dry-run", action="store_true")
-            command_parser.add_argument("--force", action="store_true")
+    overview_parser = subparsers.add_parser(
+        "overview",
+        help="Show locked skill bundles.",
+        description="Show locked skill bundles.",
+        epilog=_OVERVIEW_EPILOG,
+        formatter_class=formatter,
+    )
+    install_parser = subparsers.add_parser(
+        "install",
+        help="Install locked skill bundles.",
+        description="Install locked skill bundles.",
+        epilog=_INSTALL_EPILOG,
+        formatter_class=formatter,
+    )
+    for command_parser in (overview_parser, install_parser):
+        for option, field in (("--name", "name"), ("--category", "category")):
+            command_parser.add_argument(
+                option,
+                action="append",
+                default=[],
+                metavar="REGEX",
+                help=f"Select skills whose {field} matches REGEX. Repeatable.",
+            )
+    overview_parser.add_argument(
+        "--json", action="store_true", help="Print stable JSON to stdout."
+    )
+    install_parser.add_argument(
+        "--target",
+        type=_target_path,
+        metavar="DIR",
+        help="Install root (default: $SKILLSET_TARGET_DIR or ~/.agents).",
+    )
+    install_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Show planned actions without writing.",
+    )
+    install_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Replace existing selected skills and the shared references directory.",
+    )
 
     subparsers.add_parser("validate", help="Validate source metadata and the lock.")
     subparsers.add_parser("validate-links", help="Validate local Markdown links.")
