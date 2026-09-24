@@ -122,9 +122,8 @@ def _category_index(category: str, references: tuple[LockedReference, ...]) -> s
     relevant = [
         reference for reference in references if category in reference.categories
     ]
-    title = f"{category.capitalize()} guidance"
     lines = [
-        f"# {title}",
+        f"# `{category}` guidance",
         "",
         f"Guidance included for the `{category}` category.",
         "",

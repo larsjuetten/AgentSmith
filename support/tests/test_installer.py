@@ -101,6 +101,9 @@ def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -
     assert "./python.md" in (references / "coding-python.md").read_text()
     assert "../../references/coding-python.md" in (installed / "SKILL.md").read_text()
 
+    index = (references / "coding-clean-code.md").read_text(encoding="utf-8")
+    assert index.splitlines()[0] == "# `coding-clean-code` guidance"
+
     stale = references / "stale.md"
     stale.write_text("stale", encoding="utf-8")
     namespace.force = False
