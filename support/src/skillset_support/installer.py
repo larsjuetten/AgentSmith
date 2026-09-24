@@ -276,8 +276,6 @@ def run_install_command(root: Path, namespace: argparse.Namespace) -> int:
     if target is None:
         configured = os.environ.get("SKILLSET_TARGET_DIR")
         target = Path(configured) if configured else Path.home() / ".agents"
-    if not str(target):
-        raise UsageError("--target must not be empty")
     verify_selected_sources(root, selected)
     references = _locked_references(lock)
     _install_references(

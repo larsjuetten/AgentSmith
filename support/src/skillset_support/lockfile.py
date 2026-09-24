@@ -107,10 +107,7 @@ def validate_lock(root: Path, path: Path) -> None:
     """Require the lock file to exactly match regenerated catalog content."""
     lock = load_lock(path)
     expected = serialize_lock(build_lock(root, lock.skillset_version))
-    try:
-        actual = path.read_text(encoding="utf-8")
-    except OSError as error:
-        raise SkillsetError(f"lock file not found: {path}") from error
+    actual = path.read_text(encoding="utf-8")
     if actual != expected:
         sys.stderr.writelines(
             difflib.unified_diff(
