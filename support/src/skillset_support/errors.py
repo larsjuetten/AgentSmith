@@ -1,4 +1,4 @@
-"""Shared exceptions and exit statuses for the skill-set CLI."""
+"""Shared exceptions and exit statuses for the skill set CLI."""
 
 
 class SkillsetError(Exception):

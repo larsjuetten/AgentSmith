@@ -1,4 +1,4 @@
-"""Module entry point for the skill-set support package."""
+"""Module entry point for the skill set support package."""
 
 from .cli import main
 

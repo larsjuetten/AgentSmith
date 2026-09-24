@@ -76,7 +76,7 @@ def test_overview_emits_filtered_json(
 def test_overview_emits_human_output(
     repo_root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Render the skill-set version, categories, and skill details."""
+    """Render the skill set version, categories, and skill details."""
     run_overview_command(
         repo_root, _namespace(name=["^software-engineer$"], category=[])
     )

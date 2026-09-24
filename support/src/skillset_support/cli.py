@@ -1,4 +1,4 @@
-"""Command-line interface for repository skill-set maintenance."""
+"""Command-line interface for repository skill set maintenance."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def repository_root() -> Path:
             for name in (SKILLS_SOURCE_DIR, REFERENCES_SOURCE_DIR)
         ):
             return candidate
-    raise SkillsetError("cannot locate a skill-set repository")
+    raise SkillsetError("cannot locate a skill set repository")
 
 
 def _target_path(value: str) -> Path:
@@ -80,7 +80,7 @@ def build_parser() -> ArgumentParser:
     formatter = argparse.RawDescriptionHelpFormatter
     parser = ArgumentParser(
         prog="skillset",
-        description="Maintain and install the locked Agent Skill distribution.",
+        description="Maintain and install the locked skill set.",
         epilog=_TOP_EPILOG,
         formatter_class=formatter,
     )
@@ -93,12 +93,12 @@ def build_parser() -> ArgumentParser:
     version_group.add_argument(
         "--version",
         metavar="X.Y.Z",
-        help="Write the lock with this skill-set version.",
+        help="Write the lock with this skill set version.",
     )
     version_group.add_argument(
         "--bump",
         choices=("major", "minor", "patch"),
-        help="Increment the current skill-set version before writing.",
+        help="Increment the current skill set version before writing.",
     )
     lock_parser.add_argument(
         "--check",

@@ -7,7 +7,7 @@ agent: agent
 
 # Manage the Versioned Skill Set
 
-Maintain this repository as a reproducible Agent Skill distribution. Treat
+Maintain this repository as a reproducible skill set. Treat
 skill and instruction frontmatter as authoring input and `skillset.lock` as the
 generated release snapshot.
 
@@ -24,9 +24,9 @@ generated release snapshot.
        references.
 4. Determine version changes:
    - Bump each changed skill version when its behavior or references change.
-   - Use a patch skill-set bump for compatible fixes.
-   - Use a minor skill-set bump for additions and compatible features.
-   - Use a major skill-set bump for removals or incompatible changes.
+   - Use a patch skill set bump for compatible fixes.
+   - Use a minor skill set bump for additions and compatible features.
+   - Use a major skill set bump for removals or incompatible changes.
 5. Regenerate the lock with exactly one of:
 
    ```bash

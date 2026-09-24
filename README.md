@@ -1,6 +1,7 @@
 # Versioned Agent Skills
 
-This repository distributes a reproducible set of Agent Skills. Skill and
+This repository distributes a reproducible skill set, a versioned bundle of
+Agent Skills. Skill and
 reference frontmatter is the authoring source of truth. The generated
 `skillset.lock` records the exact inventory, category mapping, and content
 hashes used by overview and installation commands.
@@ -40,7 +41,14 @@ skips that managed section.
 
 ## Categories And Domains
 
-Categories describe the guidance covered by each reference file:
+The skill set uses two classifications:
+
+- A **category** names the kind of guidance a reference file covers. Skills
+  and reference files both declare categories.
+- A **domain** names the subject area a skill works in. Only skills declare
+  domains.
+
+Both may contain multiple values. The supported categories are:
 
 - `coding-clean-code`, `coding-golang`, `coding-python`, `coding-shell-scripts`
 - `code-reviews`, `git-commits`, `review-merge-requests`
@@ -52,9 +60,6 @@ Skills declare sorted, list-valued `metadata.categories` and
 `categories` list. A reference file is provisioned when at least one of its
 categories intersects the selected skill's categories. Installation generates
 one category index for every category and installs reference files globally.
-
-Domains remain the more specific subject classification. Categories and domains
-may both contain multiple values.
 
 ## Lock File
 
@@ -169,7 +174,7 @@ Use stable JSON for automation:
 support/bin/skillset overview --category '^review-technical-documentation$' --json
 ```
 
-The overview reports the skill-set version, categories, skills, individual
+The overview reports the skill set version, categories, skills, individual
 versions, domains, descriptions, and resolved reference files. Diagnostics are
 written to standard error so JSON on standard output remains parseable.
 

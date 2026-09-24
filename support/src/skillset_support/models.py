@@ -91,7 +91,7 @@ class LockedSkill:
 
 @dataclass(frozen=True)
 class Lock:
-    """The reproducible skill-set release snapshot."""
+    """The reproducible skill set release snapshot."""
 
     lock_version: int
     skillset_version: str

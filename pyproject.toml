@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agent-skillset-support"
 version = "1.0.0"
-description = "Repository tooling for the versioned Agent Skill distribution"
+description = "Repository tooling for the versioned skill set"
 requires-python = ">=3.10"
 dependencies = []
 

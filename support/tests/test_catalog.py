@@ -126,7 +126,7 @@ def test_bump_version(version: str, level: str, expected: str) -> None:
 
 def test_bump_version_rejects_invalid_input() -> None:
     """Reject invalid versions and bump levels."""
-    with pytest.raises(SkillsetError, match="invalid skill-set semantic version"):
+    with pytest.raises(SkillsetError, match="invalid skill set semantic version"):
         bump_version("latest", "patch")
     with pytest.raises(UsageError, match="invalid bump level"):
         bump_version("1.0.0", "build")

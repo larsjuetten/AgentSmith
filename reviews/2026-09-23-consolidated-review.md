@@ -35,7 +35,7 @@ the style guide that breaks its own rules (TW-02).
 | SE-01 | Low | Code | Symlink handling inconsistent between targets |
 | CON-02 | Low | CLI | Dry-run output ordering is inconsistent |
 | CON-03 | Low | Docs | Installed-layout tree in README is misaligned |
-| TW-03 | Low | Docs | Terminology not canonicalized |
+| TW-03 | Low | Docs | Resolved: Terminology not canonicalized |
 | TW-04 | Low | Docs | No prerequisites or contributing section |
 | CLI-02 | Low | CLI | No shell completion |
 | CON-04 | Info | Code | Unreachable checks in installer and lock validation |
@@ -234,6 +234,10 @@ Merges the original CLI-01 and CLI-04.
 - Recommendation: Pick one term for the bundle (for example "skill set" in
   prose and `skillset` for the tool and file names) and apply it everywhere.
   Define "category" and "domain" once, next to each other.
+- Status: Resolved on 2026-09-24. Prose, docstrings, help texts, and error
+  messages use "skill set"; `skillset` names the tool and files; "Agent
+  Skills" names only the format. The README defines category and domain
+  together.
 
 ### TW-04 — Low — No prerequisites or contributing section
 

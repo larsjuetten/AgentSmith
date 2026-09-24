@@ -238,7 +238,7 @@ def digest(path: Path) -> str:
 def build_lock(root: Path, skillset_version: str) -> Lock:
     """Build a deterministic lock snapshot from validated source metadata."""
     if not SEMANTIC_VERSION.fullmatch(skillset_version):
-        raise SkillsetError(f"invalid skill-set semantic version: {skillset_version}")
+        raise SkillsetError(f"invalid skill set semantic version: {skillset_version}")
     skills, references = validate_sources(root)
     locked_skills: list[LockedSkill] = []
     for skill in skills:

@@ -1,4 +1,4 @@
-"""Generate, load, and validate deterministic skill-set lock files."""
+"""Generate, load, and validate deterministic skill set lock files."""
 
 from __future__ import annotations
 
@@ -128,7 +128,7 @@ def validate_lock(root: Path, path: Path) -> None:
 def bump_version(version: str, level: str) -> str:
     """Increment one semantic-version component."""
     if not SEMANTIC_VERSION.fullmatch(version):
-        raise SkillsetError(f"invalid skill-set semantic version: {version}")
+        raise SkillsetError(f"invalid skill set semantic version: {version}")
     major, minor, patch = (int(part) for part in version.split("."))
     if level == "major":
         return f"{major + 1}.0.0"
