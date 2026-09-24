@@ -31,10 +31,11 @@ Installed skills use this layout:
 ```text
 ~/.agents/
 ├── references/
-│   ├── coding-clean-code.md
+│   ├── <category>.md            generated category index
 │   └── <locked-reference>.md
-└── skills/<name>/
-  └── SKILL.md
+└── skills/
+    └── <name>/
+        └── SKILL.md
 ```
 
 Each generated category index links to the installed reference files assigned
