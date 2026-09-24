@@ -30,7 +30,7 @@ the style guide that breaks its own rules (TW-02).
 | CON-01 | Medium | Code | Resolved: `repository_root()` misdetects `~/.agents` |
 | CLI-01 | Medium | CLI | Resolved: Arguments have no help text; env override hidden |
 | TW-02 | Medium | Docs | Markdown style guide violates its own list rule |
-| TW-01 | Medium | Docs | Generated category-index links not explained |
+| TW-01 | Medium | Docs | Resolved: Generated category-index links not explained |
 | CLI-03 | Low | CLI | Implicit `install` fallback masks typos |
 | SE-01 | Low | Code | Symlink handling inconsistent between targets |
 | CON-02 | Low | CLI | Dry-run output ordering is inconsistent |
@@ -199,6 +199,8 @@ Merges the original CLI-01 and CLI-04.
 - Recommendation: Add one sentence stating that category indexes are
   generated under `<target>/references/` during installation and are not
   committed.
+- Status: Resolved on 2026-09-24. The README now states where category
+  indexes are generated and that `validate-links` skips the managed section.
 
 ### CON-03 — Low — Installed-layout tree is misaligned
 

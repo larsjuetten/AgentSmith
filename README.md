@@ -33,6 +33,11 @@ Each generated category index links to the installed reference files assigned
 to that category. A skill's `SKILL.md` links directly to its shared category
 indexes.
 
+Category indexes are generated under `<target>/references/` during
+installation and are not committed. The managed category links in a source
+`SKILL.md` therefore resolve only in an installed tree, and `validate-links`
+skips that managed section.
+
 ## Categories And Domains
 
 Categories describe the guidance covered by each reference file:
