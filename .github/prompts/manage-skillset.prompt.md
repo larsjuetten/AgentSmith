@@ -1,48 +1,81 @@
 ---
 name: Manage Skill Set
-description: Maintain the repository's versioned skill catalog, explicit references, and skillset.lock file.
+description: Maintain the repository's versioned skill catalog, category-based references, and skillset.lock file.
 argument-hint: Describe the skills, references, or release change
 agent: agent
 ---
 
 # Manage the Versioned Skill Set
 
-Maintain this repository as a reproducible skill set. Treat
-skill and instruction frontmatter as authoring input and `skillset.lock` as the
-generated release snapshot.
+Maintain this repository as a reproducible skill set. Treat skill and
+reference frontmatter as authoring input and `skillset.lock` as the generated
+release snapshot.
+
+Skills live in `skills-src/<name>/SKILL.md`; shared reference files live under
+`references-src/`. References resolve by category: a skill receives every
+reference file whose `categories` intersect the skill's `metadata.categories`.
+Installation writes `<target>/skills/<name>/` and a shared
+`<target>/references/` directory that holds the reference files and one
+generated `<category>.md` index per category. The default target is
+`~/.agents`.
 
 ## Workflow
 
 1. Read `README.md`, `skillset.lock`, and the affected source files.
 2. Inspect the working tree and preserve unrelated user changes.
 3. Apply the requested source changes:
-   - Keep skill names lowercase kebab-case and equal to their directory names.
-    - Keep `metadata.domain` and `metadata.references` as sorted YAML lists.
-    - Resolve every reference filename uniquely under `references/`.
-    - Keep reference `description` and `applyTo` frontmatter current.
-    - Keep each managed link in `SKILL.md` aligned with the skill's explicit
-       references.
+   - Keep skill names lowercase kebab-case and equal to their directory names
+     under `skills-src/`.
+   - Keep `metadata.categories` and `metadata.domain` as sorted, duplicate-free
+     YAML lists of supported values.
+   - Keep the other required skill metadata valid: `metadata.version` as a
+     semantic version, `metadata.triggers`, `metadata.related-skills`, and a
+     supported `metadata.scope` and `metadata.output-format`.
+   - Give every reference file under `references-src/` a `description` and a
+     sorted, duplicate-free `categories` list of supported values, and keep
+     `applyTo` current.
+   - Keep reference basenames unique across `references-src/` and distinct
+     from the generated `<category>.md` index names.
+   - Keep the managed section between
+     `<!-- BEGIN MANAGED CATEGORY REFERENCES -->` and
+     `<!-- END MANAGED CATEGORY REFERENCES -->` in each `SKILL.md` aligned
+     with `metadata.categories`: exactly one
+     `../../references/<category>.md` link per category. These links resolve
+     only in an installed tree, so `validate-links` skips that section.
 4. Determine version changes:
-   - Bump each changed skill version when its behavior or references change.
-   - Use a patch skill set bump for compatible fixes.
-   - Use a minor skill set bump for additions and compatible features.
-   - Use a major skill set bump for removals or incompatible changes.
-5. Regenerate the lock with exactly one of:
+   - Bump a skill's `metadata.version` whenever its behavior or bundled
+     references change, including changes to its categories or to a
+     reference file in one of its categories.
+   - When releasing, use a patch skill set bump for compatible fixes to
+     existing skills or references.
+   - Use a minor skill set bump for new skills, categories, or compatible
+     features.
+   - Use a major skill set bump for removals or incompatible metadata,
+     category, CLI, or layout changes.
+5. Regenerate the lock. Without a release, keep the current skill set
+   version:
+
+   ```bash
+   support/bin/skillset lock
+   ```
+
+   When releasing, use exactly one of:
 
    ```bash
    support/bin/skillset lock --bump patch
    support/bin/skillset lock --bump minor
    support/bin/skillset lock --bump major
-   support/bin/skillset lock --version VERSION
+   support/bin/skillset lock --version X.Y.Z
    ```
 
-6. Review the `skillset.lock` diff. Confirm that skill inventory, resolved
-   references, versions, and digests changed only as intended. Never edit the
-   lock manually.
+6. Review the `skillset.lock` diff. Confirm that skill inventory, categories,
+   resolved references, versions, and digests changed only as intended. Never
+   edit the lock manually.
 7. Run the complete validation suite:
 
    ```bash
    support/bin/skillset lock --check
+   support/bin/skillset validate
    ruff format --check support/src support/tests support/bin/skillset
    ruff check support/src support/tests support/bin/skillset
    mypy --strict support/src
@@ -58,7 +91,8 @@ generated release snapshot.
 
 - Do not install from unlocked source discovery.
 - Do not weaken digest or metadata validation to make a stale lock pass.
-- Do not add category-based reference resolution or generated category indexes.
+- Do not commit generated category indexes; installation generates them.
 - Do not migrate or delete files under `prompts/` as part of skill maintenance.
 - Do not delete existing user-installed skills unless `--force` was explicitly
-  requested.
+  requested. `--force` replaces the selected skills and the whole shared
+  references directory, removing stale reference files and category indexes.
