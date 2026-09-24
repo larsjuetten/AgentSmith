@@ -179,6 +179,8 @@ def _install_skill(
     force: bool,
 ) -> None:
     destination = skills_target / skill.name
+    if destination.is_symlink():
+        raise SkillsetError(f"skill target must not be a symlink: {destination}")
     if destination.exists() and not force:
         print(f"skip  {skill.name} (exists; use --force to replace)")
         return

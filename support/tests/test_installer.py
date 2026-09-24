@@ -168,3 +168,26 @@ def test_install_skips_existing_skill(
     run_install_command(repo_root, namespace)
 
     assert "skip  software-engineer" in capsys.readouterr().out
+
+
+def test_install_rejects_symlinked_skill_destination(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """Refuse to replace a skill destination that is a symlink, even with force."""
+    pointee = tmp_path / "elsewhere"
+    pointee.mkdir()
+    (pointee / "keep.md").write_text("keep", encoding="utf-8")
+    target = tmp_path / "target"
+    (target / "skills").mkdir(parents=True)
+    link = target / "skills/software-engineer"
+    link.symlink_to(pointee, target_is_directory=True)
+    namespace = _namespace(name=["^software-engineer$"], target=target, force=True)
+
+    with pytest.raises(SkillsetError, match="skill target must not be a symlink"):
+        run_install_command(repo_root, namespace)
+
+    assert link.is_symlink()
+    assert link.resolve() == pointee.resolve()
+    assert [path.name for path in pointee.iterdir()] == ["keep.md"]
+    assert (pointee / "keep.md").read_text(encoding="utf-8") == "keep"
+    assert not list((target / "skills").glob(".software-engineer.*"))
