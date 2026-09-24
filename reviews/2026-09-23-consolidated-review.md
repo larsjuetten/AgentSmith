@@ -31,17 +31,17 @@ the style guide that breaks its own rules (TW-02).
 | CLI-01 | Medium | CLI | Resolved: Arguments have no help text; env override hidden |
 | TW-02 | Medium | Docs | Resolved: Markdown style guide violates its own list rule |
 | TW-01 | Medium | Docs | Resolved: Generated category-index links not explained |
-| CLI-03 | Low | CLI | Implicit `install` fallback masks typos |
-| SE-01 | Low | Code | Symlink handling inconsistent between targets |
-| CON-02 | Low | CLI | Dry-run output ordering is inconsistent |
-| CON-03 | Low | Docs | Installed-layout tree in README is misaligned |
+| CLI-03 | Low | CLI | Resolved: Implicit `install` fallback masks typos |
+| SE-01 | Low | Code | Resolved: Symlink handling inconsistent between targets |
+| CON-02 | Low | CLI | Resolved: Dry-run output ordering is inconsistent |
+| CON-03 | Low | Docs | Resolved: Installed-layout tree in README is misaligned |
 | TW-03 | Low | Docs | Resolved: Terminology not canonicalized |
 | TW-04 | Low | Docs | Resolved: No prerequisites or contributing section |
 | CLI-02 | Low | CLI | No shell completion |
-| CON-04 | Info | Code | Unreachable checks in installer and lock validation |
-| CON-05 | Info | Code | Category index titles are awkwardly capitalized |
-| SE-02 | Info | Code | Lock paths are not normalized (defense in depth) |
-| SE-03 | Info | Code | User regexes are compiled without limits |
+| CON-04 | Info | Code | Resolved: Unreachable checks in installer and lock validation |
+| CON-05 | Info | Code | Resolved: Category index titles are awkwardly capitalized |
+| SE-02 | Info | Code | Resolved: Lock paths are not normalized (defense in depth) |
+| SE-03 | Info | Code | Resolved: User regexes are compiled without limits |
 
 ## Software Engineering Findings
 
@@ -80,6 +80,10 @@ the style guide that breaks its own rules (TW-02).
 - Recommendation: Apply the same `is_symlink()` check to each skill
   destination. Alternatively, remove the backup with `unlink()` when it is a
   symlink. Add a test that covers this case.
+- Status: Resolved on 2026-09-24. `_install_skill()` rejects a symlinked
+  `skills/<name>` destination before the exists and `--force` logic, like the
+  references target. A symlinked `skills/` directory is still allowed. A test
+  covers the case.
 
 ### SE-02 — Info — Lock paths are not normalized
 
@@ -93,6 +97,9 @@ the style guide that breaks its own rules (TW-02).
   any install. A tampered lock is therefore rejected. Downgraded to Info.
 - Recommendation: Optionally reject absolute paths and `..` segments in
   `_locked_file()` as defense in depth.
+- Status: Resolved on 2026-09-24. `_locked_file()` rejects `source` and
+  `target` values that are absolute or contain a `..` segment. Parametrized
+  tests cover both fields for files and references.
 
 ### SE-03 — Info — User-supplied regexes are not bounded
 
@@ -102,6 +109,9 @@ the style guide that breaks its own rules (TW-02).
   denial-of-service risk is negligible.
 - Recommendation: No action needed. You could state in the README that
   patterns use `re.search`, which does not anchor them.
+- Status: Resolved on 2026-09-24. The README states that filters use
+  `re.search`, are unanchored, and need `^...$` for an exact match. No code
+  change.
 
 ### CON-04 — Info — Unreachable checks
 
@@ -113,6 +123,8 @@ the style guide that breaks its own rules (TW-02).
   file, so the `lock file not found` branch cannot run.
 - Recommendation: Remove both branches, or read the file once and pass its
   text to both parsing and comparison.
+- Status: Resolved on 2026-09-24. Both branches were removed. The function
+  signatures are unchanged.
 
 ### CON-05 — Info — Category index titles
 
@@ -121,6 +133,8 @@ the style guide that breaks its own rules (TW-02).
   `Coding-clean-code guidance`.
 - Recommendation: Use the raw category name in a code span, for example
   ``# `coding-clean-code` guidance``.
+- Status: Resolved on 2026-09-24. Index headings use the raw category name
+  in a code span. The install test asserts the heading.
 
 ## CLI Findings
 
@@ -155,6 +169,10 @@ Merges the original CLI-01 and CLI-04.
 - Recommendation: Only insert `install` when the first token starts with
   `-`, so the code matches the documented behavior. Optionally print a
   deprecation notice to stderr.
+- Status: Resolved on 2026-09-24. `install` is inserted only when there are
+  no arguments or the first token is an option other than `-h`/`--help`. A
+  typo such as `instal` now fails with argparse's "invalid choice" error and
+  exit code 2. No deprecation notice was added.
 
 ### CON-02 — Low — Dry-run output ordering
 
@@ -163,6 +181,8 @@ Merges the original CLI-01 and CLI-04.
   `skip references …`) is printed before the dry-run header
   (`Skill set:`, `Target:`, `Mode: dry-run`). The header should come first.
 - Recommendation: Print the header before calling `_install_references()`.
+- Status: Resolved on 2026-09-24. The header is printed first. A test checks
+  the output order.
 
 ### CLI-02 — Low — No shell completion
 
@@ -224,6 +244,8 @@ Merges the original CLI-01 and CLI-04.
           └── SKILL.md
   ```
 
+- Status: Resolved on 2026-09-24. The README uses the recommended layout.
+
 ### TW-03 — Low — Terminology not canonicalized
 
 - Location: [README.md](../README.md#L1-L52), [cli.py](../support/src/skillset_support/cli.py#L1),
@@ -267,8 +289,9 @@ Merges the original CLI-01 and CLI-04.
 ## Recommended Order
 
 1. CON-01: resolved on 2026-09-24 by renaming the source directories.
-2. CLI-01: resolved on 2026-09-24. CLI-03: restrict the legacy fallback.
+2. CLI-01 and CLI-03: resolved on 2026-09-24.
 3. TW-02: resolved on 2026-09-24.
-4. TW-01, TW-03, and TW-04: resolved on 2026-09-24. CON-03: README pass.
-5. SE-01 and CON-02: installer polish with tests.
-6. Info items as time permits.
+4. TW-01, TW-03, TW-04, and CON-03: resolved on 2026-09-24.
+5. SE-01 and CON-02: resolved on 2026-09-24.
+6. Info items CON-04, CON-05, SE-02, and SE-03: resolved on 2026-09-24.
+7. CLI-02: open; optional.
