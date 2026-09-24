@@ -139,6 +139,24 @@ def test_dry_run_creates_no_target(
     assert "would install software-engineer" in capsys.readouterr().out
 
 
+def test_dry_run_prints_header_before_actions(
+    repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Print the dry-run header before any planned action."""
+    target = tmp_path / "target"
+    namespace = _namespace(name=["^software-engineer$"], target=target, dry_run=True)
+
+    run_install_command(repo_root, namespace)
+
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[:4] == [
+        "Skill set: 0.7.1",
+        f"Target:    {target}",
+        "Mode:      dry-run",
+        f"would install references -> {target / 'references'}",
+    ]
+
+
 def test_install_skips_existing_skill(
     repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

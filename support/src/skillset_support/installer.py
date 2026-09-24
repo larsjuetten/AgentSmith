@@ -278,6 +278,10 @@ def run_install_command(root: Path, namespace: argparse.Namespace) -> int:
         target = Path(configured) if configured else Path.home() / ".agents"
     verify_selected_sources(root, selected)
     references = _locked_references(lock)
+    if namespace.dry_run:
+        print(f"Skill set: {lock.skillset_version}")
+        print(f"Target:    {target}")
+        print("Mode:      dry-run")
     _install_references(
         root,
         references,
@@ -286,10 +290,6 @@ def run_install_command(root: Path, namespace: argparse.Namespace) -> int:
         dry_run=namespace.dry_run,
         force=namespace.force,
     )
-    if namespace.dry_run:
-        print(f"Skill set: {lock.skillset_version}")
-        print(f"Target:    {target}")
-        print("Mode:      dry-run")
     for skill in selected:
         _install_skill(
             root,
