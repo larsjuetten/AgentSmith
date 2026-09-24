@@ -8,7 +8,7 @@ import json
 import os
 import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from .catalog import SEMANTIC_VERSION, build_lock
@@ -38,6 +38,13 @@ def _locked_file(value: Any, label: str) -> LockedFile:
         raise SkillsetError(f"invalid lock schema: {label} is incomplete") from error
     if not all(isinstance(item, str) for item in (source, target, file_digest)):
         raise SkillsetError(f"invalid lock schema: {label} contains invalid values")
+    for field, item in (("source", source), ("target", target)):
+        path = PurePosixPath(item)
+        if path.is_absolute() or ".." in path.parts:
+            raise SkillsetError(
+                f"invalid lock schema: {label}.{field} must be a relative path "
+                f"without '..': {item}"
+            )
     return LockedFile(source=source, target=target, digest=file_digest)
 
 

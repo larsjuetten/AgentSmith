@@ -153,3 +153,20 @@ def test_load_lock_rejects_invalid_schema(tmp_path: Path) -> None:
     path.write_text('{"lockVersion": 2}', encoding="utf-8")
     with pytest.raises(SkillsetError, match="invalid lock schema"):
         load_lock(path)
+
+
+@pytest.mark.parametrize("entry", ["files", "references"])
+@pytest.mark.parametrize("field", ["source", "target"])
+@pytest.mark.parametrize("value", ["/etc/passwd", "../outside.md", "a/../../b.md"])
+def test_load_lock_rejects_unsafe_entry_paths(
+    repo_root: Path, tmp_path: Path, entry: str, field: str, value: str
+) -> None:
+    """Reject absolute and parent-traversing paths in lock file entries."""
+    data = json.loads((repo_root / "skillset.lock").read_text(encoding="utf-8"))
+    data["skills"][0][entry][0][field] = value
+    path = tmp_path / "skillset.lock"
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    with pytest.raises(SkillsetError, match=rf"skills\[0\]\.{entry}\.{field}") as info:
+        load_lock(path)
+    assert value in str(info.value)
