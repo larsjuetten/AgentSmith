@@ -112,14 +112,18 @@ def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -
     assert not stale.exists()
 
 
-def test_install_references_rejects_invalid_target_types(repo_root: Path, tmp_path: Path) -> None:
+def test_install_references_rejects_invalid_target_types(
+    repo_root: Path, tmp_path: Path
+) -> None:
     """Fail fast when the shared references target is not a directory."""
     target = tmp_path / "target"
     target.mkdir()
     (target / "references").write_text("not a directory", encoding="utf-8")
 
     with pytest.raises(SkillsetError, match="references target"):
-        run_install_command(repo_root, _namespace(name=["^software-engineer$"], target=target))
+        run_install_command(
+            repo_root, _namespace(name=["^software-engineer$"], target=target)
+        )
 
 
 def test_dry_run_creates_no_target(

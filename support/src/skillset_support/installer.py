@@ -25,7 +25,9 @@ def _compile_filters(expressions: list[str]) -> tuple[Pattern[str], ...]:
         try:
             filters.append(re.compile(expression))
         except re.error as error:
-            raise UsageError(f"invalid Python regular expression: {expression}") from error
+            raise UsageError(
+                f"invalid Python regular expression: {expression}"
+            ) from error
     return tuple(filters)
 
 
