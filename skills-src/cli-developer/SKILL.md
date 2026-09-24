@@ -2,7 +2,7 @@
 name: cli-developer
 description: Build command-line interfaces for agent skill deployment and platform tooling. Creates argument parsing, interactive prompts, progress indicators, and shell completion scripts. Use for agent CLI tools, deployment automation, interactive skill discovery, configuration management, and cross-platform terminal applications using Go (primary), Python, or shell.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   domain:
     - software-engineering
   categories:
@@ -241,5 +241,5 @@ agent in<TAB>  # Should complete to "invoke"
 - [Go: Cobra CLI Framework](https://cobra.dev/) — Powerful CLI library with command hierarchy, flags, completion generation
 - [Python: Typer](https://typer.tiangolo.com/) — Modern CLI builder with type hints and auto-completion
 - [Python: Click](https://click.palletsprojects.com/) — Composable CLI creation kit
-- [Agent skills directory](../../skills/) — Available skills structure
+- [Agent skills directory](../) — Available skills structure
 - [DevOps Engineer skill](../devops-engineer/SKILL.md) — Automation context for deployment CLIs

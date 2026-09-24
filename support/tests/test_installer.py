@@ -82,7 +82,7 @@ def test_overview_emits_human_output(
     )
 
     output = capsys.readouterr().out
-    assert "Skill set: 5.0.0 (current)" in output
+    assert "Skill set: 0.7.1 (current)" in output
     assert "software-engineer 1.0.0" in output
 
 

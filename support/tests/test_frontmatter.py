@@ -9,7 +9,7 @@ from skillset_support.frontmatter import parse_frontmatter
 
 def test_parser_reads_only_first_frontmatter(repo_root: Path) -> None:
     """Ignore frontmatter examples in a skill body."""
-    metadata = parse_frontmatter(repo_root / "skills/software-engineer/SKILL.md")
+    metadata = parse_frontmatter(repo_root / "skills-src/software-engineer/SKILL.md")
 
     assert metadata.scalar("name") == "software-engineer"
     assert metadata.scalar("version", metadata=True) == "1.0.0"

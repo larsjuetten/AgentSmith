@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import NoReturn
 
+from .catalog import REFERENCES_SOURCE_DIR, SKILLS_SOURCE_DIR
 from .errors import SkillsetError, UsageError
 
 
@@ -23,7 +24,10 @@ def repository_root() -> Path:
     """Return the repository root containing the support directory."""
     candidates = (Path.cwd(), Path(__file__).resolve().parents[3])
     for candidate in candidates:
-        if all((candidate / name).exists() for name in ("skills", "references")):
+        if all(
+            (candidate / name).exists()
+            for name in (SKILLS_SOURCE_DIR, REFERENCES_SOURCE_DIR)
+        ):
             return candidate
     raise SkillsetError("cannot locate a skill-set repository")
 

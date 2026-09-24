@@ -62,6 +62,8 @@ ALLOWED_OUTPUT_FORMATS = (
     "review-report",
     "test-code-and-plans",
 )
+SKILLS_SOURCE_DIR = "skills-src"
+REFERENCES_SOURCE_DIR = "references-src"
 SEMANTIC_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CATEGORY_LINK = re.compile(r"\.\./\.\./references/([a-z-]+)\.md")
@@ -102,7 +104,7 @@ def discover_references(root: Path) -> tuple[Reference, ...]:
     """Discover and validate all reference Markdown files."""
     references: list[Reference] = []
     seen_targets: dict[str, Path] = {}
-    for path in sorted((root / "references").rglob("*.md")):
+    for path in sorted((root / REFERENCES_SOURCE_DIR).rglob("*.md")):
         metadata = parse_frontmatter(path)
         description = metadata.scalar("description")
         categories = metadata.items("categories")
@@ -136,7 +138,7 @@ def discover_references(root: Path) -> tuple[Reference, ...]:
 
 def discover_skills(root: Path, references: tuple[Reference, ...]) -> tuple[Skill, ...]:
     """Discover and validate all source skill directories."""
-    skills_root = root / "skills"
+    skills_root = root / SKILLS_SOURCE_DIR
     for entry in sorted(skills_root.iterdir()):
         if (
             entry.is_symlink()

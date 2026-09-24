@@ -9,13 +9,13 @@ hashes used by overview and installation commands.
 
 ```text
 .github/prompts/              Repository-local maintenance workflows
-references/                   Shared guidance classified by category
+references-src/               Shared guidance classified by category
 prompts/                      Retained source prompts; not installed
 support/bin/skillset          Executable repository CLI
 support/src/skillset_support/ Shared catalog, lock, and installation logic
 support/tests/                Pytest behavior and unit tests
 skillset.lock                 Committed release snapshot
-skills/<name>/SKILL.md        Source skill definitions
+skills-src/<name>/SKILL.md    Source skill definitions
 ```
 
 Installed skills use this layout:
@@ -77,7 +77,7 @@ manually. Its schema is:
       "name": "software-engineer",
       "version": "1.0.0",
       "description": "...",
-      "source": "skills/software-engineer/SKILL.md",
+      "source": "skills-src/software-engineer/SKILL.md",
       "domains": ["quality-assurance", "software-engineering", "test-engineering"],
       "categories": [
         "code-reviews",
@@ -90,7 +90,7 @@ manually. Its schema is:
       ],
       "files": [
         {
-          "source": "skills/software-engineer/SKILL.md",
+          "source": "skills-src/software-engineer/SKILL.md",
           "target": "SKILL.md",
           "digest": "<sha256>"
         }
@@ -98,7 +98,7 @@ manually. Its schema is:
       "references": [
         {
           "name": "python.md",
-          "source": "references/languages/python.md",
+          "source": "references-src/languages/python.md",
           "target": "references/python.md",
           "digest": "<sha256>",
           "categories": ["coding-python"]

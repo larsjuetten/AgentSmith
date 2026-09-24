@@ -22,7 +22,7 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     validate_lock(repo_root, repo_root / "skillset.lock")
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert lock.skillset_version == "5.0.0"
+    assert lock.skillset_version == "0.7.1"
     assert len(lock.skills) == 9
     assert [skill.name for skill in lock.skills] == sorted(
         skill.name for skill in lock.skills
@@ -87,10 +87,10 @@ def test_readme_lock_example_uses_catalog_categories(repo_root: Path) -> None:
 
 def test_lock_validation_detects_source_drift(repo_root: Path, tmp_path: Path) -> None:
     """Reject a lock after source content changes."""
-    for name in ("skills", "references"):
+    for name in ("skills-src", "references-src"):
         shutil.copytree(repo_root / name, tmp_path / name)
     shutil.copy2(repo_root / "skillset.lock", tmp_path / "skillset.lock")
-    path = tmp_path / "skills/software-engineer/SKILL.md"
+    path = tmp_path / "skills-src/software-engineer/SKILL.md"
     path.write_text(path.read_text(encoding="utf-8") + "\nDrift.\n", encoding="utf-8")
 
     with pytest.raises(SkillsetError, match="out of date"):
@@ -101,11 +101,11 @@ def test_source_validation_rejects_reference_collision(
     repo_root: Path, tmp_path: Path
 ) -> None:
     """Reject references with duplicate installation basenames."""
-    shutil.copytree(repo_root / "skills", tmp_path / "skills")
-    shutil.copytree(repo_root / "references", tmp_path / "references")
-    duplicate = tmp_path / "references/duplicate/clean-code.md"
+    shutil.copytree(repo_root / "skills-src", tmp_path / "skills-src")
+    shutil.copytree(repo_root / "references-src", tmp_path / "references-src")
+    duplicate = tmp_path / "references-src/duplicate/clean-code.md"
     duplicate.parent.mkdir()
-    shutil.copy2(tmp_path / "references/general/clean-code.md", duplicate)
+    shutil.copy2(tmp_path / "references-src/general/clean-code.md", duplicate)
 
     with pytest.raises(SkillsetError, match="reference basename collision"):
         validate_sources(tmp_path)
