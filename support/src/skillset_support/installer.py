@@ -14,7 +14,7 @@ from re import Pattern
 from .catalog import digest
 from .errors import SkillsetError, UsageError
 from .lockfile import load_lock, validate_lock
-from .models import Lock, LockedReference, LockedSkill
+from .models import Lock, LockedSkill
 
 
 def _compile_filters(expressions: list[str]) -> tuple[Pattern[str], ...]:
@@ -34,7 +34,7 @@ def _compile_filters(expressions: list[str]) -> tuple[Pattern[str], ...]:
 def select_skills(
     lock: Lock, name_expressions: list[str], category_expressions: list[str]
 ) -> tuple[LockedSkill, ...]:
-    """Select locked skills using OR within and AND across filter dimensions."""
+    """Select skills by name and category or domain filter expressions."""
     name_filters = _compile_filters(name_expressions)
     category_filters = _compile_filters(category_expressions)
 
@@ -47,7 +47,10 @@ def select_skills(
         if matches(skill.name, name_filters)
         and (
             not category_filters
-            or any(matches(category, category_filters) for category in skill.categories)
+            or any(
+                matches(value, category_filters)
+                for value in (*skill.categories, *skill.domains)
+            )
         )
     )
     if not selected:
@@ -118,55 +121,12 @@ def verify_selected_sources(root: Path, selected: tuple[LockedSkill, ...]) -> No
             _verify_source(root, source_file.source, source_file.digest)
 
 
-def _category_index(category: str, references: tuple[LockedReference, ...]) -> str:
-    relevant = [
-        reference for reference in references if category in reference.categories
-    ]
-    lines = [
-        f"# `{category}` guidance",
-        "",
-        f"Guidance included for the `{category}` category.",
-        "",
-    ]
-    lines.extend(
-        f"- [{reference.name.removesuffix('.md')}](./{Path(reference.target).name})"
-        for reference in relevant
-    )
-    return "\n".join(lines) + "\n"
-
-
 def _stage_skill(root: Path, skill: LockedSkill, staging: Path) -> None:
-    for source_file in skill.files:
+    for source_file in (*skill.files, *skill.references):
         source = _verify_source(root, source_file.source, source_file.digest)
         destination = staging / source_file.target
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
-
-
-def _stage_references(
-    root: Path,
-    references: tuple[LockedReference, ...],
-    categories: tuple[str, ...],
-    staging: Path,
-) -> None:
-    for reference in references:
-        source = _verify_source(root, reference.source, reference.digest)
-        destination = staging / Path(reference.target).name
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, destination)
-    for category in categories:
-        (staging / f"{category}.md").write_text(
-            _category_index(category, references), encoding="utf-8"
-        )
-
-
-def _locked_references(lock: Lock) -> tuple[LockedReference, ...]:
-    references = {
-        (reference.source, reference.target): reference
-        for skill in lock.skills
-        for reference in skill.references
-    }
-    return tuple(sorted(references.values(), key=lambda reference: reference.target))
 
 
 def _install_skill(
@@ -210,48 +170,24 @@ def _install_skill(
     print(f"install {skill.name} -> {destination}")
 
 
-def _install_references(
-    root: Path,
-    references: tuple[LockedReference, ...],
-    categories: tuple[str, ...],
-    target: Path,
-    *,
-    dry_run: bool,
-    force: bool,
-) -> None:
-    if target.exists() and not target.is_dir():
-        raise SkillsetError(f"references target is not a directory: {target}")
-    if target.is_symlink():
-        raise SkillsetError(f"references target must not be a symlink: {target}")
-    if target.exists() and not force:
-        print(f"skip  references -> {target} (exists; use --force to replace)")
+def _remove_legacy_references(target: Path, *, dry_run: bool, force: bool) -> None:
+    if not target.exists() and not target.is_symlink():
+        return
+    if target.is_symlink() or not target.is_dir():
+        raise SkillsetError(
+            f"legacy references target is not a regular directory: {target}"
+        )
+    if not force:
+        print(f"skip  legacy references -> {target} (use --force to remove)")
         return
     if dry_run:
-        print(f"would install references -> {target}")
+        print(f"would remove legacy references -> {target}")
         return
-    target.parent.mkdir(parents=True, exist_ok=True)
-    staging = Path(tempfile.mkdtemp(prefix=".references.tmp.", dir=target.parent))
-    backup = target.parent / f".references.backup.{os.getpid()}"
     try:
-        _stage_references(root, references, categories, staging)
-        if target.exists():
-            target.replace(backup)
-            try:
-                staging.replace(target)
-            except OSError:
-                if backup.exists():
-                    backup.replace(target)
-                raise
-            if backup.exists():
-                shutil.rmtree(backup)
-        else:
-            staging.replace(target)
+        shutil.rmtree(target)
     except OSError as error:
-        raise SkillsetError(f"cannot install references: {error}") from error
-    finally:
-        if staging.exists():
-            shutil.rmtree(staging)
-    print(f"install references -> {target}")
+        raise SkillsetError(f"cannot remove legacy references: {error}") from error
+    print(f"remove legacy references -> {target}")
 
 
 def run_overview_command(root: Path, namespace: argparse.Namespace) -> int:
@@ -278,15 +214,11 @@ def run_install_command(root: Path, namespace: argparse.Namespace) -> int:
         configured = os.environ.get("SKILLSET_TARGET_DIR")
         target = Path(configured) if configured else Path.home() / ".agents"
     verify_selected_sources(root, selected)
-    references = _locked_references(lock)
     if namespace.dry_run:
         print(f"Skill set: {lock.skillset_version}")
         print(f"Target:    {target}")
         print("Mode:      dry-run")
-    _install_references(
-        root,
-        references,
-        lock.categories,
+    _remove_legacy_references(
         target / "references",
         dry_run=namespace.dry_run,
         force=namespace.force,

@@ -37,7 +37,8 @@ Examples:
 
 _INSTALL_EPILOG = f"""\
 Target: --target, else $SKILLSET_TARGET_DIR, else ~/.agents.
-Existing skills and shared references are skipped unless --force is set.
+Existing skills are skipped unless --force is set. --force also removes a
+legacy shared <target>/references directory.
 
 {_FILTERS}
 
@@ -127,7 +128,11 @@ def build_parser() -> ArgumentParser:
                 action="append",
                 default=[],
                 metavar="REGEX",
-                help=f"Select skills whose {field} matches REGEX. Repeatable.",
+                help=(
+                    "Select skills whose category or domain matches REGEX. Repeatable."
+                    if field == "category"
+                    else f"Select skills whose {field} matches REGEX. Repeatable."
+                ),
             )
     overview_parser.add_argument(
         "--json", action="store_true", help="Print stable JSON to stdout."
@@ -146,7 +151,10 @@ def build_parser() -> ArgumentParser:
     install_parser.add_argument(
         "--force",
         action="store_true",
-        help="Replace existing selected skills and the shared references directory.",
+        help=(
+            "Replace existing selected skills, including their references, "
+            "and remove a legacy shared references directory."
+        ),
     )
 
     subparsers.add_parser("validate", help="Validate source metadata and the lock.")

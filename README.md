@@ -30,22 +30,23 @@ Installed skills use this layout:
 
 ```text
 ~/.agents/
-├── references/
-│   ├── <category>.md            generated category index
-│   └── <locked-reference>.md
 └── skills/
     └── <name>/
-        └── SKILL.md
+        ├── SKILL.md
+        └── references/
+            └── <category>/          one per skill category
+                └── <locked-reference>.md
 ```
 
-Each generated category index links to the installed reference files assigned
-to that category. A skill's `SKILL.md` links directly to its shared category
-indexes.
+Each skill bundles its own reference files, grouped by the categories it
+declares. A reference file assigned to several of those categories is copied
+into each matching category directory. A skill's `SKILL.md` links to its
+category directories under `references/`.
 
-Category indexes are generated under `<target>/references/` during
-installation and are not committed. The managed category links in a source
-`SKILL.md` therefore resolve only in an installed tree, and `validate-links`
-skips that managed section.
+Category directories are generated under `<target>/skills/<name>/references/`
+during installation and are not committed. The managed category links in a
+source `SKILL.md` therefore resolve only in an installed tree, and
+`validate-links` skips that managed section.
 
 ## Categories And Domains
 
@@ -66,8 +67,8 @@ Both may contain multiple values. The supported categories are:
 Skills declare sorted, list-valued `metadata.categories` and
 `metadata.domain` fields. Reference files declare a
 `categories` list. A reference file is provisioned when at least one of its
-categories intersects the selected skill's categories. Installation generates
-one category index for every category and installs reference files globally.
+categories intersects the selected skill's categories. Installation copies it
+into `references/<category>/` of the skill for every shared category.
 
 ## Lock File
 
@@ -117,7 +118,7 @@ manually. Its schema is:
         {
           "name": "python.md",
           "source": "references-src/languages/python.md",
-          "target": "references/python.md",
+          "target": "references/coding-python/python.md",
           "digest": "<sha256>",
           "categories": ["coding-python"]
         }
@@ -165,10 +166,12 @@ Show the complete locked catalog:
 support/bin/skillset overview
 ```
 
-Filter by canonical skill name or category using Python regular expressions.
-Each expression is matched with `re.search`, so it is unanchored and matches
-anywhere in the value. Use `^...$` for an exact match, for example
-`--name '^software-engineer$'`:
+Filter by canonical skill name or by category and domain using Python regular
+expressions. Each expression is matched with `re.search`, so it is unanchored
+and matches anywhere in the value. Use `^...$` for an exact match, for example
+`--name '^software-engineer$'`. A category filter also matches a skill's
+domains, so `--category engin` discovers engineering-related skills and their
+guidance categories:
 
 ```bash
 support/bin/skillset overview --name '^software-engineer$' --category '^code-reviews$'
@@ -217,19 +220,18 @@ Preview changes without writing:
 support/bin/skillset install --category '^coding-python$' --dry-run
 ```
 
-Existing skill directories and the shared references directory are preserved
-and skipped by default. Use `--force` to replace selected skills and the shared
-references directory from staged content. This removes stale reference files
-and generated category indexes:
+Existing skill directories are preserved and skipped by default. Use `--force`
+to replace selected skills, including their bundled references, from staged
+content. This removes stale reference files:
 
 ```bash
 support/bin/skillset install --name '^cli-developer$' --force
 ```
 
 For migration compatibility, option-only invocation still defaults to
-`install`. Prompts are not installed; reference files and generated category
-indexes are installed globally under `~/.agents/references`. Without `--force`,
-the installer does not remove files created by older versions.
+`install`. Prompts are not installed. Older versions installed a shared
+`~/.agents/references` directory; the installer reports it and removes it only
+with `--force`.
 
 Exit statuses are:
 

@@ -62,15 +62,20 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
     assert "shell.md" in references
     assert "markdown-style-guide.md" in references
 
+    targets = {reference.target for reference in software_engineer.references}
+    assert "references/code-reviews/clean-code.md" in targets
+    assert "references/coding-clean-code/clean-code.md" in targets
+    assert "references/write-markdown/markdown-style-guide.md" in targets
+    assert all(
+        reference.target.split("/")[1] in software_engineer.categories
+        for reference in software_engineer.references
+    )
+
 
 def test_readme_lock_example_uses_catalog_categories(repo_root: Path) -> None:
-    """Keep the documented lock example compatible with the catalog contract.
-
-    """
+    """Keep the documented lock example compatible with the catalog contract."""
     readme = (repo_root / "README.md").read_text(encoding="utf-8")
-    match = re.search(
-        r"## Lock File\n\n.*?```json\n(.*?)\n```", readme, re.DOTALL
-    )
+    match = re.search(r"## Lock File\n\n.*?```json\n(.*?)\n```", readme, re.DOTALL)
 
     assert match is not None
     example = json.loads(match.group(1))
@@ -78,9 +83,7 @@ def test_readme_lock_example_uses_catalog_categories(repo_root: Path) -> None:
     lock = build_lock(repo_root, "5.0.0")
 
     expected_categories = next(
-        skill.categories
-        for skill in lock.skills
-        if skill.name == "software-engineer"
+        skill.categories for skill in lock.skills if skill.name == "software-engineer"
     )
     assert tuple(software_engineer["categories"]) == expected_categories
 
@@ -108,6 +111,20 @@ def test_source_validation_rejects_reference_collision(
     shutil.copy2(tmp_path / "references-src/general/clean-code.md", duplicate)
 
     with pytest.raises(SkillsetError, match="reference basename collision"):
+        validate_sources(tmp_path)
+
+
+def test_source_validation_rejects_category_directory_collision(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """Reject source skill files that would shadow a category directory."""
+    shutil.copytree(repo_root / "skills-src", tmp_path / "skills-src")
+    shutil.copytree(repo_root / "references-src", tmp_path / "references-src")
+    shadow = tmp_path / "skills-src/software-engineer/references/coding-python"
+    shadow.mkdir(parents=True)
+    (shadow / "extra.md").write_text("extra", encoding="utf-8")
+
+    with pytest.raises(SkillsetError, match="generated category directory"):
         validate_sources(tmp_path)
 
 

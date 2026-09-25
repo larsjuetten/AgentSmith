@@ -20,9 +20,9 @@ metadata:
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Code review guidance](../../references/code-reviews.md)
-- [Git commit guidance](../../references/git-commits.md)
-- [Markdown writing guidance](../../references/write-markdown.md)
+- [Code review guidance](references/code-reviews/)
+- [Git commit guidance](references/git-commits/)
+- [Markdown writing guidance](references/write-markdown/)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 
