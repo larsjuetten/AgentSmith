@@ -65,10 +65,15 @@ def test_usage_errors_exit_two(capsys: pytest.CaptureFixture[str]) -> None:
     assert "target must not be empty" in capsys.readouterr().err
 
     assert main(["profiles"]) == 2
-    assert "required: profiles_command" in capsys.readouterr().err
+    error = capsys.readouterr().err
+    assert "the following arguments are required: command" in error
+    assert "usage: skillset profiles" in error
+    assert "Show locked profiles." in error
 
     assert main(["profiles", "install", "--target", "/tmp"]) == 2
-    assert "required: --name" in capsys.readouterr().err
+    error = capsys.readouterr().err
+    assert "required: --name" in error
+    assert error.startswith("usage: skillset profiles install")
 
     arguments = ["profiles", "install", "--name", "x", "--target", "/tmp"]
     assert main([*arguments, "--merge", "--overwrite"]) == 2

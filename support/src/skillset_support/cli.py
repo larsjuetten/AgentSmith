@@ -77,13 +77,17 @@ Examples:
 {_EXIT_STATUS}
 """
 
+_MISSING_COMMAND = "the following arguments are required: command"
+
 
 class ArgumentParser(argparse.ArgumentParser):
     """Argument parser that maps usage errors to the documented exit status."""
 
     def error(self, message: str) -> NoReturn:
         """Raise a usage error instead of terminating inside argparse."""
-        raise UsageError(message)
+        if message == _MISSING_COMMAND:
+            raise UsageError(message, self.format_help())
+        raise UsageError(message, self.format_usage())
 
 
 def repository_root() -> Path:
@@ -113,7 +117,7 @@ def build_parser() -> ArgumentParser:
         epilog=_TOP_EPILOG,
         formatter_class=formatter,
     )
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    subparsers = parser.add_subparsers(dest="command", metavar="command", required=True)
 
     lock_parser = subparsers.add_parser(
         "lock", help="Generate or validate the committed lock file."
@@ -201,7 +205,7 @@ def _add_profiles_parser(
         description="Show or install AGENTS.md profiles.",
     )
     profile_commands = profiles_parser.add_subparsers(
-        dest="profiles_command", required=True
+        dest="profiles_command", metavar="command", required=True
     )
     overview_parser = profile_commands.add_parser(
         "overview",
@@ -323,9 +327,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
     try:
         return run(cli_arguments)
     except UsageError as error:
+        if error.help_text:
+            print(error.help_text, end="", file=sys.stderr)
         print(f"error: {error}", file=sys.stderr)
-        if not cli_arguments:
-            build_parser().print_help(sys.stderr)
         return 2
     except SkillsetError as error:
         print(f"error: {error}", file=sys.stderr)
