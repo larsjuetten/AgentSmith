@@ -15,7 +15,7 @@ def test_legacy_option_only_invocation_defaults_to_install(
     repo_root: Path, tmp_path: Path
 ) -> None:
     """Keep the migration alias for the former installer CLI."""
-    assert normalize_legacy_args([]) == ["install"]
+    assert normalize_legacy_args([]) == []
     assert normalize_legacy_args(["--name", "example"]) == [
         "install",
         "--name",
@@ -38,6 +38,16 @@ def test_legacy_option_only_invocation_defaults_to_install(
         == 0
     )
     assert (tmp_path / "skills/backlog-builder/SKILL.md").is_file()
+
+
+def test_missing_command_exits_two_and_shows_help(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Require a command instead of installing every skill by default."""
+    assert main([]) == 2
+    error = capsys.readouterr().err
+    assert "the following arguments are required: command" in error
+    assert "usage: skillset" in error
 
 
 def test_usage_errors_exit_two(capsys: pytest.CaptureFixture[str]) -> None:

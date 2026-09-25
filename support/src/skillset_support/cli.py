@@ -165,7 +165,7 @@ def build_parser() -> ArgumentParser:
 def normalize_legacy_args(arguments: Sequence[str]) -> list[str]:
     """Map option-only invocation to the legacy default install command."""
     normalized = list(arguments)
-    if not normalized or (
+    if normalized and (
         normalized[0].startswith("-") and normalized[0] not in {"-h", "--help"}
     ):
         normalized.insert(0, "install")
@@ -201,10 +201,13 @@ def run(arguments: Sequence[str], repo_root: Path | None = None) -> int:
 
 def main(arguments: Sequence[str] | None = None) -> int:
     """Run the CLI, rendering expected failures as concise diagnostics."""
+    cli_arguments = sys.argv[1:] if arguments is None else list(arguments)
     try:
-        return run(sys.argv[1:] if arguments is None else arguments)
+        return run(cli_arguments)
     except UsageError as error:
         print(f"error: {error}", file=sys.stderr)
+        if not cli_arguments:
+            build_parser().print_help(sys.stderr)
         return 2
     except SkillsetError as error:
         print(f"error: {error}", file=sys.stderr)
