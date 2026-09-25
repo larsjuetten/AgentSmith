@@ -9,6 +9,7 @@ skillset_validation:
     - ruff check support/src support/tests support/bin/skillset
     - mypy --strict support/src
     - support/bin/skillset overview --json
+    - support/bin/skillset profiles overview --json
     - support/bin/skillset validate-links
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'

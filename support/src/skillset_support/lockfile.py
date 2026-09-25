@@ -11,9 +11,9 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from .catalog import SEMANTIC_VERSION, build_lock
+from .catalog import LOCK_VERSION, SEMANTIC_VERSION, build_lock
 from .errors import SkillsetError, UsageError
-from .models import Lock, LockedFile, LockedReference, LockedSkill
+from .models import Lock, LockedFile, LockedProfile, LockedReference, LockedSkill
 
 
 def serialize_lock(lock: Lock) -> str:
@@ -39,13 +39,17 @@ def _locked_file(value: Any, label: str) -> LockedFile:
     if not all(isinstance(item, str) for item in (source, target, file_digest)):
         raise SkillsetError(f"invalid lock schema: {label} contains invalid values")
     for field, item in (("source", source), ("target", target)):
-        path = PurePosixPath(item)
-        if path.is_absolute() or ".." in path.parts:
-            raise SkillsetError(
-                f"invalid lock schema: {label}.{field} must be a relative path "
-                f"without '..': {item}"
-            )
+        _require_relative_path(item, f"{label}.{field}")
     return LockedFile(source=source, target=target, digest=file_digest)
+
+
+def _require_relative_path(value: str, label: str) -> None:
+    path = PurePosixPath(value)
+    if path.is_absolute() or ".." in path.parts:
+        raise SkillsetError(
+            f"invalid lock schema: {label} must be a relative path "
+            f"without '..': {value}"
+        )
 
 
 def _locked_reference(value: Any, label: str) -> LockedReference:
@@ -86,27 +90,50 @@ def _locked_skill(value: Any, index: int) -> LockedSkill:
     )
 
 
+def _locked_profile(value: Any, index: int) -> LockedProfile:
+    label = f"profiles[{index}]"
+    if not isinstance(value, dict):
+        raise SkillsetError(f"invalid lock schema: {label} must be an object")
+    string_fields = ("name", "version", "description", "source", "digest")
+    if not all(isinstance(value.get(field), str) for field in string_fields):
+        raise SkillsetError(f"invalid lock schema: {label} contains invalid values")
+    _require_relative_path(value["source"], f"{label}.source")
+    return LockedProfile(
+        name=value["name"],
+        version=value["version"],
+        description=value["description"],
+        source=value["source"],
+        digest=value["digest"],
+        skills=_string_tuple(value.get("skills"), f"{label}.skills"),
+    )
+
+
 def load_lock(path: Path) -> Lock:
     """Load and minimally validate a committed lock file."""
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise SkillsetError(f"invalid lock file {path}: {error}") from error
-    if not isinstance(value, dict) or value.get("lockVersion") != 1:
+    if not isinstance(value, dict) or value.get("lockVersion") != LOCK_VERSION:
         raise SkillsetError(f"invalid lock schema: {path}")
     version = value.get("skillsetVersion")
     skills = value.get("skills")
+    profiles = value.get("profiles")
     if (
         not isinstance(version, str)
         or not SEMANTIC_VERSION.fullmatch(version)
         or not isinstance(skills, list)
+        or not isinstance(profiles, list)
     ):
         raise SkillsetError(f"invalid lock schema: {path}")
     return Lock(
-        lock_version=1,
+        lock_version=LOCK_VERSION,
         skillset_version=version,
         categories=_string_tuple(value.get("categories"), "categories"),
         skills=tuple(_locked_skill(skill, index) for index, skill in enumerate(skills)),
+        profiles=tuple(
+            _locked_profile(profile, index) for index, profile in enumerate(profiles)
+        ),
     )
 
 

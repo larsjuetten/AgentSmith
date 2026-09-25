@@ -1,8 +1,8 @@
 # Versioned Agent Skills
 
 This repository distributes a reproducible skill set, a versioned bundle of
-Agent Skills. Skill and
-reference frontmatter is the authoring source of truth. The generated
+Agent Skills and installable `AGENTS.md` profiles. Skill, reference, and
+profile frontmatter is the authoring source of truth. The generated
 `skillset.lock` records the exact inventory, category mapping, and content
 hashes used by overview and installation commands.
 
@@ -17,6 +17,7 @@ hashes used by overview and installation commands.
 
 ```text
 .github/prompts/              Repository-local maintenance workflows
+profiles-src/<name>/AGENTS.md Installable AGENTS.md profiles
 references-src/               Shared guidance classified by category
 prompts/                      Retained source prompts; not installed
 support/bin/skillset          Executable repository CLI
@@ -78,7 +79,7 @@ manually. Its schema is:
 
 ```json
 {
-  "lockVersion": 1,
+  "lockVersion": 2,
   "skillsetVersion": "1.0.0",
   "categories": [
     "coding-clean-code",
@@ -125,6 +126,16 @@ manually. Its schema is:
         }
       ]
     }
+  ],
+  "profiles": [
+    {
+      "name": "source-code",
+      "version": "1.0.0",
+      "description": "...",
+      "source": "profiles-src/source-code/AGENTS.md",
+      "digest": "<sha256>",
+      "skills": ["security-reviewer", "software-engineer"]
+    }
   ]
 }
 ```
@@ -152,12 +163,13 @@ support/bin/skillset lock --check
 
 Versioning policy:
 
-- Patch: compatible fixes to existing skills or references.
-- Minor: new skills, categories, or compatible features.
+- Patch: compatible fixes to existing skills, references, or profiles.
+- Minor: new skills, profiles, categories, or compatible features.
 - Major: removals or incompatible metadata, category, CLI, or layout changes.
 
 Also bump an individual skill's `metadata.version` whenever its behavior or
-bundled references change.
+bundled references change, and a profile's `metadata.version` whenever its
+instructions or required skills change.
 
 ## Overview
 
@@ -240,6 +252,65 @@ Exit statuses are:
 - `1`: validation or installation failure, including no matching skills.
 - `2`: invalid arguments or regular expressions.
 
+## Profiles
+
+A profile is an `AGENTS.md` file for one kind of directory, such as source
+code, tests, documentation, or infrastructure. It tells agents working in
+that directory which skills to load. The locked profiles are `docs`,
+`infrastructure`, `source-code`, and `test`.
+
+A source profile lives in `profiles-src/<name>/AGENTS.md`, the only file in
+its directory. Its frontmatter declares `name` (equal to the directory
+name), `description`, `metadata.version`, and `metadata.skills`, a sorted,
+duplicate-free list of locked skill names. The body must contain one empty
+managed section between `<!-- BEGIN MANAGED SKILL REFERENCES -->` and
+`<!-- END MANAGED SKILL REFERENCES -->`.
+
+Show the locked profiles:
+
+```bash
+support/bin/skillset profiles overview
+support/bin/skillset profiles overview --name '^source-code$' --json
+```
+
+Install one profile into an existing directory:
+
+```bash
+support/bin/skillset profiles install --name '^source-code$' --target "$TARGET/src"
+```
+
+Installation writes `<target>/AGENTS.md`. It removes the frontmatter, fills
+the managed section with the name and description of each required skill,
+and wraps the result in profile markers:
+
+```text
+<!-- BEGIN SKILLSET PROFILE source-code version=1.0.0 skillset=0.8.0 -->
+...
+<!-- END SKILLSET PROFILE source-code -->
+```
+
+An existing `AGENTS.md` is a collision. The command then exits with status
+`1` and names the two options that resolve it:
+
+- `--merge` keeps the file and inserts the profile block at its end, or
+  replaces an existing block of the same profile in place. Blocks of other
+  profiles and all other content stay unchanged.
+- `--overwrite` replaces the whole file.
+
+The command also checks that the required skills are installed in
+`<skills-target>/skills`. The skills target is `--skills-target`, else
+`SKILLSET_TARGET_DIR`, else `~/.agents`. Missing skills produce a warning;
+`--with-skills` installs them and keeps skills that are already installed:
+
+```bash
+support/bin/skillset profiles install --name '^test$' --target "$TARGET/tests" \
+  --merge --with-skills --skills-target "$TARGET/.agents"
+```
+
+Use `--dry-run` to preview the profile and skill actions without writing.
+The target must exist and must not be a symlink, and `AGENTS.md` must not be
+a symlink.
+
 ## Maintaining The Skill Set
 
 Use the repository-local `/manage-skillset` prompt defined in
@@ -267,6 +338,7 @@ ruff check support/src support/tests support/bin/skillset
 mypy --strict support/src
 pytest
 support/bin/skillset overview --json
+support/bin/skillset profiles overview --json
 support/bin/skillset validate-links
 ```
 

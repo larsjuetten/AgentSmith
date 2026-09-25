@@ -11,7 +11,55 @@
     "write-markdown",
     "write-technical-documentation"
   ],
-  "lockVersion": 1,
+  "lockVersion": 2,
+  "profiles": [
+    {
+      "description": "Agent instructions for directories that contain technical documentation and requirements.",
+      "digest": "6e343ad314dde709cfa744f61b3d31395aa9b51728abad38d17676349bcaaa6b",
+      "name": "docs",
+      "skills": [
+        "requirement-engineer",
+        "tech-writer"
+      ],
+      "source": "profiles-src/docs/AGENTS.md",
+      "version": "1.0.0"
+    },
+    {
+      "description": "Agent instructions for directories that contain infrastructure, deployment, and CI/CD definitions.",
+      "digest": "1816e414304137a0e773025e74c6edf62c1a43b72c53b21d2ade613306316408",
+      "name": "infrastructure",
+      "skills": [
+        "cloud-architect",
+        "devops-engineer",
+        "security-reviewer"
+      ],
+      "source": "profiles-src/infrastructure/AGENTS.md",
+      "version": "1.0.0"
+    },
+    {
+      "description": "Agent instructions for directories that contain production source code.",
+      "digest": "4d9faa3dcf8ae3e5ce72f0a5884471ba2bc26adf6f4aa5639020719323e6af90",
+      "name": "source-code",
+      "skills": [
+        "devops-engineer",
+        "security-reviewer",
+        "software-engineer"
+      ],
+      "source": "profiles-src/source-code/AGENTS.md",
+      "version": "1.0.0"
+    },
+    {
+      "description": "Agent instructions for directories that contain automated tests.",
+      "digest": "98c4f9022e0a9c302e7215aa59eb188e98aba3f145d96b7e6a78986c0458971c",
+      "name": "test",
+      "skills": [
+        "software-engineer",
+        "test-engineer"
+      ],
+      "source": "profiles-src/test/AGENTS.md",
+      "version": "1.0.0"
+    }
+  ],
   "skills": [
     {
       "categories": [
@@ -537,5 +585,5 @@
       "version": "1.1.0"
     }
   ],
-  "skillsetVersion": "0.7.1"
+  "skillsetVersion": "0.8.0"
 }

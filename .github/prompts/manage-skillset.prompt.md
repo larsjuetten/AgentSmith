@@ -1,6 +1,6 @@
 ---
 name: Manage Skill Set
-description: Maintain the repository's versioned skill catalog, category-based references, and skillset.lock file.
+description: Maintain the repository's versioned skill catalog, category-based references, AGENTS.md profiles, and skillset.lock file.
 argument-hint: Describe the skills, references, or release change
 agent: agent
 ---
@@ -17,6 +17,10 @@ reference file whose `categories` intersect the skill's `metadata.categories`.
 Installation writes `<target>/skills/<name>/` including a flat
 `references/` directory holding every matching reference file (not grouped by
 category). The default target is `~/.agents`.
+
+Profiles live in `profiles-src/<name>/AGENTS.md`. Profile installation
+renders one profile to `<target>/AGENTS.md` and fills its managed skill
+section with the locked descriptions of its `metadata.skills`.
 
 ## Workflow
 
@@ -42,14 +46,24 @@ category). The default target is `~/.agents`.
      with `metadata.categories`: exactly one
      `references/` link per category. These links resolve
      only in an installed tree, so `validate-links` skips that section.
+   - Keep each profile the only file in `profiles-src/<name>/`, with `name`
+     equal to the directory name, a `description`, a semantic
+     `metadata.version`, and a sorted, duplicate-free `metadata.skills` list
+     of existing skill names.
+   - Keep exactly one empty managed section between
+     `<!-- BEGIN MANAGED SKILL REFERENCES -->` and
+     `<!-- END MANAGED SKILL REFERENCES -->` in each profile; installation
+     fills it.
 4. Determine version changes:
    - Bump a skill's `metadata.version` whenever its behavior or bundled
      references change, including changes to its categories or to a
      reference file in one of its categories.
+   - Bump a profile's `metadata.version` whenever its instructions or
+     `metadata.skills` change.
    - When releasing, use a patch skill set bump for compatible fixes to
-     existing skills or references.
-   - Use a minor skill set bump for new skills, categories, or compatible
-     features.
+     existing skills, references, or profiles.
+   - Use a minor skill set bump for new skills, profiles, categories, or
+     compatible features.
    - Use a major skill set bump for removals or incompatible metadata,
      category, CLI, or layout changes.
 5. Regenerate the lock. Without a release, keep the current skill set
@@ -81,6 +95,7 @@ category). The default target is `~/.agents`.
    mypy --strict support/src
    pytest
    support/bin/skillset overview --json
+   support/bin/skillset profiles overview --json
    support/bin/skillset validate-links
    ```
 

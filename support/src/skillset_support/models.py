@@ -32,6 +32,18 @@ class Skill:
 
 
 @dataclass(frozen=True)
+class Profile:
+    """A validated source AGENTS.md profile."""
+
+    path: Path
+    source: str
+    name: str
+    version: str
+    description: str
+    skills: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class LockedFile:
     """A source file pinned by digest and installation target."""
 
@@ -90,6 +102,29 @@ class LockedSkill:
 
 
 @dataclass(frozen=True)
+class LockedProfile:
+    """An installable AGENTS.md profile recorded in the lock."""
+
+    name: str
+    version: str
+    description: str
+    source: str
+    digest: str
+    skills: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return a JSON-compatible representation."""
+        return {
+            "name": self.name,
+            "version": self.version,
+            "description": self.description,
+            "source": self.source,
+            "digest": self.digest,
+            "skills": list(self.skills),
+        }
+
+
+@dataclass(frozen=True)
 class Lock:
     """The reproducible skill set release snapshot."""
 
@@ -97,6 +132,7 @@ class Lock:
     skillset_version: str
     categories: tuple[str, ...]
     skills: tuple[LockedSkill, ...]
+    profiles: tuple[LockedProfile, ...]
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-compatible representation."""
@@ -105,4 +141,5 @@ class Lock:
             "skillsetVersion": self.skillset_version,
             "categories": list(self.categories),
             "skills": [skill.to_dict() for skill in self.skills],
+            "profiles": [profile.to_dict() for profile in self.profiles],
         }

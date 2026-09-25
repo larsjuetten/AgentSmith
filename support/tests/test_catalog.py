@@ -22,8 +22,14 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     validate_lock(repo_root, repo_root / "skillset.lock")
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert lock.skillset_version == "0.7.1"
+    assert lock.skillset_version == "0.8.0"
     assert len(lock.skills) == 9
+    assert [profile.name for profile in lock.profiles] == [
+        "docs",
+        "infrastructure",
+        "source-code",
+        "test",
+    ]
     assert [skill.name for skill in lock.skills] == sorted(
         skill.name for skill in lock.skills
     )
@@ -92,7 +98,7 @@ def test_readme_lock_example_uses_catalog_categories(repo_root: Path) -> None:
 
 def test_lock_validation_detects_source_drift(repo_root: Path, tmp_path: Path) -> None:
     """Reject a lock after source content changes."""
-    for name in ("skills-src", "references-src"):
+    for name in ("skills-src", "references-src", "profiles-src"):
         shutil.copytree(repo_root / name, tmp_path / name)
     shutil.copy2(repo_root / "skillset.lock", tmp_path / "skillset.lock")
     path = tmp_path / "skills-src/software-engineer/SKILL.md"
@@ -162,15 +168,40 @@ def test_write_and_load_lock(repo_root: Path, tmp_path: Path) -> None:
     assert json.loads(serialize_lock(lock))["skillsetVersion"] == "3.0.0"
 
 
-def test_load_lock_rejects_invalid_schema(tmp_path: Path) -> None:
-    """Reject malformed JSON and unsupported lock versions."""
+def test_load_lock_rejects_invalid_schema(repo_root: Path, tmp_path: Path) -> None:
+    """Reject malformed JSON, unsupported lock versions, and bad profiles."""
     path = tmp_path / "skillset.lock"
     path.write_text("not json", encoding="utf-8")
     with pytest.raises(SkillsetError, match="invalid lock file"):
         load_lock(path)
 
-    path.write_text('{"lockVersion": 2}', encoding="utf-8")
+    path.write_text('{"lockVersion": 1}', encoding="utf-8")
     with pytest.raises(SkillsetError, match="invalid lock schema"):
+        load_lock(path)
+
+    data = json.loads(serialize_lock(build_lock(repo_root, "1.0.0")))
+    del data["profiles"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(SkillsetError, match="invalid lock schema"):
+        load_lock(path)
+
+    data["profiles"] = [{"name": "test"}]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(SkillsetError, match=r"profiles\[0\] contains invalid"):
+        load_lock(path)
+
+
+@pytest.mark.parametrize("value", ["/etc/passwd", "../outside.md"])
+def test_load_lock_rejects_unsafe_profile_source(
+    repo_root: Path, tmp_path: Path, value: str
+) -> None:
+    """Reject absolute and parent-traversing profile source paths."""
+    data = json.loads((repo_root / "skillset.lock").read_text(encoding="utf-8"))
+    data["profiles"][0]["source"] = value
+    path = tmp_path / "skillset.lock"
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    with pytest.raises(SkillsetError, match=r"profiles\[0\]\.source"):
         load_lock(path)
 
 

@@ -17,7 +17,8 @@ from .lockfile import load_lock, validate_lock
 from .models import Lock, LockedSkill
 
 
-def _compile_filters(expressions: list[str]) -> tuple[Pattern[str], ...]:
+def compile_filters(expressions: list[str]) -> tuple[Pattern[str], ...]:
+    """Compile non-empty filter expressions as Python regular expressions."""
     filters: list[Pattern[str]] = []
     for expression in expressions:
         if not expression:
@@ -35,8 +36,8 @@ def select_skills(
     lock: Lock, name_expressions: list[str], category_expressions: list[str]
 ) -> tuple[LockedSkill, ...]:
     """Select skills by name and category or domain filter expressions."""
-    name_filters = _compile_filters(name_expressions)
-    category_filters = _compile_filters(category_expressions)
+    name_filters = compile_filters(name_expressions)
+    category_filters = compile_filters(category_expressions)
 
     def matches(value: str, filters: tuple[Pattern[str], ...]) -> bool:
         return not filters or any(expression.search(value) for expression in filters)
@@ -105,7 +106,7 @@ def _show_human(lock: Lock, selected: tuple[LockedSkill, ...]) -> None:
         print(f"    {skill.description}")
 
 
-def _verify_source(root: Path, source: str, expected_digest: str) -> Path:
+def verify_source(root: Path, source: str, expected_digest: str) -> Path:
     path = root / source
     if not path.is_file():
         raise SkillsetError(f"locked source is missing: {source}")
@@ -118,12 +119,12 @@ def verify_selected_sources(root: Path, selected: tuple[LockedSkill, ...]) -> No
     """Verify all selected source files against their locked digests."""
     for skill in selected:
         for source_file in (*skill.files, *skill.references):
-            _verify_source(root, source_file.source, source_file.digest)
+            verify_source(root, source_file.source, source_file.digest)
 
 
 def _stage_skill(root: Path, skill: LockedSkill, staging: Path) -> None:
     for source_file in (*skill.files, *skill.references):
-        source = _verify_source(root, source_file.source, source_file.digest)
+        source = verify_source(root, source_file.source, source_file.digest)
         destination = staging / source_file.target
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
@@ -203,16 +204,38 @@ def run_overview_command(root: Path, namespace: argparse.Namespace) -> int:
     return 0
 
 
+def default_target() -> Path:
+    """Return $SKILLSET_TARGET_DIR or ~/.agents."""
+    configured = os.environ.get("SKILLSET_TARGET_DIR")
+    return Path(configured) if configured else Path.home() / ".agents"
+
+
+def install_skills(
+    root: Path,
+    selected: tuple[LockedSkill, ...],
+    target: Path,
+    *,
+    dry_run: bool,
+    force: bool,
+) -> None:
+    """Install selected locked skills below <target>/skills."""
+    for skill in selected:
+        _install_skill(
+            root,
+            skill,
+            target / "skills",
+            dry_run=dry_run,
+            force=force,
+        )
+
+
 def run_install_command(root: Path, namespace: argparse.Namespace) -> int:
     """Validate and install selected locked skill bundles."""
     lock_path = root / "skillset.lock"
     validate_lock(root, lock_path)
     lock = load_lock(lock_path)
     selected = select_skills(lock, namespace.name, namespace.category)
-    target = namespace.target
-    if target is None:
-        configured = os.environ.get("SKILLSET_TARGET_DIR")
-        target = Path(configured) if configured else Path.home() / ".agents"
+    target = namespace.target or default_target()
     verify_selected_sources(root, selected)
     if namespace.dry_run:
         print(f"Skill set: {lock.skillset_version}")
@@ -223,12 +246,7 @@ def run_install_command(root: Path, namespace: argparse.Namespace) -> int:
         dry_run=namespace.dry_run,
         force=namespace.force,
     )
-    for skill in selected:
-        _install_skill(
-            root,
-            skill,
-            target / "skills",
-            dry_run=namespace.dry_run,
-            force=namespace.force,
-        )
+    install_skills(
+        root, selected, target, dry_run=namespace.dry_run, force=namespace.force
+    )
     return 0

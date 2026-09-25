@@ -64,6 +64,16 @@ def test_usage_errors_exit_two(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["install", "--target="]) == 2
     assert "target must not be empty" in capsys.readouterr().err
 
+    assert main(["profiles"]) == 2
+    assert "required: profiles_command" in capsys.readouterr().err
+
+    assert main(["profiles", "install", "--target", "/tmp"]) == 2
+    assert "required: --name" in capsys.readouterr().err
+
+    arguments = ["profiles", "install", "--name", "x", "--target", "/tmp"]
+    assert main([*arguments, "--merge", "--overwrite"]) == 2
+    assert "not allowed with argument --merge" in capsys.readouterr().err
+
 
 def test_expected_command_failure_exits_one(
     capsys: pytest.CaptureFixture[str],
@@ -93,15 +103,28 @@ def test_dispatches_all_read_only_commands(
     assert run(["overview", "--name", "^cli-developer$"], repo_root) == 0
     assert run(["install", "--name", "^cli-developer$", "--dry-run"], repo_root) == 0
     assert run(["validate-links"], repo_root) == 0
+    assert run(["profiles", "overview", "--name", "^docs$"], repo_root) == 0
     output = capsys.readouterr().out
     assert "skillset.lock is valid and current" in output
     assert "cli-developer" in output
     assert "Markdown link validation passed" in output
+    assert "docs 1.0.0" in output
+
+
+def test_dispatches_profiles_install(
+    repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Install a profile through the public command."""
+    arguments = ["profiles", "install", "--name", "^docs$", "--target", str(tmp_path)]
+    assert run([*arguments, "--skills-target", str(tmp_path)], repo_root) == 0
+    assert (tmp_path / "AGENTS.md").is_file()
+    assert main(arguments) == 1
+    assert "--overwrite" in capsys.readouterr().err
 
 
 def test_lock_command_writes_requested_version(repo_root: Path, tmp_path: Path) -> None:
     """Generate a requested version and increment it atomically."""
-    for name in ("skills-src", "references-src"):
+    for name in ("skills-src", "references-src", "profiles-src"):
         shutil.copytree(repo_root / name, tmp_path / name)
     shutil.copy2(repo_root / "skillset.lock", tmp_path / "skillset.lock")
 

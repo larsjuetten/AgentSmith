@@ -8,7 +8,16 @@ from pathlib import Path
 
 from .errors import SkillsetError
 from .frontmatter import parse_frontmatter
-from .models import Lock, LockedFile, LockedReference, LockedSkill, Reference, Skill
+from .models import (
+    Lock,
+    LockedFile,
+    LockedProfile,
+    LockedReference,
+    LockedSkill,
+    Profile,
+    Reference,
+    Skill,
+)
 
 ALLOWED_CATEGORIES = (
     "coding-clean-code",
@@ -64,6 +73,11 @@ ALLOWED_OUTPUT_FORMATS = (
 )
 SKILLS_SOURCE_DIR = "skills-src"
 REFERENCES_SOURCE_DIR = "references-src"
+PROFILES_SOURCE_DIR = "profiles-src"
+PROFILE_FILE = "AGENTS.md"
+SKILL_BLOCK_START = "<!-- BEGIN MANAGED SKILL REFERENCES -->"
+SKILL_BLOCK_END = "<!-- END MANAGED SKILL REFERENCES -->"
+LOCK_VERSION = 2
 SEMANTIC_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CATEGORY_LINK = re.compile(r"\]\(references/\)")
@@ -225,6 +239,64 @@ def validate_sources(root: Path) -> tuple[tuple[Skill, ...], tuple[Reference, ..
     return discover_skills(root, reference_names), references
 
 
+def _validate_skill_block(path: Path) -> None:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if lines.count(SKILL_BLOCK_START) != 1 or lines.count(SKILL_BLOCK_END) != 1:
+        raise SkillsetError(f"{path}: missing managed skill references section")
+    if lines.index(SKILL_BLOCK_START) > lines.index(SKILL_BLOCK_END):
+        raise SkillsetError(f"{path}: malformed managed skill references section")
+
+
+def discover_profiles(root: Path, skill_names: frozenset[str]) -> tuple[Profile, ...]:
+    """Discover and validate all source AGENTS.md profiles."""
+    profiles_root = root / PROFILES_SOURCE_DIR
+    if not profiles_root.is_dir():
+        return ()
+    profiles: list[Profile] = []
+    for entry in sorted(profiles_root.iterdir()):
+        path = entry / PROFILE_FILE
+        if (
+            entry.is_symlink()
+            or not entry.is_dir()
+            or path.is_symlink()
+            or not path.is_file()
+            or [item.name for item in entry.iterdir()] != [PROFILE_FILE]
+        ):
+            raise SkillsetError(f"invalid profile entry: {_relative(entry, root)}")
+        metadata = parse_frontmatter(path)
+        name = metadata.scalar("name")
+        description = metadata.scalar("description")
+        version = metadata.scalar("version", metadata=True)
+        skills = metadata.items("skills", metadata=True)
+
+        if not SKILL_NAME.fullmatch(name):
+            raise SkillsetError(f"{path}: invalid profile name '{name}'")
+        if name != entry.name:
+            raise SkillsetError(
+                f"{path}: profile name '{name}' does not match directory '{entry.name}'"
+            )
+        if not description:
+            raise SkillsetError(f"{path}: missing description")
+        if not SEMANTIC_VERSION.fullmatch(version):
+            raise SkillsetError(f"{path}: invalid semantic version '{version}'")
+        if not skills:
+            raise SkillsetError(f"{path}: metadata.skills must be a non-empty list")
+        _validate_sorted_unique(f"{path}: metadata.skills", skills)
+        _validate_allowed(f"{path}: metadata.skills", skills, tuple(skill_names))
+        _validate_skill_block(path)
+        profiles.append(
+            Profile(
+                path=path,
+                source=_relative(path, root),
+                name=name,
+                version=version,
+                description=description,
+                skills=skills,
+            )
+        )
+    return tuple(profiles)
+
+
 def digest(path: Path) -> str:
     """Return the SHA-256 digest for a source file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -272,11 +344,23 @@ def build_lock(root: Path, skillset_version: str) -> Lock:
                 ),
             )
         )
+    profiles = discover_profiles(root, frozenset(skill.name for skill in skills))
     return Lock(
-        lock_version=1,
+        lock_version=LOCK_VERSION,
         skillset_version=skillset_version,
         categories=ALLOWED_CATEGORIES,
         skills=tuple(sorted(locked_skills, key=lambda item: item.name)),
+        profiles=tuple(
+            LockedProfile(
+                name=profile.name,
+                version=profile.version,
+                description=profile.description,
+                source=profile.source,
+                digest=digest(profile.path),
+                skills=profile.skills,
+            )
+            for profile in profiles
+        ),
     )
 
 
@@ -286,6 +370,9 @@ def run_validate_command(root: Path) -> int:
 
     validate_sources(root)
     validate_lock(root, root / "skillset.lock")
-    skill_count = len(load_lock(root / "skillset.lock").skills)
-    print(f"Skill metadata and lock validation passed for {skill_count} skill(s).")
+    lock = load_lock(root / "skillset.lock")
+    print(
+        f"Skill metadata and lock validation passed for {len(lock.skills)} skill(s) "
+        f"and {len(lock.profiles)} profile(s)."
+    )
     return 0
