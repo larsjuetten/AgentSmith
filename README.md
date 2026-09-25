@@ -34,19 +34,19 @@ Installed skills use this layout:
     └── <name>/
         ├── SKILL.md
         └── references/
-            └── <category>/          one per skill category
-                └── <locked-reference>.md
+            └── <locked-reference>.md
 ```
 
-Each skill bundles its own reference files, grouped by the categories it
-declares. A reference file assigned to several of those categories is copied
-into each matching category directory. A skill's `SKILL.md` links to its
-category directories under `references/`.
+Each skill bundles every reference file whose categories intersect its own,
+installed flat under `references/` (not grouped by category). A skill's
+`SKILL.md` links to that shared `references/` directory once per declared
+category.
 
-Category directories are generated under `<target>/skills/<name>/references/`
-during installation and are not committed. The managed category links in a
-source `SKILL.md` therefore resolve only in an installed tree, and
-`validate-links` skips that managed section.
+The `references/` directory is generated under
+`<target>/skills/<name>/references/` during installation and is not
+committed. The managed category links in a source `SKILL.md` therefore
+resolve only in an installed tree, and `validate-links` skips that managed
+section.
 
 ## Categories And Domains
 
@@ -68,7 +68,8 @@ Skills declare sorted, list-valued `metadata.categories` and
 `metadata.domain` fields. Reference files declare a
 `categories` list. A reference file is provisioned when at least one of its
 categories intersects the selected skill's categories. Installation copies it
-into `references/<category>/` of the skill for every shared category.
+flat into `references/` of the skill, once, regardless of how many
+categories it shares with the skill.
 
 ## Lock File
 
@@ -118,7 +119,7 @@ manually. Its schema is:
         {
           "name": "python.md",
           "source": "references-src/languages/python.md",
-          "target": "references/coding-python/python.md",
+          "target": "references/python.md",
           "digest": "<sha256>",
           "categories": ["coding-python"]
         }

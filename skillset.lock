@@ -25,7 +25,7 @@
       ],
       "files": [
         {
-          "digest": "652eb82079ea044dca37097cc64648c8c873657a9312193e1b00767187ac69a0",
+          "digest": "b45e23730962e9cf1fa9c6dff270de8fc7a40d8092ba684f1b5a5fdb08b714c6",
           "source": "skills-src/backlog-builder/SKILL.md",
           "target": "SKILL.md"
         }
@@ -39,7 +39,7 @@
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
-          "target": "references/git-commits/conventional-commits.md"
+          "target": "references/conventional-commits.md"
         },
         {
           "categories": [
@@ -50,18 +50,7 @@
           "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
-          "target": "references/review-technical-documentation/markdown-style-guide.md"
-        },
-        {
-          "categories": [
-            "review-technical-documentation",
-            "write-markdown",
-            "write-technical-documentation"
-          ],
-          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
-          "name": "markdown-style-guide.md",
-          "source": "references-src/general/markdown-style-guide.md",
-          "target": "references/write-markdown/markdown-style-guide.md"
+          "target": "references/markdown-style-guide.md"
         }
       ],
       "source": "skills-src/backlog-builder/SKILL.md",
@@ -80,7 +69,7 @@
       ],
       "files": [
         {
-          "digest": "7af9dfbfe6898604cf1dfaf3e7eb8a5bbb5fc5e905caf7abdb15df8b7aa818e4",
+          "digest": "1e79424bf3157c816a79d2bc2a16f598928dcc6dbf218f1cb9fc7e9bd307f08b",
           "source": "skills-src/cli-developer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -95,7 +84,7 @@
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
-          "target": "references/coding-clean-code/clean-code.md"
+          "target": "references/clean-code.md"
         },
         {
           "categories": [
@@ -104,7 +93,7 @@
           "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
           "name": "golang.md",
           "source": "references-src/languages/golang.md",
-          "target": "references/coding-golang/golang.md"
+          "target": "references/golang.md"
         },
         {
           "categories": [
@@ -113,7 +102,7 @@
           "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
           "name": "python.md",
           "source": "references-src/languages/python.md",
-          "target": "references/coding-python/python.md"
+          "target": "references/python.md"
         },
         {
           "categories": [
@@ -122,7 +111,7 @@
           "digest": "043a758a434ac6a48a6ab79467907e0d323504bb883060416c9aae2806288a1e",
           "name": "shell.md",
           "source": "references-src/languages/shell.md",
-          "target": "references/coding-shell-scripts/shell.md"
+          "target": "references/shell.md"
         }
       ],
       "source": "skills-src/cli-developer/SKILL.md",
@@ -139,7 +128,7 @@
       ],
       "files": [
         {
-          "digest": "0b1a0760aba0674bf5d8d8a835bbd54e5d8a7a55a1e61a428882740974bdc2c8",
+          "digest": "3ebe2a9afd6859983aee0a103ba2a96e0f1dcb62d3ce207de2367977d0cf0d29",
           "source": "skills-src/cloud-architect/SKILL.md",
           "target": "SKILL.md"
         }
@@ -155,18 +144,7 @@
           "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
-          "target": "references/review-technical-documentation/markdown-style-guide.md"
-        },
-        {
-          "categories": [
-            "review-technical-documentation",
-            "write-markdown",
-            "write-technical-documentation"
-          ],
-          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
-          "name": "markdown-style-guide.md",
-          "source": "references-src/general/markdown-style-guide.md",
-          "target": "references/write-markdown/markdown-style-guide.md"
+          "target": "references/markdown-style-guide.md"
         }
       ],
       "source": "skills-src/cloud-architect/SKILL.md",
@@ -191,7 +169,7 @@
       ],
       "files": [
         {
-          "digest": "44d80cc3f1f30a0b5f33358323d3621029423d6af0e56acaf55163465f9b289d",
+          "digest": "d15fbeb3e8e50ed00be6c05eadec8644e9ae8fbd3e37ff514992ec48858642f3",
           "source": "skills-src/devops-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -206,44 +184,7 @@
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
-          "target": "references/code-reviews/clean-code.md"
-        },
-        {
-          "categories": [
-            "code-reviews",
-            "coding-clean-code"
-          ],
-          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
-          "name": "clean-code.md",
-          "source": "references-src/general/clean-code.md",
-          "target": "references/coding-clean-code/clean-code.md"
-        },
-        {
-          "categories": [
-            "coding-golang"
-          ],
-          "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
-          "name": "golang.md",
-          "source": "references-src/languages/golang.md",
-          "target": "references/coding-golang/golang.md"
-        },
-        {
-          "categories": [
-            "coding-python"
-          ],
-          "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
-          "name": "python.md",
-          "source": "references-src/languages/python.md",
-          "target": "references/coding-python/python.md"
-        },
-        {
-          "categories": [
-            "coding-shell-scripts"
-          ],
-          "digest": "043a758a434ac6a48a6ab79467907e0d323504bb883060416c9aae2806288a1e",
-          "name": "shell.md",
-          "source": "references-src/languages/shell.md",
-          "target": "references/coding-shell-scripts/shell.md"
+          "target": "references/clean-code.md"
         },
         {
           "categories": [
@@ -252,7 +193,16 @@
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
-          "target": "references/git-commits/conventional-commits.md"
+          "target": "references/conventional-commits.md"
+        },
+        {
+          "categories": [
+            "coding-golang"
+          ],
+          "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
+          "name": "golang.md",
+          "source": "references-src/languages/golang.md",
+          "target": "references/golang.md"
         },
         {
           "categories": [
@@ -263,7 +213,25 @@
           "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
-          "target": "references/write-markdown/markdown-style-guide.md"
+          "target": "references/markdown-style-guide.md"
+        },
+        {
+          "categories": [
+            "coding-python"
+          ],
+          "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
+          "name": "python.md",
+          "source": "references-src/languages/python.md",
+          "target": "references/python.md"
+        },
+        {
+          "categories": [
+            "coding-shell-scripts"
+          ],
+          "digest": "043a758a434ac6a48a6ab79467907e0d323504bb883060416c9aae2806288a1e",
+          "name": "shell.md",
+          "source": "references-src/languages/shell.md",
+          "target": "references/shell.md"
         }
       ],
       "source": "skills-src/devops-engineer/SKILL.md",
@@ -281,7 +249,7 @@
       ],
       "files": [
         {
-          "digest": "87906796f08933c039f023d354576d4e974eb0bd1ed569d546417a14ab4d744f",
+          "digest": "72c5a794c2410e3edd3817a70d52a312c167323941c63db5dd431cddc3cb2053",
           "source": "skills-src/requirement-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -296,7 +264,7 @@
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
-          "target": "references/code-reviews/clean-code.md"
+          "target": "references/clean-code.md"
         },
         {
           "categories": [
@@ -305,7 +273,7 @@
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
-          "target": "references/git-commits/conventional-commits.md"
+          "target": "references/conventional-commits.md"
         },
         {
           "categories": [
@@ -316,7 +284,7 @@
           "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
-          "target": "references/write-markdown/markdown-style-guide.md"
+          "target": "references/markdown-style-guide.md"
         }
       ],
       "source": "skills-src/requirement-engineer/SKILL.md",
@@ -334,7 +302,7 @@
       ],
       "files": [
         {
-          "digest": "380432f2c7f66aedc71a2fcdd3d941dcc300a826f82e1dcf15e6fdf651e1d016",
+          "digest": "1b17663d7ea5bfd1a653fec9613f6314a2f3c4a75991c0727fba4968a8b37e71",
           "source": "skills-src/security-reviewer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -349,7 +317,7 @@
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
-          "target": "references/code-reviews/clean-code.md"
+          "target": "references/clean-code.md"
         },
         {
           "categories": [
@@ -358,7 +326,7 @@
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
-          "target": "references/git-commits/conventional-commits.md"
+          "target": "references/conventional-commits.md"
         },
         {
           "categories": [
@@ -369,7 +337,7 @@
           "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
-          "target": "references/write-markdown/markdown-style-guide.md"
+          "target": "references/markdown-style-guide.md"
         }
       ],
       "source": "skills-src/security-reviewer/SKILL.md",
@@ -393,7 +361,7 @@
       ],
       "files": [
         {
-          "digest": "ffcccf6f7be15f8d949c1cc622d1558ce34ac6d0231e9c0ff6e0c8bb79013626",
+          "digest": "e1eb111fe358e1647e548f376c4b801b72dbaee72a76ee60062556b8580a7500",
           "source": "skills-src/software-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -408,44 +376,7 @@
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
-          "target": "references/code-reviews/clean-code.md"
-        },
-        {
-          "categories": [
-            "code-reviews",
-            "coding-clean-code"
-          ],
-          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
-          "name": "clean-code.md",
-          "source": "references-src/general/clean-code.md",
-          "target": "references/coding-clean-code/clean-code.md"
-        },
-        {
-          "categories": [
-            "coding-golang"
-          ],
-          "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
-          "name": "golang.md",
-          "source": "references-src/languages/golang.md",
-          "target": "references/coding-golang/golang.md"
-        },
-        {
-          "categories": [
-            "coding-python"
-          ],
-          "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
-          "name": "python.md",
-          "source": "references-src/languages/python.md",
-          "target": "references/coding-python/python.md"
-        },
-        {
-          "categories": [
-            "coding-shell-scripts"
-          ],
-          "digest": "043a758a434ac6a48a6ab79467907e0d323504bb883060416c9aae2806288a1e",
-          "name": "shell.md",
-          "source": "references-src/languages/shell.md",
-          "target": "references/coding-shell-scripts/shell.md"
+          "target": "references/clean-code.md"
         },
         {
           "categories": [
@@ -454,7 +385,16 @@
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
-          "target": "references/git-commits/conventional-commits.md"
+          "target": "references/conventional-commits.md"
+        },
+        {
+          "categories": [
+            "coding-golang"
+          ],
+          "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
+          "name": "golang.md",
+          "source": "references-src/languages/golang.md",
+          "target": "references/golang.md"
         },
         {
           "categories": [
@@ -465,7 +405,25 @@
           "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
-          "target": "references/write-markdown/markdown-style-guide.md"
+          "target": "references/markdown-style-guide.md"
+        },
+        {
+          "categories": [
+            "coding-python"
+          ],
+          "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
+          "name": "python.md",
+          "source": "references-src/languages/python.md",
+          "target": "references/python.md"
+        },
+        {
+          "categories": [
+            "coding-shell-scripts"
+          ],
+          "digest": "043a758a434ac6a48a6ab79467907e0d323504bb883060416c9aae2806288a1e",
+          "name": "shell.md",
+          "source": "references-src/languages/shell.md",
+          "target": "references/shell.md"
         }
       ],
       "source": "skills-src/software-engineer/SKILL.md",
@@ -485,7 +443,7 @@
       ],
       "files": [
         {
-          "digest": "067d60a64a9700094d239433376e8ecbaa3b576158698dec7168699d0b80054c",
+          "digest": "2b48f933b061909f0e389ab58e290d5a439bb958c59d30645c59045510a0f7ee",
           "source": "skills-src/tech-writer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -500,7 +458,7 @@
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
-          "target": "references/code-reviews/clean-code.md"
+          "target": "references/clean-code.md"
         },
         {
           "categories": [
@@ -509,7 +467,18 @@
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
-          "target": "references/git-commits/conventional-commits.md"
+          "target": "references/conventional-commits.md"
+        },
+        {
+          "categories": [
+            "review-technical-documentation",
+            "write-markdown",
+            "write-technical-documentation"
+          ],
+          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
+          "name": "markdown-style-guide.md",
+          "source": "references-src/general/markdown-style-guide.md",
+          "target": "references/markdown-style-guide.md"
         },
         {
           "categories": [
@@ -518,29 +487,7 @@
           "digest": "5a16549ad6956c3f0d54c361b12a7c46348cfaa58b00378cfcc7543e6495e1f0",
           "name": "merge-request-guidelines.md",
           "source": "references-src/review/merge-request-guidelines.md",
-          "target": "references/review-merge-requests/merge-request-guidelines.md"
-        },
-        {
-          "categories": [
-            "review-technical-documentation",
-            "write-markdown",
-            "write-technical-documentation"
-          ],
-          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
-          "name": "markdown-style-guide.md",
-          "source": "references-src/general/markdown-style-guide.md",
-          "target": "references/review-technical-documentation/markdown-style-guide.md"
-        },
-        {
-          "categories": [
-            "review-technical-documentation",
-            "write-markdown",
-            "write-technical-documentation"
-          ],
-          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
-          "name": "markdown-style-guide.md",
-          "source": "references-src/general/markdown-style-guide.md",
-          "target": "references/write-markdown/markdown-style-guide.md"
+          "target": "references/merge-request-guidelines.md"
         }
       ],
       "source": "skills-src/tech-writer/SKILL.md",
@@ -559,7 +506,7 @@
       ],
       "files": [
         {
-          "digest": "905626acebf622beeb82e29ff497530b958b1086a695c77b66b7672ba6950281",
+          "digest": "16cc776e60f36d1a5d6443846f73653925f6cabe99796716ecddca89c5563954",
           "source": "skills-src/test-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -574,7 +521,7 @@
           "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
-          "target": "references/code-reviews/clean-code.md"
+          "target": "references/clean-code.md"
         },
         {
           "categories": [
@@ -583,7 +530,7 @@
           "digest": "5f732ec0797ab4334e1a02502a6ff46dff91b87b58e13d9f8634b6aec4387c34",
           "name": "python.md",
           "source": "references-src/languages/python.md",
-          "target": "references/coding-python/python.md"
+          "target": "references/python.md"
         }
       ],
       "source": "skills-src/test-engineer/SKILL.md",

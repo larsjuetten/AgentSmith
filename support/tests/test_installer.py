@@ -102,7 +102,7 @@ def test_overview_emits_human_output(
 
 
 def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -> None:
-    """Install references into the skill's own category directories."""
+    """Install references flat into the skill's own references directory."""
     target = tmp_path / "target with spaces"
     namespace = _namespace(name=["^software-engineer$"], target=target)
 
@@ -110,13 +110,12 @@ def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -
     installed = target / "skills/software-engineer"
     references = installed / "references"
     assert (installed / "SKILL.md").is_file()
-    assert (references / "coding-python/python.md").is_file()
-    assert (references / "code-reviews/clean-code.md").is_file()
-    assert (references / "coding-clean-code/clean-code.md").is_file()
-    assert (references / "write-markdown/markdown-style-guide.md").is_file()
-    assert not (references / "review-technical-documentation").exists()
+    assert (references / "python.md").is_file()
+    assert (references / "clean-code.md").is_file()
+    assert (references / "markdown-style-guide.md").is_file()
+    assert not (references / "coding-python").exists()
     assert not (target / "references").exists()
-    assert "](references/coding-python/)" in (installed / "SKILL.md").read_text()
+    assert "](references/)" in (installed / "SKILL.md").read_text()
 
     stale = references / "stale.md"
     stale.write_text("stale", encoding="utf-8")

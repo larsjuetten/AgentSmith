@@ -14,9 +14,9 @@ release snapshot.
 Skills live in `skills-src/<name>/SKILL.md`; shared reference files live under
 `references-src/`. References resolve by category: a skill receives every
 reference file whose `categories` intersect the skill's `metadata.categories`.
-Installation writes `<target>/skills/<name>/` including a
-`references/<category>/` directory for each of the skill's categories that
-holds the matching reference files. The default target is `~/.agents`.
+Installation writes `<target>/skills/<name>/` including a flat
+`references/` directory holding every matching reference file (not grouped by
+category). The default target is `~/.agents`.
 
 ## Workflow
 
@@ -34,12 +34,13 @@ holds the matching reference files. The default target is `~/.agents`.
      sorted, duplicate-free `categories` list of supported values, and keep
      `applyTo` current.
    - Keep reference basenames unique across `references-src/`, and keep
-     source skills free of `references/<category>` entries.
+     source skills free of `references/<reference-basename>` entries that
+     would collide with a generated reference file.
    - Keep the managed section between
      `<!-- BEGIN MANAGED CATEGORY REFERENCES -->` and
      `<!-- END MANAGED CATEGORY REFERENCES -->` in each `SKILL.md` aligned
      with `metadata.categories`: exactly one
-     `references/<category>/` link per category. These links resolve
+     `references/` link per category. These links resolve
      only in an installed tree, so `validate-links` skips that section.
 4. Determine version changes:
    - Bump a skill's `metadata.version` whenever its behavior or bundled

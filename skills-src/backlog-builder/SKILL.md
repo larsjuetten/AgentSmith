@@ -21,9 +21,9 @@ argument-hint: 'Describe the epic, story, or backlog need to capture'
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Git commit guidance](references/git-commits/)
-- [Technical documentation review guidance](references/review-technical-documentation/)
-- [Markdown writing guidance](references/write-markdown/)
+- [Git commit guidance](references/)
+- [Technical documentation review guidance](references/)
+- [Markdown writing guidance](references/)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

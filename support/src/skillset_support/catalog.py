@@ -66,7 +66,7 @@ SKILLS_SOURCE_DIR = "skills-src"
 REFERENCES_SOURCE_DIR = "references-src"
 SEMANTIC_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-CATEGORY_LINK = re.compile(r"\]\(references/([a-z-]+)/\)")
+CATEGORY_LINK = re.compile(r"\]\(references/\)")
 
 
 def _relative(path: Path, root: Path) -> str:
@@ -93,8 +93,8 @@ def _validate_category_links(path: Path, categories: tuple[str, ...]) -> None:
     if start not in content or end not in content:
         raise SkillsetError(f"{path}: missing managed category references section")
     section = content.split(start, 1)[1].split(end, 1)[0]
-    actual = tuple(sorted(set(CATEGORY_LINK.findall(section))))
-    if actual != tuple(sorted(set(categories))):
+    actual = len(CATEGORY_LINK.findall(section))
+    if actual != len(categories):
         raise SkillsetError(
             f"{path}: category reference links do not match metadata.categories"
         )
@@ -132,7 +132,7 @@ def discover_references(root: Path) -> tuple[Reference, ...]:
     return tuple(references)
 
 
-def discover_skills(root: Path) -> tuple[Skill, ...]:
+def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill, ...]:
     """Discover and validate all source skill directories."""
     skills_root = root / SKILLS_SOURCE_DIR
     for entry in sorted(skills_root.iterdir()):
@@ -196,11 +196,11 @@ def discover_skills(root: Path) -> tuple[Skill, ...]:
             for item in (path.parent / "references").glob("*")
             if item.exists()
         }
-        collision = sorted(source_reference_names & set(ALLOWED_CATEGORIES))
+        collision = sorted(source_reference_names & reference_names)
         if collision:
             message = (
-                f"{path}: source file collides with generated category "
-                f"directory 'references/{collision[0]}'"
+                f"{path}: source file collides with generated reference "
+                f"file 'references/{collision[0]}'"
             )
             raise SkillsetError(message)
         _validate_category_links(path, categories)
@@ -221,7 +221,8 @@ def discover_skills(root: Path) -> tuple[Skill, ...]:
 def validate_sources(root: Path) -> tuple[tuple[Skill, ...], tuple[Reference, ...]]:
     """Validate and return the complete source catalog."""
     references = discover_references(root)
-    return discover_skills(root), references
+    reference_names = frozenset(reference.name for reference in references)
+    return discover_skills(root, reference_names), references
 
 
 def digest(path: Path) -> str:
@@ -249,13 +250,13 @@ def build_lock(root: Path, skillset_version: str) -> Lock:
         locked_references = tuple(
             LockedReference(
                 source=reference.source,
-                target=f"references/{category}/{reference.name}",
+                target=f"references/{reference.name}",
                 digest=digest(reference.path),
                 name=reference.name,
                 categories=reference.categories,
             )
             for reference in references
-            for category in sorted(set(skill.categories) & set(reference.categories))
+            if set(skill.categories) & set(reference.categories)
         )
         locked_skills.append(
             LockedSkill(

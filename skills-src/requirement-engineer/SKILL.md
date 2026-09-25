@@ -21,9 +21,9 @@ argument-hint: 'Describe the feature, system, or need to capture requirements fo
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Code review guidance](references/code-reviews/)
-- [Git commit guidance](references/git-commits/)
-- [Markdown writing guidance](references/write-markdown/)
+- [Code review guidance](references/)
+- [Git commit guidance](references/)
+- [Markdown writing guidance](references/)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

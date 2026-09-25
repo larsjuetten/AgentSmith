@@ -26,13 +26,13 @@ metadata:
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Clean code guidance](references/coding-clean-code/)
-- [Go coding guidance](references/coding-golang/)
-- [Python coding guidance](references/coding-python/)
-- [Shell coding guidance](references/coding-shell-scripts/)
-- [Code review guidance](references/code-reviews/)
-- [Git commit guidance](references/git-commits/)
-- [Markdown writing guidance](references/write-markdown/)
+- [Clean code guidance](references/)
+- [Go coding guidance](references/)
+- [Python coding guidance](references/)
+- [Shell coding guidance](references/)
+- [Code review guidance](references/)
+- [Git commit guidance](references/)
+- [Markdown writing guidance](references/)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

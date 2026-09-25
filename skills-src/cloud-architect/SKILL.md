@@ -19,8 +19,8 @@ metadata:
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Technical documentation review guidance](references/review-technical-documentation/)
-- [Markdown writing guidance](references/write-markdown/)
+- [Technical documentation review guidance](references/)
+- [Markdown writing guidance](references/)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 

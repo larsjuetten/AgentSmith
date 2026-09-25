@@ -63,11 +63,13 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
     assert "markdown-style-guide.md" in references
 
     targets = {reference.target for reference in software_engineer.references}
-    assert "references/code-reviews/clean-code.md" in targets
-    assert "references/coding-clean-code/clean-code.md" in targets
-    assert "references/write-markdown/markdown-style-guide.md" in targets
+    assert "references/clean-code.md" in targets
+    assert "references/golang.md" in targets
+    assert "references/python.md" in targets
+    assert "references/shell.md" in targets
+    assert "references/markdown-style-guide.md" in targets
     assert all(
-        reference.target.split("/")[1] in software_engineer.categories
+        reference.target == f"references/{reference.name}"
         for reference in software_engineer.references
     )
 
@@ -117,14 +119,14 @@ def test_source_validation_rejects_reference_collision(
 def test_source_validation_rejects_category_directory_collision(
     repo_root: Path, tmp_path: Path
 ) -> None:
-    """Reject source skill files that would shadow a category directory."""
+    """Reject source skill files that would shadow a generated reference file."""
     shutil.copytree(repo_root / "skills-src", tmp_path / "skills-src")
     shutil.copytree(repo_root / "references-src", tmp_path / "references-src")
-    shadow = tmp_path / "skills-src/software-engineer/references/coding-python"
-    shadow.mkdir(parents=True)
-    (shadow / "extra.md").write_text("extra", encoding="utf-8")
+    shadow = tmp_path / "skills-src/software-engineer/references"
+    shadow.mkdir(parents=True, exist_ok=True)
+    (shadow / "python.md").write_text("extra", encoding="utf-8")
 
-    with pytest.raises(SkillsetError, match="generated category directory"):
+    with pytest.raises(SkillsetError, match="generated reference file"):
         validate_sources(tmp_path)
 
 

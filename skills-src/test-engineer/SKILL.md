@@ -21,8 +21,8 @@ metadata:
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Python coding guidance](references/coding-python/)
-- [Code review guidance](references/code-reviews/)
+- [Python coding guidance](references/)
+- [Code review guidance](references/)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 
