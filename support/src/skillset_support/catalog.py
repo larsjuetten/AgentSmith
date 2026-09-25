@@ -74,7 +74,9 @@ ALLOWED_OUTPUT_FORMATS = (
 SKILLS_SOURCE_DIR = "skills-src"
 REFERENCES_SOURCE_DIR = "references-src"
 PROFILES_SOURCE_DIR = "profiles-src"
-PROFILE_FILE = "AGENTS.md"
+# Not AGENTS.md, so agents working in this repository do not load profile sources.
+PROFILE_SOURCE_FILE = "PROFILE.md"
+PROFILE_TARGET_FILE = "AGENTS.md"
 SKILL_BLOCK_START = "<!-- BEGIN MANAGED SKILL REFERENCES -->"
 SKILL_BLOCK_END = "<!-- END MANAGED SKILL REFERENCES -->"
 LOCK_VERSION = 2
@@ -248,19 +250,19 @@ def _validate_skill_block(path: Path) -> None:
 
 
 def discover_profiles(root: Path, skill_names: frozenset[str]) -> tuple[Profile, ...]:
-    """Discover and validate all source AGENTS.md profiles."""
+    """Discover and validate all source profiles."""
     profiles_root = root / PROFILES_SOURCE_DIR
     if not profiles_root.is_dir():
         return ()
     profiles: list[Profile] = []
     for entry in sorted(profiles_root.iterdir()):
-        path = entry / PROFILE_FILE
+        path = entry / PROFILE_SOURCE_FILE
         if (
             entry.is_symlink()
             or not entry.is_dir()
             or path.is_symlink()
             or not path.is_file()
-            or [item.name for item in entry.iterdir()] != [PROFILE_FILE]
+            or [item.name for item in entry.iterdir()] != [PROFILE_SOURCE_FILE]
         ):
             raise SkillsetError(f"invalid profile entry: {_relative(entry, root)}")
         metadata = parse_frontmatter(path)
@@ -281,7 +283,8 @@ def discover_profiles(root: Path, skill_names: frozenset[str]) -> tuple[Profile,
             raise SkillsetError(f"{path}: invalid semantic version '{version}'")
         if not skills:
             raise SkillsetError(f"{path}: metadata.skills must be a non-empty list")
-        _validate_sorted_unique(f"{path}: metadata.skills", skills)
+        if len(set(skills)) != len(skills):
+            raise SkillsetError(f"{path}: metadata.skills must contain no duplicates")
         _validate_allowed(f"{path}: metadata.skills", skills, tuple(skill_names))
         _validate_skill_block(path)
         profiles.append(

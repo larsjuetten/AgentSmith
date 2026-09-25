@@ -21,7 +21,7 @@
         "requirement-engineer",
         "tech-writer"
       ],
-      "source": "profiles-src/docs/AGENTS.md",
+      "source": "profiles-src/docs/PROFILE.md",
       "version": "1.0.0"
     },
     {
@@ -33,19 +33,19 @@
         "devops-engineer",
         "security-reviewer"
       ],
-      "source": "profiles-src/infrastructure/AGENTS.md",
+      "source": "profiles-src/infrastructure/PROFILE.md",
       "version": "1.0.0"
     },
     {
       "description": "Agent instructions for directories that contain production source code.",
-      "digest": "4d9faa3dcf8ae3e5ce72f0a5884471ba2bc26adf6f4aa5639020719323e6af90",
+      "digest": "2ea3848884e32f8e66da29ca5ac7465a6391b44abca8bd03c0ab73566bcf4c26",
       "name": "source-code",
       "skills": [
-        "devops-engineer",
         "security-reviewer",
-        "software-engineer"
+        "software-engineer",
+        "devops-engineer"
       ],
-      "source": "profiles-src/source-code/AGENTS.md",
+      "source": "profiles-src/source-code/PROFILE.md",
       "version": "1.0.0"
     },
     {
@@ -56,7 +56,7 @@
         "software-engineer",
         "test-engineer"
       ],
-      "source": "profiles-src/test/AGENTS.md",
+      "source": "profiles-src/test/PROFILE.md",
       "version": "1.0.0"
     }
   ],

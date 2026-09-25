@@ -11,7 +11,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .catalog import PROFILE_FILE, SKILL_BLOCK_END, SKILL_BLOCK_START
+from .catalog import PROFILE_TARGET_FILE, SKILL_BLOCK_END, SKILL_BLOCK_START
 from .errors import SkillsetError
 from .installer import (
     compile_filters,
@@ -176,7 +176,7 @@ def run_profiles_install_command(root: Path, namespace: argparse.Namespace) -> i
     target: Path = namespace.target
     if target.is_symlink() or not target.is_dir():
         raise SkillsetError(f"profile target must be an existing directory: {target}")
-    destination = target / PROFILE_FILE
+    destination = target / PROFILE_TARGET_FILE
     if destination.is_symlink():
         raise SkillsetError(f"profile destination must not be a symlink: {destination}")
     exists = destination.exists()

@@ -17,7 +17,7 @@ hashes used by overview and installation commands.
 
 ```text
 .github/prompts/              Repository-local maintenance workflows
-profiles-src/<name>/AGENTS.md Installable AGENTS.md profiles
+profiles-src/<name>/PROFILE.md Installable AGENTS.md profiles
 references-src/               Shared guidance classified by category
 prompts/                      Retained source prompts; not installed
 support/bin/skillset          Executable repository CLI
@@ -132,7 +132,7 @@ manually. Its schema is:
       "name": "source-code",
       "version": "1.0.0",
       "description": "...",
-      "source": "profiles-src/source-code/AGENTS.md",
+      "source": "profiles-src/source-code/PROFILE.md",
       "digest": "<sha256>",
       "skills": ["security-reviewer", "software-engineer"]
     }
@@ -259,10 +259,13 @@ code, tests, documentation, or infrastructure. It tells agents working in
 that directory which skills to load. The locked profiles are `docs`,
 `infrastructure`, `source-code`, and `test`.
 
-A source profile lives in `profiles-src/<name>/AGENTS.md`, the only file in
-its directory. Its frontmatter declares `name` (equal to the directory
-name), `description`, `metadata.version`, and `metadata.skills`, a sorted,
-duplicate-free list of locked skill names. The body must contain one empty
+A source profile lives in `profiles-src/<name>/PROFILE.md`, the only file in
+its directory. It is not named `AGENTS.md`, so agents working in this
+repository do not load profile sources as their own instructions. Its
+frontmatter declares `name` (equal to the directory name), `description`,
+`metadata.version`, and `metadata.skills`, a duplicate-free list of locked
+skill names. Installation keeps the list order, so list the most relevant
+skill first. The body must contain one empty
 managed section between `<!-- BEGIN MANAGED SKILL REFERENCES -->` and
 `<!-- END MANAGED SKILL REFERENCES -->`.
 

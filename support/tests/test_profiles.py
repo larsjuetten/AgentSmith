@@ -69,8 +69,9 @@ def test_render_profile_fills_skills_and_strips_frontmatter(repo_root: Path) -> 
     assert lines[-1] == "<!-- END SKILLSET PROFILE source-code -->"
     assert "---" not in lines
     assert "name: source-code" not in block
-    assert f"- `software-engineer`: {descriptions['software-engineer']}" in lines
-    assert f"- `security-reviewer`: {descriptions['security-reviewer']}" in lines
+    assert [line for line in lines if line.startswith("- `")] == [
+        f"- `{name}`: {descriptions[name]}" for name in profile.skills
+    ]
     assert "# Source Code Instructions" in lines
 
 
@@ -279,7 +280,7 @@ def test_overview_emits_json_and_human_output(
 def _copy_sources(repo_root: Path, destination: Path) -> Path:
     for name in ("skills-src", "references-src", "profiles-src"):
         shutil.copytree(repo_root / name, destination / name)
-    return destination / "profiles-src/test/AGENTS.md"
+    return destination / "profiles-src/test/PROFILE.md"
 
 
 @pytest.mark.parametrize(
@@ -296,9 +297,9 @@ def _copy_sources(repo_root: Path, destination: Path) -> Path:
         ),
         ("    - test-engineer\n", "    - zz-unknown\n", "unsupported value"),
         (
-            "    - software-engineer\n    - test-engineer\n",
+            "    - test-engineer\n",
             "    - test-engineer\n    - software-engineer\n",
-            "sorted",
+            "no duplicates",
         ),
         ("<!-- END MANAGED SKILL REFERENCES -->\n", "", "managed skill references"),
     ],
@@ -320,7 +321,7 @@ def test_profile_validation_rejects_malformed_entries(
 ) -> None:
     """Reject stray files, extra profile files, and reversed skill markers."""
     path = _copy_sources(repo_root, tmp_path)
-    extra = path.parent / "notes.md"
+    extra = path.parent / "AGENTS.md"
     extra.write_text("extra", encoding="utf-8")
     with pytest.raises(SkillsetError, match="invalid profile entry"):
         build_lock(tmp_path, "1.0.0")

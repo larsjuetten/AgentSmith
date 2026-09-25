@@ -33,7 +33,7 @@ class Skill:
 
 @dataclass(frozen=True)
 class Profile:
-    """A validated source AGENTS.md profile."""
+    """A validated source profile."""
 
     path: Path
     source: str

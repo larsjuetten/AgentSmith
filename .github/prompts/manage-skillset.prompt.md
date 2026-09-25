@@ -18,7 +18,9 @@ Installation writes `<target>/skills/<name>/` including a flat
 `references/` directory holding every matching reference file (not grouped by
 category). The default target is `~/.agents`.
 
-Profiles live in `profiles-src/<name>/AGENTS.md`. Profile installation
+Profiles live in `profiles-src/<name>/PROFILE.md`; never name a source
+`AGENTS.md`, because agents would load it as instructions for this
+repository. Profile installation
 renders one profile to `<target>/AGENTS.md` and fills its managed skill
 section with the locked descriptions of its `metadata.skills`.
 
@@ -48,8 +50,9 @@ section with the locked descriptions of its `metadata.skills`.
      only in an installed tree, so `validate-links` skips that section.
    - Keep each profile the only file in `profiles-src/<name>/`, with `name`
      equal to the directory name, a `description`, a semantic
-     `metadata.version`, and a sorted, duplicate-free `metadata.skills` list
-     of existing skill names.
+     `metadata.version`, and a duplicate-free `metadata.skills` list of
+     existing skill names. The list order is kept in the installed profile,
+     so list the most relevant skill first.
    - Keep exactly one empty managed section between
      `<!-- BEGIN MANAGED SKILL REFERENCES -->` and
      `<!-- END MANAGED SKILL REFERENCES -->` in each profile; installation
