@@ -7,7 +7,7 @@ name = "agent-skillset-support"
 version = "1.0.0"
 description = "Repository tooling for the versioned skill set"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["rich>=13.0"]
 
 [project.optional-dependencies]
 dev = [

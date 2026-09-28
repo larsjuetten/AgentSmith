@@ -11,6 +11,8 @@ import tempfile
 from pathlib import Path
 from re import Pattern
 
+from rich.console import Console
+
 from .catalog import digest
 from .errors import SkillsetError, UsageError
 from .lockfile import load_lock, validate_lock
@@ -90,20 +92,26 @@ def overview(lock: Lock, selected: tuple[LockedSkill, ...]) -> dict[str, object]
 
 
 def _show_human(lock: Lock, selected: tuple[LockedSkill, ...]) -> None:
-    print(f"Skill set: {lock.skillset_version} (current)")
-    print("\nCategories:")
+    console = Console(highlight=False)
+    console.print(
+        f"[bold blue]Skill set[/bold blue]: [green]{lock.skillset_version}[/] ([cyan]current[/])"
+    )
+    console.print("\n[bold blue]Categories[/bold blue]:")
     for category in lock.categories:
         names = [skill.name for skill in selected if category in skill.categories]
         if names:
-            print(f"  {category}: {', '.join(names)}")
-    print("\nSkills:")
+            console.print(f"  [yellow]{category}[/]: {', '.join(names)}")
+
+    console.print("\n[bold blue]Skills[/bold blue]:")
     for skill in selected:
         references = ", ".join(reference.target for reference in skill.references)
-        print(f"  {skill.name} {skill.version}")
-        print(f"    categories: {', '.join(skill.categories)}")
-        print(f"    domains: {', '.join(skill.domains)}")
-        print(f"    references: {references}")
-        print(f"    {skill.description}")
+        console.print(f"  [bold green]{skill.name}[/] [cyan]{skill.version}[/]")
+        console.print(
+            f"    [bold magenta]categories[/bold magenta]: {', '.join(skill.categories)}"
+        )
+        console.print(f"    [bold magenta]domains[/bold magenta]: {', '.join(skill.domains)}")
+        console.print(f"    [bold magenta]references[/bold magenta]: {references}")
+        console.print(f"    {skill.description}")
 
 
 def verify_source(root: Path, source: str, expected_digest: str) -> Path:
