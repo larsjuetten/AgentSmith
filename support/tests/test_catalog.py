@@ -1,0 +1,203 @@
+"""Tests for source catalog and lock behavior."""
+
+import json
+import re
+import shutil
+from pathlib import Path
+
+import pytest
+from skillset_support.catalog import build_lock, validate_sources
+from skillset_support.errors import SkillsetError, UsageError
+from skillset_support.lockfile import (
+    bump_version,
+    load_lock,
+    serialize_lock,
+    validate_lock,
+    write_lock,
+)
+
+
+def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
+    """Require generated content to match the committed lock exactly."""
+    validate_lock(repo_root, repo_root / "skillset.lock")
+    lock = load_lock(repo_root / "skillset.lock")
+
+    assert lock.skillset_version == "0.8.0"
+    assert len(lock.skills) == 9
+    assert [profile.name for profile in lock.profiles] == [
+        "docs",
+        "infrastructure",
+        "source-code",
+        "test",
+    ]
+    assert [skill.name for skill in lock.skills] == sorted(skill.name for skill in lock.skills)
+    assert all(len(source.digest) == 64 for skill in lock.skills for source in (*skill.files, *skill.references))
+
+
+def test_category_intersection_resolves_references(repo_root: Path) -> None:
+    """Include references sharing at least one skill category."""
+    lock = build_lock(repo_root, "5.0.0")
+    software_engineer = next(skill for skill in lock.skills if skill.name == "software-engineer")
+    references = {reference.name for reference in software_engineer.references}
+
+    assert software_engineer.categories == (
+        "code-reviews",
+        "coding-clean-code",
+        "coding-golang",
+        "coding-python",
+        "coding-shell-scripts",
+        "git-commits",
+        "write-markdown",
+    )
+    assert software_engineer.domains == (
+        "quality-assurance",
+        "software-engineering",
+        "test-engineering",
+    )
+    assert "clean-code.md" in references
+    assert "golang.md" in references
+    assert "python.md" in references
+    assert "shell.md" in references
+    assert "markdown-style-guide.md" in references
+
+    targets = {reference.target for reference in software_engineer.references}
+    assert "references/clean-code.md" in targets
+    assert "references/golang.md" in targets
+    assert "references/python.md" in targets
+    assert "references/shell.md" in targets
+    assert "references/markdown-style-guide.md" in targets
+    assert all(reference.target == f"references/{reference.name}" for reference in software_engineer.references)
+
+
+def test_readme_lock_example_uses_catalog_categories(repo_root: Path) -> None:
+    """Keep the documented lock example compatible with the catalog contract."""
+    readme = (repo_root / "README.md").read_text(encoding="utf-8")
+    match = re.search(r"## Lock File\n\n.*?```json\n(.*?)\n```", readme, re.DOTALL)
+
+    assert match is not None
+    example = json.loads(match.group(1))
+    software_engineer = example["skills"][0]
+    lock = build_lock(repo_root, "5.0.0")
+
+    expected_categories = next(skill.categories for skill in lock.skills if skill.name == "software-engineer")
+    assert tuple(software_engineer["categories"]) == expected_categories
+
+
+def test_lock_validation_detects_source_drift(repo_root: Path, tmp_path: Path) -> None:
+    """Reject a lock after source content changes."""
+    for name in ("skills-src", "references-src", "profiles-src"):
+        shutil.copytree(repo_root / name, tmp_path / name)
+    shutil.copy2(repo_root / "skillset.lock", tmp_path / "skillset.lock")
+    path = tmp_path / "skills-src/software-engineer/SKILL.md"
+    path.write_text(path.read_text(encoding="utf-8") + "\nDrift.\n", encoding="utf-8")
+
+    with pytest.raises(SkillsetError, match="out of date"):
+        validate_lock(tmp_path, tmp_path / "skillset.lock")
+
+
+def test_source_validation_rejects_reference_collision(repo_root: Path, tmp_path: Path) -> None:
+    """Reject references with duplicate installation basenames."""
+    shutil.copytree(repo_root / "skills-src", tmp_path / "skills-src")
+    shutil.copytree(repo_root / "references-src", tmp_path / "references-src")
+    duplicate = tmp_path / "references-src/duplicate/clean-code.md"
+    duplicate.parent.mkdir()
+    shutil.copy2(tmp_path / "references-src/general/clean-code.md", duplicate)
+
+    with pytest.raises(SkillsetError, match="reference basename collision"):
+        validate_sources(tmp_path)
+
+
+def test_source_validation_rejects_category_directory_collision(repo_root: Path, tmp_path: Path) -> None:
+    """Reject source skill files that would shadow a generated reference file."""
+    shutil.copytree(repo_root / "skills-src", tmp_path / "skills-src")
+    shutil.copytree(repo_root / "references-src", tmp_path / "references-src")
+    shadow = tmp_path / "skills-src/software-engineer/references"
+    shadow.mkdir(parents=True, exist_ok=True)
+    (shadow / "python.md").write_text("extra", encoding="utf-8")
+
+    with pytest.raises(SkillsetError, match="generated reference file"):
+        validate_sources(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("version", "level", "expected"),
+    [
+        ("1.2.3", "major", "2.0.0"),
+        ("1.2.3", "minor", "1.3.0"),
+        ("1.2.3", "patch", "1.2.4"),
+    ],
+)
+def test_bump_version(version: str, level: str, expected: str) -> None:
+    """Increment the requested semantic-version component."""
+    assert bump_version(version, level) == expected
+
+
+def test_bump_version_rejects_invalid_input() -> None:
+    """Reject invalid versions and bump levels."""
+    with pytest.raises(SkillsetError, match="invalid skill set semantic version"):
+        bump_version("latest", "patch")
+    with pytest.raises(UsageError, match="invalid bump level"):
+        bump_version("1.0.0", "build")
+
+
+def test_write_and_load_lock(repo_root: Path, tmp_path: Path) -> None:
+    """Atomically write a generated lock that can be loaded again."""
+    path = tmp_path / "skillset.lock"
+    lock = build_lock(repo_root, "3.0.0")
+
+    write_lock(path, lock)
+
+    assert load_lock(path) == lock
+    assert json.loads(serialize_lock(lock))["skillsetVersion"] == "3.0.0"
+
+
+def test_load_lock_rejects_invalid_schema(repo_root: Path, tmp_path: Path) -> None:
+    """Reject malformed JSON, unsupported lock versions, and bad profiles."""
+    path = tmp_path / "skillset.lock"
+    path.write_text("not json", encoding="utf-8")
+    with pytest.raises(SkillsetError, match="invalid lock file"):
+        load_lock(path)
+
+    path.write_text('{"lockVersion": 1}', encoding="utf-8")
+    with pytest.raises(SkillsetError, match="invalid lock schema"):
+        load_lock(path)
+
+    data = json.loads(serialize_lock(build_lock(repo_root, "1.0.0")))
+    del data["profiles"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(SkillsetError, match="invalid lock schema"):
+        load_lock(path)
+
+    data["profiles"] = [{"name": "test"}]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(SkillsetError, match=r"profiles\[0\] contains invalid"):
+        load_lock(path)
+
+
+@pytest.mark.parametrize("value", ["/etc/passwd", "../outside.md"])
+def test_load_lock_rejects_unsafe_profile_source(repo_root: Path, tmp_path: Path, value: str) -> None:
+    """Reject absolute and parent-traversing profile source paths."""
+    data = json.loads((repo_root / "skillset.lock").read_text(encoding="utf-8"))
+    data["profiles"][0]["source"] = value
+    path = tmp_path / "skillset.lock"
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    with pytest.raises(SkillsetError, match=r"profiles\[0\]\.source"):
+        load_lock(path)
+
+
+@pytest.mark.parametrize("entry", ["files", "references"])
+@pytest.mark.parametrize("field", ["source", "target"])
+@pytest.mark.parametrize("value", ["/etc/passwd", "../outside.md", "a/../../b.md"])
+def test_load_lock_rejects_unsafe_entry_paths(
+    repo_root: Path, tmp_path: Path, entry: str, field: str, value: str
+) -> None:
+    """Reject absolute and parent-traversing paths in lock file entries."""
+    data = json.loads((repo_root / "skillset.lock").read_text(encoding="utf-8"))
+    data["skills"][0][entry][0][field] = value
+    path = tmp_path / "skillset.lock"
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    with pytest.raises(SkillsetError, match=rf"skills\[0\]\.{entry}\.{field}") as info:
+        load_lock(path)
+    assert value in str(info.value)

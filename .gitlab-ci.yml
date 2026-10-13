@@ -1,8 +1,26 @@
-markdown_link_validation:
+skillset_validation:
   stage: test
-  image: perl:5.40
+  image: python:3.12-slim
+  before_script:
+    - python -m pip install --disable-pip-version-check -e '.[dev]'
   script:
-    - bash scripts/validate-markdown-links.sh
+    - support/bin/skillset lock --check
+    - ruff format --check support/src support/tests support/bin/skillset
+    - ruff check support/src support/tests support/bin/skillset
+    - mypy --strict support/src
+    - support/bin/skillset overview --json
+    - support/bin/skillset validate-links
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "main"'
+
+skillset_tests:
+  stage: test
+  image: python:3.12-slim
+  before_script:
+    - python -m pip install --disable-pip-version-check -e '.[dev]'
+  script:
+    - pytest
+  rules:
+    - changes:
+        - 'support/**/*'

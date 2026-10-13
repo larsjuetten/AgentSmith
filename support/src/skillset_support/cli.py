@@ -1,0 +1,378 @@
+"""Command-line interface for repository skill set maintenance."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import NoReturn
+
+from .catalog import REFERENCES_SOURCE_DIR, SKILLS_SOURCE_DIR
+from .errors import SkillsetError, UsageError
+
+_EXIT_STATUS = """\
+Exit status:
+  0  success
+  1  validation or installation failure, including no matching skills
+  2  invalid arguments or regular expressions"""
+
+_SKILL_FILTERS = """\
+Filters are Python regular expressions matched with re.search (unanchored).
+--category also matches a skill's domains. Repeated filters of one kind
+combine with OR; --name and --category with AND."""
+
+_PROFILE_FILTERS = """\
+Filters are Python regular expressions matched with re.search (unanchored).
+--skill matches any of a profile's required skills. Repeated filters of one
+kind combine with OR; --name and --skill with AND."""
+
+_TOP_EPILOG = f"""\
+Run 'skillset <command> --help' for command options.
+
+{_EXIT_STATUS}
+"""
+
+_OVERVIEW_EPILOG = """\
+Without a subcommand, shows all locked skills and profiles.
+
+Examples:
+  skillset overview --json
+  skillset overview skills --category 'coding-(python|golang)'
+  skillset overview profiles --skill '^test-engineer$' --json
+"""
+
+_OVERVIEW_SKILLS_EPILOG = f"""\
+{_SKILL_FILTERS}
+
+Examples:
+  skillset overview skills --name '^software-engineer$'
+  skillset overview skills --category 'coding-(python|golang)' --json
+"""
+
+_OVERVIEW_PROFILES_EPILOG = f"""\
+{_PROFILE_FILTERS}
+
+Examples:
+  skillset overview profiles --name '^source-code$' --json
+  skillset overview profiles --skill '^test-engineer$'
+"""
+
+_INSTALL_EPILOG = f"""\
+Examples:
+  skillset install skills --name '^software-engineer$' --dry-run
+  skillset install profiles --name '^test$' --target ./tests --with-skills
+
+{_EXIT_STATUS}
+"""
+
+_INSTALL_SKILLS_EPILOG = f"""\
+Target: --target, else $SKILLSET_TARGET_DIR, else ~/.agents.
+Existing skills are skipped unless --force is set. --force also removes a
+legacy shared <target>/references directory.
+
+{_SKILL_FILTERS}
+
+Examples:
+  skillset install skills --name '^software-engineer$' --dry-run
+  SKILLSET_TARGET_DIR=/tmp/skills skillset install skills --category '^coding-python$'
+
+{_EXIT_STATUS}
+"""
+
+_INSTALL_PROFILES_EPILOG = f"""\
+Renders the profile to <target>/AGENTS.md. The filters must match exactly one
+profile and --target must be an existing directory.
+
+An existing AGENTS.md is a collision and stops the install unless one of:
+  --merge      insert the profile block, or update it in place
+  --overwrite  replace the whole file
+
+Required skills are checked in <skills-target>/skills; --with-skills installs
+missing ones. Skills target: --skills-target, else $SKILLSET_TARGET_DIR,
+else ~/.agents.
+
+{_PROFILE_FILTERS}
+
+Examples:
+  skillset install profiles --name '^source-code$' --target ./src --dry-run
+  skillset install profiles --name '^test$' --target ./tests --merge --with-skills
+
+{_EXIT_STATUS}
+"""
+
+_MISSING_COMMAND = "the following arguments are required: command"
+
+
+class ArgumentParser(argparse.ArgumentParser):
+    """Argument parser that maps usage errors to the documented exit status."""
+
+    def error(self, message: str) -> NoReturn:
+        """Raise a usage error instead of terminating inside argparse."""
+        if message == _MISSING_COMMAND:
+            raise UsageError(message, self.format_help())
+        raise UsageError(message, self.format_usage())
+
+
+def repository_root() -> Path:
+    """Return the repository root containing the support directory."""
+    candidates = (Path.cwd(), Path(__file__).resolve().parents[3])
+    for candidate in candidates:
+        if all((candidate / name).exists() for name in (SKILLS_SOURCE_DIR, REFERENCES_SOURCE_DIR)):
+            return candidate
+    raise SkillsetError("cannot locate a skill set repository")
+
+
+def _target_path(value: str) -> Path:
+    if not value:
+        raise argparse.ArgumentTypeError("target must not be empty")
+    return Path(value)
+
+
+def build_parser() -> ArgumentParser:
+    """Build the public command-line parser."""
+    formatter = argparse.RawDescriptionHelpFormatter
+    parser = ArgumentParser(
+        prog="skillset",
+        description="Maintain and install the locked skill set and profiles.",
+        epilog=_TOP_EPILOG,
+        formatter_class=formatter,
+    )
+    subparsers = parser.add_subparsers(dest="command", metavar="command", required=True)
+
+    lock_parser = subparsers.add_parser("lock", help="Generate or validate the committed lock file.")
+    version_group = lock_parser.add_mutually_exclusive_group()
+    version_group.add_argument(
+        "--version",
+        metavar="X.Y.Z",
+        help="Write the lock with this skill set version.",
+    )
+    version_group.add_argument(
+        "--bump",
+        choices=("major", "minor", "patch"),
+        help="Increment the current skill set version before writing.",
+    )
+    lock_parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Verify the lock without writing; excludes --version and --bump.",
+    )
+
+    _add_overview_parser(subparsers, formatter)
+    _add_install_parser(subparsers, formatter)
+    subparsers.add_parser("validate", help="Validate source metadata and the lock.")
+    subparsers.add_parser("validate-links", help="Validate local Markdown links.")
+    return parser
+
+
+def _add_filter(parser: argparse.ArgumentParser, option: str, help_text: str) -> None:
+    parser.add_argument(option, action="append", default=[], metavar="REGEX", help=help_text)
+
+
+def _add_skill_filters(parser: argparse.ArgumentParser) -> None:
+    _add_filter(parser, "--name", "Select skills whose name matches REGEX. Repeatable.")
+    _add_filter(
+        parser,
+        "--category",
+        "Select skills whose category or domain matches REGEX. Repeatable.",
+    )
+
+
+def _add_skill_filter_for_profiles(parser: argparse.ArgumentParser) -> None:
+    _add_filter(
+        parser,
+        "--skill",
+        "Select profiles requiring a skill whose name matches REGEX. Repeatable.",
+    )
+
+
+def _add_json(parser: argparse.ArgumentParser, dest: str = "json") -> None:
+    parser.add_argument("--json", dest=dest, action="store_true", help="Print stable JSON to stdout.")
+
+
+def _add_overview_parser(
+    subparsers: argparse._SubParsersAction[ArgumentParser],
+    formatter: type[argparse.HelpFormatter],
+) -> None:
+    overview_parser = subparsers.add_parser(
+        "overview",
+        help="Show locked skills and profiles.",
+        description="Show locked skills and profiles.",
+        epilog=_OVERVIEW_EPILOG,
+        formatter_class=formatter,
+    )
+    # A shared dest would be reset by the subcommand's --json default.
+    _add_json(overview_parser, dest="all_json")
+    overview_commands = overview_parser.add_subparsers(dest="overview_command", metavar="command")
+
+    skills_parser = overview_commands.add_parser(
+        "skills",
+        help="Show locked skill bundles.",
+        description="Show locked skill bundles.",
+        epilog=_OVERVIEW_SKILLS_EPILOG,
+        formatter_class=formatter,
+    )
+    _add_skill_filters(skills_parser)
+    _add_json(skills_parser)
+
+    profiles_parser = overview_commands.add_parser(
+        "profiles",
+        help="Show locked profiles.",
+        description="Show locked profiles.",
+        epilog=_OVERVIEW_PROFILES_EPILOG,
+        formatter_class=formatter,
+    )
+    _add_filter(
+        profiles_parser,
+        "--name",
+        "Select profiles whose name matches REGEX. Repeatable.",
+    )
+    _add_skill_filter_for_profiles(profiles_parser)
+    _add_json(profiles_parser)
+
+
+def _add_dry_run(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Show planned actions without writing.",
+    )
+
+
+def _add_install_parser(
+    subparsers: argparse._SubParsersAction[ArgumentParser],
+    formatter: type[argparse.HelpFormatter],
+) -> None:
+    install_parser = subparsers.add_parser(
+        "install",
+        help="Install locked skills or a profile.",
+        description="Install locked skills or a profile.",
+        epilog=_INSTALL_EPILOG,
+        formatter_class=formatter,
+    )
+    install_commands = install_parser.add_subparsers(dest="install_command", metavar="command", required=True)
+
+    skills_parser = install_commands.add_parser(
+        "skills",
+        help="Install locked skill bundles.",
+        description="Install locked skill bundles.",
+        epilog=_INSTALL_SKILLS_EPILOG,
+        formatter_class=formatter,
+    )
+    _add_skill_filters(skills_parser)
+    skills_parser.add_argument(
+        "--target",
+        type=_target_path,
+        metavar="DIR",
+        help="Install root (default: $SKILLSET_TARGET_DIR or ~/.agents).",
+    )
+    _add_dry_run(skills_parser)
+    skills_parser.add_argument(
+        "--force",
+        action="store_true",
+        help=(
+            "Replace existing selected skills, including their references, "
+            "and remove a legacy shared references directory."
+        ),
+    )
+
+    profiles_parser = install_commands.add_parser(
+        "profiles",
+        help="Install one profile as AGENTS.md.",
+        description="Install one locked profile as <target>/AGENTS.md.",
+        epilog=_INSTALL_PROFILES_EPILOG,
+        formatter_class=formatter,
+    )
+    profiles_parser.add_argument(
+        "--name",
+        action="append",
+        required=True,
+        metavar="REGEX",
+        help="Select the profile whose name matches REGEX. Repeatable.",
+    )
+    _add_skill_filter_for_profiles(profiles_parser)
+    profiles_parser.add_argument(
+        "--target",
+        type=_target_path,
+        required=True,
+        metavar="DIR",
+        help="Existing directory that receives AGENTS.md.",
+    )
+    collision_group = profiles_parser.add_mutually_exclusive_group()
+    collision_group.add_argument(
+        "--merge",
+        action="store_true",
+        help="Insert or update the profile block in an existing AGENTS.md.",
+    )
+    collision_group.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace an existing AGENTS.md.",
+    )
+    profiles_parser.add_argument(
+        "--with-skills",
+        action="store_true",
+        help="Also install the profile's required skills; existing ones are kept.",
+    )
+    profiles_parser.add_argument(
+        "--skills-target",
+        type=_target_path,
+        metavar="DIR",
+        help="Skill install root (default: $SKILLSET_TARGET_DIR or ~/.agents).",
+    )
+    _add_dry_run(profiles_parser)
+
+
+def run(arguments: Sequence[str], repo_root: Path | None = None) -> int:
+    """Run the CLI and return its process exit status."""
+    namespace = build_parser().parse_args(arguments)
+    root = repo_root or repository_root()
+
+    if namespace.command == "lock":
+        from .lockfile import run_lock_command
+
+        return run_lock_command(root, namespace)
+    if namespace.command == "overview":
+        from .installer import run_overview_command
+        from .profiles import run_full_overview_command, run_profiles_overview_command
+
+        if namespace.overview_command is None:
+            return run_full_overview_command(root, namespace)
+        namespace.json = namespace.json or namespace.all_json
+        if namespace.overview_command == "skills":
+            return run_overview_command(root, namespace)
+        return run_profiles_overview_command(root, namespace)
+    if namespace.command == "install":
+        from .installer import run_install_command
+        from .profiles import run_profiles_install_command
+
+        if namespace.install_command == "skills":
+            return run_install_command(root, namespace)
+        return run_profiles_install_command(root, namespace)
+    if namespace.command == "validate":
+        from .catalog import run_validate_command
+
+        return run_validate_command(root)
+
+    from .markdown_links import run_validate_links_command
+
+    return run_validate_links_command(root)
+
+
+def main(arguments: Sequence[str] | None = None) -> int:
+    """Run the CLI, rendering expected failures as concise diagnostics."""
+    cli_arguments = sys.argv[1:] if arguments is None else list(arguments)
+    try:
+        return run(cli_arguments)
+    except UsageError as error:
+        if error.help_text:
+            print(error.help_text, end="", file=sys.stderr)
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    except SkillsetError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

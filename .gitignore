@@ -1,1 +1,9 @@
 .context/**
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.worktrees/
+*.egg-info/
+__pycache__/
