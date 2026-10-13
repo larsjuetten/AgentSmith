@@ -94,9 +94,7 @@ def _validate_sorted_unique(label: str, values: tuple[str, ...]) -> None:
         raise SkillsetError(f"{label} must be sorted and contain no duplicates")
 
 
-def _validate_allowed(
-    label: str, values: tuple[str, ...], allowed: tuple[str, ...]
-) -> None:
+def _validate_allowed(label: str, values: tuple[str, ...], allowed: tuple[str, ...]) -> None:
     for value in values:
         if value not in allowed:
             raise SkillsetError(f"{label}: unsupported value '{value}'")
@@ -111,9 +109,7 @@ def _validate_category_links(path: Path, categories: tuple[str, ...]) -> None:
     section = content.split(start, 1)[1].split(end, 1)[0]
     actual = len(CATEGORY_LINK.findall(section))
     if actual != len(categories):
-        raise SkillsetError(
-            f"{path}: category reference links do not match metadata.categories"
-        )
+        raise SkillsetError(f"{path}: category reference links do not match metadata.categories")
 
 
 def discover_references(root: Path) -> tuple[Reference, ...]:
@@ -132,9 +128,7 @@ def discover_references(root: Path) -> tuple[Reference, ...]:
         _validate_allowed(f"{path}: categories", categories, ALLOWED_CATEGORIES)
         previous = seen_targets.get(path.name)
         if previous is not None:
-            raise SkillsetError(
-                f"reference basename collision for '{path.name}': {path} and {previous}"
-            )
+            raise SkillsetError(f"reference basename collision for '{path.name}': {path} and {previous}")
         seen_targets[path.name] = path
         references.append(
             Reference(
@@ -152,11 +146,7 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
     """Discover and validate all source skill directories."""
     skills_root = root / SKILLS_SOURCE_DIR
     for entry in sorted(skills_root.iterdir()):
-        if (
-            entry.is_symlink()
-            or not entry.is_dir()
-            or not (entry / "SKILL.md").is_file()
-        ):
+        if entry.is_symlink() or not entry.is_dir() or not (entry / "SKILL.md").is_file():
             raise SkillsetError(f"invalid skill entry: {_relative(entry, root)}")
 
     skills: list[Skill] = []
@@ -176,10 +166,7 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
         if not SKILL_NAME.fullmatch(name):
             raise SkillsetError(f"{path}: invalid canonical skill name '{name}'")
         if name != path.parent.name:
-            message = (
-                f"{path}: skill name '{name}' does not match directory "
-                f"'{path.parent.name}'"
-            )
+            message = f"{path}: skill name '{name}' does not match directory '{path.parent.name}'"
             raise SkillsetError(message)
         if name in seen_names:
             raise SkillsetError(f"{path}: duplicate skill name '{name}'")
@@ -189,9 +176,7 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
         if not SEMANTIC_VERSION.fullmatch(version):
             raise SkillsetError(f"{path}: invalid semantic version '{version}'")
         if not triggers or not related_skills:
-            raise SkillsetError(
-                f"{path}: metadata.triggers and metadata.related-skills are required"
-            )
+            raise SkillsetError(f"{path}: metadata.triggers and metadata.related-skills are required")
         if scope not in ALLOWED_SCOPES:
             raise SkillsetError(f"{path}: unsupported scope '{scope}'")
         if output_format not in ALLOWED_OUTPUT_FORMATS:
@@ -202,22 +187,13 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
             raise SkillsetError(f"{path}: metadata.domain must be a non-empty list")
         _validate_sorted_unique(f"{path}: metadata.categories", categories)
         _validate_sorted_unique(f"{path}: metadata.domain", domains)
-        _validate_allowed(
-            f"{path}: metadata.categories", categories, ALLOWED_CATEGORIES
-        )
+        _validate_allowed(f"{path}: metadata.categories", categories, ALLOWED_CATEGORIES)
         _validate_allowed(f"{path}: metadata.domain", domains, ALLOWED_DOMAINS)
 
-        source_reference_names = {
-            item.name
-            for item in (path.parent / "references").glob("*")
-            if item.exists()
-        }
+        source_reference_names = {item.name for item in (path.parent / "references").glob("*") if item.exists()}
         collision = sorted(source_reference_names & reference_names)
         if collision:
-            message = (
-                f"{path}: source file collides with generated reference "
-                f"file 'references/{collision[0]}'"
-            )
+            message = f"{path}: source file collides with generated reference file 'references/{collision[0]}'"
             raise SkillsetError(message)
         _validate_category_links(path, categories)
         skills.append(
@@ -274,9 +250,7 @@ def discover_profiles(root: Path, skill_names: frozenset[str]) -> tuple[Profile,
         if not SKILL_NAME.fullmatch(name):
             raise SkillsetError(f"{path}: invalid profile name '{name}'")
         if name != entry.name:
-            raise SkillsetError(
-                f"{path}: profile name '{name}' does not match directory '{entry.name}'"
-            )
+            raise SkillsetError(f"{path}: profile name '{name}' does not match directory '{entry.name}'")
         if not description:
             raise SkillsetError(f"{path}: missing description")
         if not SEMANTIC_VERSION.fullmatch(version):
@@ -318,9 +292,7 @@ def build_lock(root: Path, skillset_version: str) -> Lock:
                 target=path.relative_to(skill.path.parent).as_posix(),
                 digest=digest(path),
             )
-            for path in sorted(
-                item for item in skill.path.parent.rglob("*") if item.is_file()
-            )
+            for path in sorted(item for item in skill.path.parent.rglob("*") if item.is_file())
         )
         locked_references = tuple(
             LockedReference(
@@ -342,9 +314,7 @@ def build_lock(root: Path, skillset_version: str) -> Lock:
                 domains=skill.domains,
                 categories=skill.categories,
                 files=tuple(sorted(files, key=lambda item: item.target)),
-                references=tuple(
-                    sorted(locked_references, key=lambda item: item.target)
-                ),
+                references=tuple(sorted(locked_references, key=lambda item: item.target)),
             )
         )
     profiles = discover_profiles(root, frozenset(skill.name for skill in skills))

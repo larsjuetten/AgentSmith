@@ -68,9 +68,7 @@ def test_filters_report_no_match_and_invalid_regex(repo_root: Path) -> None:
         select_skills(lock, [""], [])
 
 
-def test_overview_emits_filtered_json(
-    repo_root: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_overview_emits_filtered_json(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Emit stable machine-readable output for selected skills."""
     result = run_overview_command(
         repo_root,
@@ -88,13 +86,9 @@ def test_overview_emits_filtered_json(
     assert output["categories"][0]["name"] == "coding-clean-code"
 
 
-def test_overview_emits_human_output(
-    repo_root: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_overview_emits_human_output(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Render the skill set version, categories, and skill details."""
-    run_overview_command(
-        repo_root, _namespace(name=["^software-engineer$"], category=[])
-    )
+    run_overview_command(repo_root, _namespace(name=["^software-engineer$"], category=[]))
 
     output = capsys.readouterr().out
     assert "Skill set: 0.8.0 (current)" in output
@@ -155,9 +149,7 @@ def test_legacy_shared_references_removed_only_with_force(
 
 
 @pytest.mark.parametrize("kind", ["file", "symlink"])
-def test_legacy_references_rejects_non_directory(
-    repo_root: Path, tmp_path: Path, kind: str
-) -> None:
+def test_legacy_references_rejects_non_directory(repo_root: Path, tmp_path: Path, kind: str) -> None:
     """Refuse to remove a legacy references path that is not a real directory."""
     target = tmp_path / "target"
     target.mkdir()
@@ -178,9 +170,7 @@ def test_legacy_references_rejects_non_directory(
     assert not (target / "skills").exists()
 
 
-def test_dry_run_creates_no_target(
-    repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_dry_run_creates_no_target(repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Report installation without creating the target directory."""
     target = tmp_path / "target"
     namespace = _namespace(name=["^software-engineer$"], target=target, dry_run=True)
@@ -209,9 +199,7 @@ def test_dry_run_prints_header_before_actions(
     ]
 
 
-def test_install_skips_existing_skill(
-    repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_install_skips_existing_skill(repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Preserve existing skill directories unless force is requested."""
     target = tmp_path / "target"
     namespace = _namespace(name=["^software-engineer$"], target=target)
@@ -222,9 +210,7 @@ def test_install_skips_existing_skill(
     assert "skip  software-engineer" in capsys.readouterr().out
 
 
-def test_install_rejects_symlinked_skill_destination(
-    repo_root: Path, tmp_path: Path
-) -> None:
+def test_install_rejects_symlinked_skill_destination(repo_root: Path, tmp_path: Path) -> None:
     """Refuse to replace a skill destination that is a symlink, even with force."""
     pointee = tmp_path / "elsewhere"
     pointee.mkdir()

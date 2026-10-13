@@ -103,9 +103,7 @@ def test_validate_command(repo_root: Path, capsys: pytest.CaptureFixture[str]) -
     assert "validation passed for 9 skill(s)" in capsys.readouterr().out
 
 
-def test_dispatches_all_read_only_commands(
-    repo_root: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_dispatches_all_read_only_commands(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Dispatch lock, overview, install preview, and link validation."""
     assert run(["lock", "--check"], repo_root) == 0
     assert run(["overview", "skills", "--name", "^cli-developer$"], repo_root) == 0
@@ -145,9 +143,7 @@ def test_overview_without_subcommand_shows_skills_and_profiles(
     ]
 
 
-def test_overview_subcommands_filter_and_emit_json(
-    repo_root: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_overview_subcommands_filter_and_emit_json(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Limit the overview to one kind and honor --json at either level."""
     arguments = ["overview", "profiles", "--skill", "^test-engineer$", "--json"]
     assert run(arguments, repo_root) == 0
@@ -162,9 +158,7 @@ def test_overview_subcommands_filter_and_emit_json(
     assert "profiles" not in value
 
 
-def test_dispatches_profiles_install(
-    repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_dispatches_profiles_install(repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Install a profile through the public command."""
     arguments = ["install", "profiles", "--name", "^docs$", "--target", str(tmp_path)]
     assert run([*arguments, "--skills-target", str(tmp_path)], repo_root) == 0

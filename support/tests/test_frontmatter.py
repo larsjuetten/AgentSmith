@@ -33,9 +33,7 @@ def test_parser_reads_only_first_frontmatter(repo_root: Path) -> None:
         ("---\n name: value\n---\n", "unsupported frontmatter indentation"),
     ],
 )
-def test_parser_rejects_invalid_blocks(
-    tmp_path: Path, content: str, message: str
-) -> None:
+def test_parser_rejects_invalid_blocks(tmp_path: Path, content: str, message: str) -> None:
     """Reject malformed or unsupported first frontmatter blocks."""
     path = tmp_path / "document.md"
     path.write_text(content, encoding="utf-8")

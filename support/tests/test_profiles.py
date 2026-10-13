@@ -83,8 +83,7 @@ def test_render_profile_fills_skills_and_strips_frontmatter(repo_root: Path) -> 
     lines = block.splitlines()
 
     assert lines[0] == (
-        f"<!-- BEGIN SKILLSET PROFILE source-code version={profile.version} "
-        f"skillset={lock.skillset_version} -->"
+        f"<!-- BEGIN SKILLSET PROFILE source-code version={profile.version} skillset={lock.skillset_version} -->"
     )
     assert lines[-1] == "<!-- END SKILLSET PROFILE source-code -->"
     assert "---" not in lines
@@ -112,9 +111,7 @@ def test_install_creates_agents_md_and_warns_about_missing_skills(
 ) -> None:
     """Create AGENTS.md and report required skills that are not installed."""
     lock = load_lock(repo_root / "skillset.lock")
-    expected = render_profile(
-        repo_root, lock, select_profile(lock, ["^source-code$"], [])
-    )
+    expected = render_profile(repo_root, lock, select_profile(lock, ["^source-code$"], []))
 
     assert run_profiles_install_command(repo_root, _namespace(target)) == 0
 
@@ -140,9 +137,7 @@ def test_install_reports_collision_without_mode(repo_root: Path, target: Path) -
     assert existing.read_text(encoding="utf-8") == "# Project\n"
 
 
-def test_merge_preserves_user_content_and_updates_in_place(
-    repo_root: Path, target: Path
-) -> None:
+def test_merge_preserves_user_content_and_updates_in_place(repo_root: Path, target: Path) -> None:
     """Append once to a foreign file and replace the block on later merges."""
     existing = target / "AGENTS.md"
     existing.write_text("# Project\n\nOwn rules.\n", encoding="utf-8")
@@ -176,9 +171,7 @@ def test_merge_replaces_only_the_named_block() -> None:
 
     merged = merge_profile_block(existing, "source-code", block)
 
-    assert merged == existing.replace(
-        "version=0.1.0 skillset=0.1.0 -->\nold", "version=1.0.0 skillset=0.8.0 -->\nnew"
-    )
+    assert merged == existing.replace("version=0.1.0 skillset=0.1.0 -->\nold", "version=1.0.0 skillset=0.8.0 -->\nnew")
     assert merge_profile_block("", "source-code", block) == f"{block}\n"
 
 
@@ -187,8 +180,7 @@ def test_merge_replaces_only_the_named_block() -> None:
     [
         "<!-- BEGIN SKILLSET PROFILE source-code -->\n",
         "<!-- END SKILLSET PROFILE source-code -->\n",
-        "<!-- END SKILLSET PROFILE source-code -->\n"
-        "<!-- BEGIN SKILLSET PROFILE source-code -->\n",
+        "<!-- END SKILLSET PROFILE source-code -->\n<!-- BEGIN SKILLSET PROFILE source-code -->\n",
         "<!-- BEGIN SKILLSET PROFILE source-code -->\n"
         "<!-- END SKILLSET PROFILE source-code -->\n"
         "<!-- BEGIN SKILLSET PROFILE source-code -->\n"
@@ -236,14 +228,10 @@ def test_install_rejects_unsafe_targets(repo_root: Path, tmp_path: Path) -> None
     directory_dir = tmp_path / "directory"
     (directory_dir / "AGENTS.md").mkdir(parents=True)
     with pytest.raises(SkillsetError, match="not a regular file"):
-        run_profiles_install_command(
-            repo_root, _namespace(directory_dir, overwrite=True)
-        )
+        run_profiles_install_command(repo_root, _namespace(directory_dir, overwrite=True))
 
 
-def test_dry_run_writes_nothing(
-    repo_root: Path, target: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_dry_run_writes_nothing(repo_root: Path, target: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Preview profile and skill installation without touching the filesystem."""
     namespace = _namespace(target, dry_run=True, with_skills=True)
 
@@ -275,9 +263,7 @@ def test_with_skills_installs_required_skills_and_keeps_existing(
     assert "warning" not in output.err
 
 
-def test_overview_emits_json_and_human_output(
-    repo_root: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_overview_emits_json_and_human_output(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Show filtered profiles with their required skills."""
     namespace = argparse.Namespace(name=["^test$"], skill=[], json=True)
     assert run_profiles_overview_command(repo_root, namespace) == 0
@@ -338,9 +324,7 @@ def test_profile_validation_rejects_invalid_metadata(
         build_lock(tmp_path, "1.0.0")
 
 
-def test_profile_validation_rejects_malformed_entries(
-    repo_root: Path, tmp_path: Path
-) -> None:
+def test_profile_validation_rejects_malformed_entries(repo_root: Path, tmp_path: Path) -> None:
     """Reject stray files, extra profile files, and reversed skill markers."""
     path = _copy_sources(repo_root, tmp_path)
     extra = path.parent / "AGENTS.md"
@@ -364,9 +348,7 @@ def test_profile_validation_rejects_malformed_entries(
         build_lock(tmp_path, "1.0.0")
 
 
-def test_missing_profiles_directory_yields_no_profiles(
-    repo_root: Path, tmp_path: Path
-) -> None:
+def test_missing_profiles_directory_yields_no_profiles(repo_root: Path, tmp_path: Path) -> None:
     """Treat a repository without profiles-src as having no profiles."""
     for name in ("skills-src", "references-src"):
         shutil.copytree(repo_root / name, tmp_path / name)

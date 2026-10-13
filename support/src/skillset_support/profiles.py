@@ -26,9 +26,7 @@ from .installer import (
 from .lockfile import load_lock, validate_lock
 from .models import Lock, LockedProfile
 
-PROFILE_BLOCK_START = re.compile(
-    r"^<!-- BEGIN SKILLSET PROFILE ([a-z0-9]+(?:-[a-z0-9]+)*)(?: [^\n]*)? -->$"
-)
+PROFILE_BLOCK_START = re.compile(r"^<!-- BEGIN SKILLSET PROFILE ([a-z0-9]+(?:-[a-z0-9]+)*)(?: [^\n]*)? -->$")
 
 
 def _profile_block_end(name: str) -> str:
@@ -41,26 +39,17 @@ def _load_current_lock(root: Path) -> Lock:
     return load_lock(lock_path)
 
 
-def select_profiles(
-    lock: Lock, name_expressions: list[str], skill_expressions: list[str]
-) -> tuple[LockedProfile, ...]:
+def select_profiles(lock: Lock, name_expressions: list[str], skill_expressions: list[str]) -> tuple[LockedProfile, ...]:
     """Select profiles by name and required-skill filter expressions."""
     name_filters = compile_filters(name_expressions)
     skill_filters = compile_filters(skill_expressions)
     selected = tuple(
         profile
         for profile in lock.profiles
-        if (
-            not name_filters
-            or any(expression.search(profile.name) for expression in name_filters)
-        )
+        if (not name_filters or any(expression.search(profile.name) for expression in name_filters))
         and (
             not skill_filters
-            or any(
-                expression.search(skill)
-                for skill in profile.skills
-                for expression in skill_filters
-            )
+            or any(expression.search(skill) for skill in profile.skills for expression in skill_filters)
         )
     )
     if not selected:
@@ -68,9 +57,7 @@ def select_profiles(
     return selected
 
 
-def select_profile(
-    lock: Lock, name_expressions: list[str], skill_expressions: list[str]
-) -> LockedProfile:
+def select_profile(lock: Lock, name_expressions: list[str], skill_expressions: list[str]) -> LockedProfile:
     """Select exactly one profile by name and required-skill expressions."""
     selected = select_profiles(lock, name_expressions, skill_expressions)
     if len(selected) > 1:
@@ -96,8 +83,7 @@ def render_profile(root: Path, lock: Lock, profile: LockedProfile) -> str:
     descriptions = {skill.name: skill.description for skill in lock.skills}
     skill_lines = [f"- `{name}`: {descriptions[name]}" for name in profile.skills]
     rendered: list[str] = [
-        f"<!-- BEGIN SKILLSET PROFILE {profile.name} version={profile.version} "
-        f"skillset={lock.skillset_version} -->",
+        f"<!-- BEGIN SKILLSET PROFILE {profile.name} version={profile.version} skillset={lock.skillset_version} -->",
         "",
     ]
     in_skill_block = False
@@ -123,9 +109,7 @@ def merge_profile_block(existing: str, name: str, block: str) -> str:
         for index, line in enumerate(lines)
         if (match := PROFILE_BLOCK_START.match(line)) and match.group(1) == name
     ]
-    ends = [
-        index for index, line in enumerate(lines) if line == _profile_block_end(name)
-    ]
+    ends = [index for index, line in enumerate(lines) if line == _profile_block_end(name)]
     if not starts and not ends:
         prefix = existing.rstrip()
         return f"{prefix}\n\n{block}\n" if prefix else f"{block}\n"
@@ -136,9 +120,7 @@ def merge_profile_block(existing: str, name: str, block: str) -> str:
 
 
 def _write_atomic(path: Path, content: str) -> None:
-    descriptor, temporary_name = tempfile.mkstemp(
-        prefix=f".{path.name}.", dir=path.parent, text=True
-    )
+    descriptor, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent, text=True)
     temporary_path = Path(temporary_name)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
@@ -167,9 +149,7 @@ def profiles_overview(selected: tuple[LockedProfile, ...]) -> list[dict[str, obj
     ]
 
 
-def _show_human(
-    lock: Lock, selected: tuple[LockedProfile, ...], *, header: bool = True
-) -> None:
+def _show_human(lock: Lock, selected: tuple[LockedProfile, ...], *, header: bool = True) -> None:
     if header:
         print(f"Skill set: {lock.skillset_version} (current)")
     print("\nProfiles:")
@@ -231,9 +211,7 @@ def run_profiles_install_command(root: Path, namespace: argparse.Namespace) -> i
     block = render_profile(root, lock, profile)
     if exists and namespace.merge:
         action = "merge"
-        content = merge_profile_block(
-            destination.read_text(encoding="utf-8"), profile.name, block
-        )
+        content = merge_profile_block(destination.read_text(encoding="utf-8"), profile.name, block)
     else:
         action = "overwrite" if exists else "create"
         content = f"{block}\n"
@@ -247,14 +225,10 @@ def run_profiles_install_command(root: Path, namespace: argparse.Namespace) -> i
         print("Mode:      dry-run")
     if namespace.with_skills:
         verify_selected_sources(root, required)
-        install_skills(
-            root, required, skills_target, dry_run=namespace.dry_run, force=False
-        )
+        install_skills(root, required, skills_target, dry_run=namespace.dry_run, force=False)
     else:
         missing = [
-            skill.name
-            for skill in required
-            if not (skills_target / "skills" / skill.name / "SKILL.md").is_file()
+            skill.name for skill in required if not (skills_target / "skills" / skill.name / "SKILL.md").is_file()
         ]
         if missing:
             print(

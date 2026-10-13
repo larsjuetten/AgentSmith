@@ -28,15 +28,11 @@ def compile_filters(expressions: list[str]) -> tuple[Pattern[str], ...]:
         try:
             filters.append(re.compile(expression))
         except re.error as error:
-            raise UsageError(
-                f"invalid Python regular expression: {expression}"
-            ) from error
+            raise UsageError(f"invalid Python regular expression: {expression}") from error
     return tuple(filters)
 
 
-def select_skills(
-    lock: Lock, name_expressions: list[str], category_expressions: list[str]
-) -> tuple[LockedSkill, ...]:
+def select_skills(lock: Lock, name_expressions: list[str], category_expressions: list[str]) -> tuple[LockedSkill, ...]:
     """Select skills by name and category or domain filter expressions."""
     name_filters = compile_filters(name_expressions)
     category_filters = compile_filters(category_expressions)
@@ -50,10 +46,7 @@ def select_skills(
         if matches(skill.name, name_filters)
         and (
             not category_filters
-            or any(
-                matches(value, category_filters)
-                for value in (*skill.categories, *skill.domains)
-            )
+            or any(matches(value, category_filters) for value in (*skill.categories, *skill.domains))
         )
     )
     if not selected:
@@ -66,9 +59,7 @@ def overview(lock: Lock, selected: tuple[LockedSkill, ...]) -> dict[str, object]
     categories = [
         {
             "name": category,
-            "skills": [
-                skill.name for skill in selected if category in skill.categories
-            ],
+            "skills": [skill.name for skill in selected if category in skill.categories],
         }
         for category in lock.categories
     ]
@@ -94,9 +85,7 @@ def overview(lock: Lock, selected: tuple[LockedSkill, ...]) -> dict[str, object]
 def show_skills(lock: Lock, selected: tuple[LockedSkill, ...]) -> None:
     """Print the human-readable skill set header, categories, and skills."""
     console = Console(highlight=False)
-    console.print(
-        f"[bold blue]Skill set[/bold blue]: [green]{lock.skillset_version}[/] ([cyan]current[/])"
-    )
+    console.print(f"[bold blue]Skill set[/bold blue]: [green]{lock.skillset_version}[/] ([cyan]current[/])")
     console.print("\n[bold blue]Categories[/bold blue]:")
     for category in lock.categories:
         names = [skill.name for skill in selected if category in skill.categories]
@@ -107,12 +96,8 @@ def show_skills(lock: Lock, selected: tuple[LockedSkill, ...]) -> None:
     for skill in selected:
         references = ", ".join(reference.target for reference in skill.references)
         console.print(f"  [bold green]{skill.name}[/] [cyan]{skill.version}[/]")
-        console.print(
-            f"    [bold magenta]categories[/bold magenta]: {', '.join(skill.categories)}"
-        )
-        console.print(
-            f"    [bold magenta]domains[/bold magenta]: {', '.join(skill.domains)}"
-        )
+        console.print(f"    [bold magenta]categories[/bold magenta]: {', '.join(skill.categories)}")
+        console.print(f"    [bold magenta]domains[/bold magenta]: {', '.join(skill.domains)}")
         console.print(f"    [bold magenta]references[/bold magenta]: {references}")
         console.print(f"    {skill.description}")
 
@@ -186,9 +171,7 @@ def _remove_legacy_references(target: Path, *, dry_run: bool, force: bool) -> No
     if not target.exists() and not target.is_symlink():
         return
     if target.is_symlink() or not target.is_dir():
-        raise SkillsetError(
-            f"legacy references target is not a regular directory: {target}"
-        )
+        raise SkillsetError(f"legacy references target is not a regular directory: {target}")
     if not force:
         print(f"skip  legacy references -> {target} (use --force to remove)")
         return
@@ -257,7 +240,5 @@ def run_install_command(root: Path, namespace: argparse.Namespace) -> int:
         dry_run=namespace.dry_run,
         force=namespace.force,
     )
-    install_skills(
-        root, selected, target, dry_run=namespace.dry_run, force=namespace.force
-    )
+    install_skills(root, selected, target, dry_run=namespace.dry_run, force=namespace.force)
     return 0

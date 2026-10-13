@@ -30,22 +30,14 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
         "source-code",
         "test",
     ]
-    assert [skill.name for skill in lock.skills] == sorted(
-        skill.name for skill in lock.skills
-    )
-    assert all(
-        len(source.digest) == 64
-        for skill in lock.skills
-        for source in (*skill.files, *skill.references)
-    )
+    assert [skill.name for skill in lock.skills] == sorted(skill.name for skill in lock.skills)
+    assert all(len(source.digest) == 64 for skill in lock.skills for source in (*skill.files, *skill.references))
 
 
 def test_category_intersection_resolves_references(repo_root: Path) -> None:
     """Include references sharing at least one skill category."""
     lock = build_lock(repo_root, "5.0.0")
-    software_engineer = next(
-        skill for skill in lock.skills if skill.name == "software-engineer"
-    )
+    software_engineer = next(skill for skill in lock.skills if skill.name == "software-engineer")
     references = {reference.name for reference in software_engineer.references}
 
     assert software_engineer.categories == (
@@ -74,10 +66,7 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
     assert "references/python.md" in targets
     assert "references/shell.md" in targets
     assert "references/markdown-style-guide.md" in targets
-    assert all(
-        reference.target == f"references/{reference.name}"
-        for reference in software_engineer.references
-    )
+    assert all(reference.target == f"references/{reference.name}" for reference in software_engineer.references)
 
 
 def test_readme_lock_example_uses_catalog_categories(repo_root: Path) -> None:
@@ -90,9 +79,7 @@ def test_readme_lock_example_uses_catalog_categories(repo_root: Path) -> None:
     software_engineer = example["skills"][0]
     lock = build_lock(repo_root, "5.0.0")
 
-    expected_categories = next(
-        skill.categories for skill in lock.skills if skill.name == "software-engineer"
-    )
+    expected_categories = next(skill.categories for skill in lock.skills if skill.name == "software-engineer")
     assert tuple(software_engineer["categories"]) == expected_categories
 
 
@@ -108,9 +95,7 @@ def test_lock_validation_detects_source_drift(repo_root: Path, tmp_path: Path) -
         validate_lock(tmp_path, tmp_path / "skillset.lock")
 
 
-def test_source_validation_rejects_reference_collision(
-    repo_root: Path, tmp_path: Path
-) -> None:
+def test_source_validation_rejects_reference_collision(repo_root: Path, tmp_path: Path) -> None:
     """Reject references with duplicate installation basenames."""
     shutil.copytree(repo_root / "skills-src", tmp_path / "skills-src")
     shutil.copytree(repo_root / "references-src", tmp_path / "references-src")
@@ -122,9 +107,7 @@ def test_source_validation_rejects_reference_collision(
         validate_sources(tmp_path)
 
 
-def test_source_validation_rejects_category_directory_collision(
-    repo_root: Path, tmp_path: Path
-) -> None:
+def test_source_validation_rejects_category_directory_collision(repo_root: Path, tmp_path: Path) -> None:
     """Reject source skill files that would shadow a generated reference file."""
     shutil.copytree(repo_root / "skills-src", tmp_path / "skills-src")
     shutil.copytree(repo_root / "references-src", tmp_path / "references-src")
@@ -192,9 +175,7 @@ def test_load_lock_rejects_invalid_schema(repo_root: Path, tmp_path: Path) -> No
 
 
 @pytest.mark.parametrize("value", ["/etc/passwd", "../outside.md"])
-def test_load_lock_rejects_unsafe_profile_source(
-    repo_root: Path, tmp_path: Path, value: str
-) -> None:
+def test_load_lock_rejects_unsafe_profile_source(repo_root: Path, tmp_path: Path, value: str) -> None:
     """Reject absolute and parent-traversing profile source paths."""
     data = json.loads((repo_root / "skillset.lock").read_text(encoding="utf-8"))
     data["profiles"][0]["source"] = value

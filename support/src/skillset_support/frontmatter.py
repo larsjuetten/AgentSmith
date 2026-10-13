@@ -45,9 +45,7 @@ def _frontmatter_lines(path: Path) -> list[str]:
     try:
         closing_index = lines.index("---", 1)
     except ValueError as error:
-        raise SkillsetError(
-            f"{path}: missing or unclosed first YAML frontmatter block"
-        ) from error
+        raise SkillsetError(f"{path}: missing or unclosed first YAML frontmatter block") from error
     block = lines[1:closing_index]
     if any("\t" in line for line in block):
         raise SkillsetError(f"{path}: tabs are not allowed in frontmatter")

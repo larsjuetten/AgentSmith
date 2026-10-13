@@ -7,17 +7,13 @@ from skillset_support.errors import SkillsetError
 from skillset_support.markdown_links import broken_links, run_validate_links_command
 
 
-def test_repository_markdown_links_are_valid(
-    repo_root: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_repository_markdown_links_are_valid(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Accept all tracked repository Markdown links."""
     assert run_validate_links_command(repo_root) == 0
     assert "Markdown link validation passed" in capsys.readouterr().out
 
 
-def test_broken_links_ignores_supported_exclusions(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_broken_links_ignores_supported_exclusions(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Ignore external, anchored, fenced, and managed links."""
     document = tmp_path / "README.md"
     document.write_text(

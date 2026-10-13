@@ -118,10 +118,7 @@ def repository_root() -> Path:
     """Return the repository root containing the support directory."""
     candidates = (Path.cwd(), Path(__file__).resolve().parents[3])
     for candidate in candidates:
-        if all(
-            (candidate / name).exists()
-            for name in (SKILLS_SOURCE_DIR, REFERENCES_SOURCE_DIR)
-        ):
+        if all((candidate / name).exists() for name in (SKILLS_SOURCE_DIR, REFERENCES_SOURCE_DIR)):
             return candidate
     raise SkillsetError("cannot locate a skill set repository")
 
@@ -143,9 +140,7 @@ def build_parser() -> ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command", metavar="command", required=True)
 
-    lock_parser = subparsers.add_parser(
-        "lock", help="Generate or validate the committed lock file."
-    )
+    lock_parser = subparsers.add_parser("lock", help="Generate or validate the committed lock file.")
     version_group = lock_parser.add_mutually_exclusive_group()
     version_group.add_argument(
         "--version",
@@ -171,9 +166,7 @@ def build_parser() -> ArgumentParser:
 
 
 def _add_filter(parser: argparse.ArgumentParser, option: str, help_text: str) -> None:
-    parser.add_argument(
-        option, action="append", default=[], metavar="REGEX", help=help_text
-    )
+    parser.add_argument(option, action="append", default=[], metavar="REGEX", help=help_text)
 
 
 def _add_skill_filters(parser: argparse.ArgumentParser) -> None:
@@ -194,9 +187,7 @@ def _add_skill_filter_for_profiles(parser: argparse.ArgumentParser) -> None:
 
 
 def _add_json(parser: argparse.ArgumentParser, dest: str = "json") -> None:
-    parser.add_argument(
-        "--json", dest=dest, action="store_true", help="Print stable JSON to stdout."
-    )
+    parser.add_argument("--json", dest=dest, action="store_true", help="Print stable JSON to stdout.")
 
 
 def _add_overview_parser(
@@ -212,9 +203,7 @@ def _add_overview_parser(
     )
     # A shared dest would be reset by the subcommand's --json default.
     _add_json(overview_parser, dest="all_json")
-    overview_commands = overview_parser.add_subparsers(
-        dest="overview_command", metavar="command"
-    )
+    overview_commands = overview_parser.add_subparsers(dest="overview_command", metavar="command")
 
     skills_parser = overview_commands.add_parser(
         "skills",
@@ -261,9 +250,7 @@ def _add_install_parser(
         epilog=_INSTALL_EPILOG,
         formatter_class=formatter,
     )
-    install_commands = install_parser.add_subparsers(
-        dest="install_command", metavar="command", required=True
-    )
+    install_commands = install_parser.add_subparsers(dest="install_command", metavar="command", required=True)
 
     skills_parser = install_commands.add_parser(
         "skills",

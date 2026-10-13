@@ -117,7 +117,7 @@
       ],
       "files": [
         {
-          "digest": "1e79424bf3157c816a79d2bc2a16f598928dcc6dbf218f1cb9fc7e9bd307f08b",
+          "digest": "7972b4efa4542fd74341ac6304dd8e0a4c8eac38112fa04811fded005b830962",
           "source": "skills-src/cli-developer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -554,7 +554,7 @@
       ],
       "files": [
         {
-          "digest": "16cc776e60f36d1a5d6443846f73653925f6cabe99796716ecddca89c5563954",
+          "digest": "02643b5bb41182a404807f2d8a2bef3d4c327eff6b90c4108af64eb4b9146f63",
           "source": "skills-src/test-engineer/SKILL.md",
           "target": "SKILL.md"
         }

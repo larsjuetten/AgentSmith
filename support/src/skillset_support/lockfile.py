@@ -18,9 +18,7 @@ from .models import Lock, LockedFile, LockedProfile, LockedReference, LockedSkil
 
 def serialize_lock(lock: Lock) -> str:
     """Serialize a lock with stable key and item ordering."""
-    return (
-        json.dumps(lock.to_dict(), indent=2, sort_keys=True, ensure_ascii=False) + "\n"
-    )
+    return json.dumps(lock.to_dict(), indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 
 def _string_tuple(value: Any, label: str) -> tuple[str, ...]:
@@ -46,10 +44,7 @@ def _locked_file(value: Any, label: str) -> LockedFile:
 def _require_relative_path(value: str, label: str) -> None:
     path = PurePosixPath(value)
     if path.is_absolute() or ".." in path.parts:
-        raise SkillsetError(
-            f"invalid lock schema: {label} must be a relative path "
-            f"without '..': {value}"
-        )
+        raise SkillsetError(f"invalid lock schema: {label} must be a relative path without '..': {value}")
 
 
 def _locked_reference(value: Any, label: str) -> LockedReference:
@@ -84,9 +79,7 @@ def _locked_skill(value: Any, index: int) -> LockedSkill:
         domains=_string_tuple(value.get("domains"), f"{label}.domains"),
         categories=_string_tuple(value.get("categories"), f"{label}.categories"),
         files=tuple(_locked_file(item, f"{label}.files") for item in files),
-        references=tuple(
-            _locked_reference(item, f"{label}.references") for item in references
-        ),
+        references=tuple(_locked_reference(item, f"{label}.references") for item in references),
     )
 
 
@@ -131,9 +124,7 @@ def load_lock(path: Path) -> Lock:
         skillset_version=version,
         categories=_string_tuple(value.get("categories"), "categories"),
         skills=tuple(_locked_skill(skill, index) for index, skill in enumerate(skills)),
-        profiles=tuple(
-            _locked_profile(profile, index) for index, profile in enumerate(profiles)
-        ),
+        profiles=tuple(_locked_profile(profile, index) for index, profile in enumerate(profiles)),
     )
 
 
@@ -151,9 +142,7 @@ def validate_lock(root: Path, path: Path) -> None:
                 tofile="generated skillset.lock",
             )
         )
-        raise SkillsetError(
-            "skillset.lock is out of date; run support/bin/skillset lock"
-        )
+        raise SkillsetError("skillset.lock is out of date; run support/bin/skillset lock")
 
 
 def bump_version(version: str, level: str) -> str:
