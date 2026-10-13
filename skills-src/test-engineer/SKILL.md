@@ -75,12 +75,13 @@ import pytest
 from pathlib import Path
 from skills.software_engineer.skill_loader import SkillLoader, SkillMetadata
 
+
 @pytest.fixture
 def temp_skills_dir(tmp_path: Path) -> Path:
     """Create temporary skills directory structure."""
     skills = tmp_path / "skills"
     skills.mkdir()
-    
+
     # Create software-engineer skill
     software_engineer = skills / "software-engineer"
     software_engineer.mkdir()
@@ -94,14 +95,20 @@ metadata:
 """)
     return skills
 
-@pytest.mark.parametrize("skill_name,should_exist", [
-    ("software-engineer", True),
-    ("nonexistent", False),
-])
-def test_skill_loader(temp_skills_dir: Path, skill_name: str, should_exist: bool) -> None:
+
+@pytest.mark.parametrize(
+    "skill_name,should_exist",
+    [
+        ("software-engineer", True),
+        ("nonexistent", False),
+    ],
+)
+def test_skill_loader(
+    temp_skills_dir: Path, skill_name: str, should_exist: bool
+) -> None:
     """Test skill discovery and loading."""
     loader = SkillLoader(skills_dir=temp_skills_dir)
-    
+
     if should_exist:
         metadata = loader.load(skill_name)
         assert metadata.name == skill_name
@@ -110,17 +117,19 @@ def test_skill_loader(temp_skills_dir: Path, skill_name: str, should_exist: bool
         with pytest.raises(FileNotFoundError):
             loader.load(skill_name)
 
+
 @pytest.fixture
 def mock_external_api(mocker):
     """Mock external API calls."""
     return mocker.patch("skills.executor.external_api.call")
 
+
 def test_skill_with_external_call(mock_external_api) -> None:
     """Test skill that calls external API."""
     mock_external_api.return_value = {"status": "success"}
-    
+
     result = run_skill("skill-name", args={})
-    
+
     assert result.success
     mock_external_api.assert_called_once()
 ```
@@ -135,10 +144,12 @@ import pytest
 from skills.executor import SkillExecutor
 from pathlib import Path
 
+
 @pytest.fixture
 def executor(tmp_path: Path) -> SkillExecutor:
     """Create executor with temporary skills directory."""
     return SkillExecutor(skills_dir=tmp_path / "skills")
+
 
 @pytest.mark.integration
 def test_skill_discovery_and_execution(executor: SkillExecutor) -> None:
@@ -146,11 +157,12 @@ def test_skill_discovery_and_execution(executor: SkillExecutor) -> None:
     # Discover
     skills = executor.discover()
     assert len(skills) > 0
-    
+
     # Execute
     result = executor.execute(skill_name="software-engineer", args={})
     assert result.exit_code == 0
     assert "success" in result.output.lower()
+
 
 @pytest.mark.integration
 @pytest.mark.slowtest
@@ -161,10 +173,10 @@ def test_kubernetes_deployment_integration(k8s_client) -> None:
         image="agents:latest",
         replicas=2,
     )
-    
+
     # Wait for ready
     k8s_client.wait_for_deployment(deployment, timeout=60)
-    
+
     # Verify pods are running
     pods = k8s_client.get_pods(label_selector="app=agents")
     assert len(pods) >= 2
@@ -180,6 +192,7 @@ import subprocess
 import json
 from pathlib import Path
 
+
 def test_agent_cli_skill_invocation() -> None:
     """Test agent CLI end-to-end."""
     # Discover skills
@@ -190,7 +203,7 @@ def test_agent_cli_skill_invocation() -> None:
     )
     assert result.returncode == 0
     assert "software-engineer" in result.stdout
-    
+
     # Invoke skill
     result = subprocess.run(
         ["agent", "invoke", "software-engineer", "--help"],

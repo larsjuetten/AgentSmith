@@ -173,64 +173,88 @@ instructions or required skills change.
 
 ## Overview
 
-Show the complete locked catalog:
+Show the complete locked catalog, skills and profiles:
 
 ```bash
 support/bin/skillset overview
 ```
 
-Filter by canonical skill name or by category and domain using Python regular
-expressions. Each expression is matched with `re.search`, so it is unanchored
-and matches anywhere in the value. Use `^...$` for an exact match, for example
-`--name '^software-engineer$'`. A category filter also matches a skill's
-domains, so `--category engin` discovers engineering-related skills and their
-guidance categories:
+Limit the overview to one kind with a subcommand:
 
 ```bash
-support/bin/skillset overview --name '^software-engineer$' --category '^code-reviews$'
-support/bin/skillset overview --category 'coding-(python|golang)'
+support/bin/skillset overview skills
+support/bin/skillset overview profiles
 ```
 
-Repeated filters within one dimension use OR semantics. Name and category
-filter groups combine with AND.
+Both subcommands accept filters. Filters are Python regular expressions. Each
+expression is matched with `re.search`, so it is unanchored and matches
+anywhere in the value. Use `^...$` for an exact match, for example
+`--name '^software-engineer$'`.
 
-Use stable JSON for automation:
+`overview skills` filters by canonical skill name or by category and domain.
+A category filter also matches a skill's domains, so `--category engin`
+discovers engineering-related skills and their guidance categories:
 
 ```bash
-support/bin/skillset overview --category '^review-technical-documentation$' --json
+support/bin/skillset overview skills --name '^software-engineer$' --category '^code-reviews$'
+support/bin/skillset overview skills --category 'coding-(python|golang)'
+```
+
+`overview profiles` filters by profile name or by required skill. A `--skill`
+filter selects profiles that require at least one matching skill:
+
+```bash
+support/bin/skillset overview profiles --name '^source-code$'
+support/bin/skillset overview profiles --skill '^test-engineer$'
+```
+
+Repeated filters within one dimension use OR semantics. Different filter
+dimensions combine with AND.
+
+Use stable JSON for automation. Without a subcommand, `--json` prints one
+document with categories, skills, and profiles:
+
+```bash
+support/bin/skillset overview --json
+support/bin/skillset overview skills --category '^review-technical-documentation$' --json
 ```
 
 The overview reports the skill set version, categories, skills, individual
-versions, domains, descriptions, and resolved reference files. Diagnostics are
-written to standard error so JSON on standard output remains parseable.
+versions, domains, descriptions, resolved reference files, and profiles with
+their required skills. Diagnostics are written to standard error so JSON on
+standard output remains parseable.
 
 ## Installation
+
+`install` requires a subcommand: `install skills` installs skill bundles and
+`install profiles` installs one profile. Both accept the same filters as the
+matching overview subcommand.
 
 Install all locked skills:
 
 ```bash
-support/bin/skillset install
+support/bin/skillset install skills
 ```
 
 Install a selection:
 
 ```bash
-support/bin/skillset install --name '^software-engineer$'
-support/bin/skillset install --category '^review-technical-documentation$'
+support/bin/skillset install skills --name '^software-engineer$'
+support/bin/skillset install skills --category '^review-technical-documentation$'
 ```
 
 The default destination is `~/.agents`. Override it explicitly or with
 `SKILLSET_TARGET_DIR`:
 
 ```bash
-support/bin/skillset install --target /tmp/agent-skills
-SKILLSET_TARGET_DIR=/tmp/agent-skills support/bin/skillset install
+support/bin/skillset install skills --target /tmp/agent-skills
+SKILLSET_TARGET_DIR=/tmp/agent-skills support/bin/skillset install skills
 ```
 
 Preview changes without writing:
 
 ```bash
-support/bin/skillset install --category '^coding-python$' --dry-run
+support/bin/skillset install skills --category '^coding-python$' --dry-run
 ```
 
 Existing skill directories are preserved and skipped by default. Use `--force`
@@ -238,11 +262,10 @@ to replace selected skills, including their bundled references, from staged
 content. This removes stale reference files:
 
 ```bash
-support/bin/skillset install --name '^cli-developer$' --force
+support/bin/skillset install skills --name '^cli-developer$' --force
 ```
 
-For migration compatibility, option-only invocation still defaults to
-`install`. Prompts are not installed. Older versions installed a shared
+Prompts are not installed. Older versions installed a shared
 `~/.agents/references` directory; the installer reports it and removes it only
 with `--force`.
 
@@ -272,14 +295,16 @@ managed section between `<!-- BEGIN MANAGED SKILL REFERENCES -->` and
 Show the locked profiles:
 
 ```bash
-support/bin/skillset profiles overview
-support/bin/skillset profiles overview --name '^source-code$' --json
+support/bin/skillset overview profiles
+support/bin/skillset overview profiles --name '^source-code$' --json
 ```
 
-Install one profile into an existing directory:
+Install one profile into an existing directory. The `--name` filter is
+required, and together with an optional `--skill` filter it must match exactly
+one profile:
 
 ```bash
-support/bin/skillset profiles install --name '^source-code$' --target "$TARGET/src"
+support/bin/skillset install profiles --name '^source-code$' --target "$TARGET/src"
 ```
 
 Installation writes `<target>/AGENTS.md`. It removes the frontmatter, fills
@@ -306,7 +331,7 @@ The command also checks that the required skills are installed in
 `--with-skills` installs them and keeps skills that are already installed:
 
 ```bash
-support/bin/skillset profiles install --name '^test$' --target "$TARGET/tests" \
+support/bin/skillset install profiles --name '^test$' --target "$TARGET/tests" \
   --merge --with-skills --skills-target "$TARGET/.agents"
 ```
 
@@ -341,7 +366,6 @@ ruff check support/src support/tests support/bin/skillset
 mypy --strict support/src
 pytest
 support/bin/skillset overview --json
-support/bin/skillset profiles overview --json
 support/bin/skillset validate-links
 ```
 

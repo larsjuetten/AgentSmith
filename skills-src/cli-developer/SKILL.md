@@ -180,28 +180,30 @@ from typing import Optional
 
 app = typer.Typer(help="Agent skill platform CLI")
 
+
 @app.command()
 def discover(
     pattern: Optional[str] = typer.Option(
         None,
         "--filter",
-		help="Filter skills by name pattern (e.g., 'engineer' matches software-engineer)",
+        help="Filter skills by name pattern (e.g., 'engineer' matches software-engineer)",
     ),
 ):
     """Discover available agent skills."""
     skills_dir = Path("./skills")
-    
+
     skills = [d.name for d in skills_dir.iterdir() if d.is_dir()]
     if pattern:
         skills = [s for s in skills if pattern.lower() in s.lower()]
-    
+
     if not skills:
         typer.echo(f"No skills found matching: {pattern}", err=True)
         raise typer.Exit(1)
-    
+
     typer.echo("Available Skills:", color=True)
     for skill in sorted(skills):
         typer.echo(f"  🎯 {skill}")
+
 
 @app.command()
 def status(skill: str):
@@ -210,8 +212,9 @@ def status(skill: str):
     if not skill_dir.exists():
         typer.echo(f"❌ Skill '{skill}' not found", err=True)
         raise typer.Exit(1)
-    
+
     typer.echo(f"✅ Skill '{skill}' is available", fg=typer.colors.GREEN)
+
 
 if __name__ == "__main__":
     app()

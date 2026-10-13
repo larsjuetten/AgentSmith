@@ -17,6 +17,9 @@ from .installer import (
     compile_filters,
     default_target,
     install_skills,
+    overview,
+    select_skills,
+    show_skills,
     verify_selected_sources,
     verify_source,
 )
@@ -38,25 +41,41 @@ def _load_current_lock(root: Path) -> Lock:
     return load_lock(lock_path)
 
 
-def select_profiles(lock: Lock, expressions: list[str]) -> tuple[LockedProfile, ...]:
-    """Select profiles whose name matches any expression; no filter selects all."""
-    filters = compile_filters(expressions)
+def select_profiles(
+    lock: Lock, name_expressions: list[str], skill_expressions: list[str]
+) -> tuple[LockedProfile, ...]:
+    """Select profiles by name and required-skill filter expressions."""
+    name_filters = compile_filters(name_expressions)
+    skill_filters = compile_filters(skill_expressions)
     selected = tuple(
         profile
         for profile in lock.profiles
-        if not filters or any(expression.search(profile.name) for expression in filters)
+        if (
+            not name_filters
+            or any(expression.search(profile.name) for expression in name_filters)
+        )
+        and (
+            not skill_filters
+            or any(
+                expression.search(skill)
+                for skill in profile.skills
+                for expression in skill_filters
+            )
+        )
     )
     if not selected:
         raise SkillsetError("no locked profiles match the supplied filters")
     return selected
 
 
-def select_profile(lock: Lock, expressions: list[str]) -> LockedProfile:
-    """Select exactly one profile by name expressions."""
-    selected = select_profiles(lock, expressions)
+def select_profile(
+    lock: Lock, name_expressions: list[str], skill_expressions: list[str]
+) -> LockedProfile:
+    """Select exactly one profile by name and required-skill expressions."""
+    selected = select_profiles(lock, name_expressions, skill_expressions)
     if len(selected) > 1:
         names = ", ".join(profile.name for profile in selected)
-        raise SkillsetError(f"--name must match exactly one profile; matched: {names}")
+        raise SkillsetError(f"filters must match exactly one profile; matched: {names}")
     return selected[0]
 
 
@@ -135,8 +154,24 @@ def _write_atomic(path: Path, content: str) -> None:
         temporary_path.unlink(missing_ok=True)
 
 
-def _show_human(lock: Lock, selected: tuple[LockedProfile, ...]) -> None:
-    print(f"Skill set: {lock.skillset_version} (current)")
+def profiles_overview(selected: tuple[LockedProfile, ...]) -> list[dict[str, object]]:
+    """Build the stable machine-readable profile projection."""
+    return [
+        {
+            "name": profile.name,
+            "version": profile.version,
+            "description": profile.description,
+            "skills": list(profile.skills),
+        }
+        for profile in selected
+    ]
+
+
+def _show_human(
+    lock: Lock, selected: tuple[LockedProfile, ...], *, header: bool = True
+) -> None:
+    if header:
+        print(f"Skill set: {lock.skillset_version} (current)")
     print("\nProfiles:")
     for profile in selected:
         print(f"  {profile.name} {profile.version}")
@@ -147,21 +182,13 @@ def _show_human(lock: Lock, selected: tuple[LockedProfile, ...]) -> None:
 def run_profiles_overview_command(root: Path, namespace: argparse.Namespace) -> int:
     """Validate, filter, and display locked profiles."""
     lock = _load_current_lock(root)
-    selected = select_profiles(lock, namespace.name)
+    selected = select_profiles(lock, namespace.name, namespace.skill)
     if namespace.json:
         value = {
             "lockVersion": lock.lock_version,
             "skillsetVersion": lock.skillset_version,
             "status": "current",
-            "profiles": [
-                {
-                    "name": profile.name,
-                    "version": profile.version,
-                    "description": profile.description,
-                    "skills": list(profile.skills),
-                }
-                for profile in selected
-            ],
+            "profiles": profiles_overview(selected),
         }
         print(json.dumps(value, indent=2, ensure_ascii=False))
     else:
@@ -169,10 +196,23 @@ def run_profiles_overview_command(root: Path, namespace: argparse.Namespace) -> 
     return 0
 
 
+def run_full_overview_command(root: Path, namespace: argparse.Namespace) -> int:
+    """Validate and display all locked skills and profiles."""
+    lock = _load_current_lock(root)
+    skills = select_skills(lock, [], [])
+    if namespace.all_json:
+        value = {**overview(lock, skills), "profiles": profiles_overview(lock.profiles)}
+        print(json.dumps(value, indent=2, ensure_ascii=False))
+    else:
+        show_skills(lock, skills)
+        _show_human(lock, lock.profiles, header=False)
+    return 0
+
+
 def run_profiles_install_command(root: Path, namespace: argparse.Namespace) -> int:
     """Install one locked profile as <target>/AGENTS.md."""
     lock = _load_current_lock(root)
-    profile = select_profile(lock, namespace.name)
+    profile = select_profile(lock, namespace.name, namespace.skill)
     target: Path = namespace.target
     if target.is_symlink() or not target.is_dir():
         raise SkillsetError(f"profile target must be an existing directory: {target}")

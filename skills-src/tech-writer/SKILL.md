@@ -33,12 +33,20 @@ argument-hint: "Describe what to write or review, and optionally: target audienc
 
 ## Table Of Contents
 
-The first main heading in generated documentation should be a real table of
-contents. Create a Markdown TOC near the top of the document with links to the
+Create a Markdown table of contents near the top of the document with links to the
 major sections so navigation stays stable as sections evolve.
 
+Follow these rules for the table of contents:
+
+- The TOC shall appear before the first H2 section.
+- The table of contents shall not include the H1 heading.
+- There shall not be an additional section for Table of Contents, which is then
+  again referenced in the TOC.
+
 ```markdown
-## Table of Contents
+# Architecture Overview
+
+Brief introductory context explaining system goals.
 
 - [Purpose](#purpose)
 - [Mode Selection](#mode-selection)
@@ -46,6 +54,8 @@ major sections so navigation stays stable as sections evolve.
 - [Shared Consistency Framework](#shared-consistency-framework)
 - [Write Flow](#write-flow)
 - [Review Flow](#review-flow)
+
+## Purpose
 ```
 
 ## Purpose
@@ -267,6 +277,8 @@ resolved or explicitly documented with follow-up text.
 - [ ] Practical implication is explicit.
 - [ ] Acronyms are expanded on first use.
 - [ ] Referenced diagrams and prose are aligned.
+- [ ] Table of contents appears before the first H2 section, excludes the H1
+  heading, and does not reference a Table of Contents section.
 - [ ] Blocking and major inconsistencies are resolved or explicitly tracked.
 - [ ] Markdown formatting follows markdownlint conventions.
 - [ ] References are valid and current.

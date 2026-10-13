@@ -15,12 +15,14 @@ from skillset_support.profiles import (
     run_profiles_install_command,
     run_profiles_overview_command,
     select_profile,
+    select_profiles,
 )
 
 
 def _namespace(target: Path, **values: object) -> argparse.Namespace:
     defaults: dict[str, object] = {
         "name": ["^source-code$"],
+        "skill": [],
         "target": target,
         "merge": False,
         "overwrite": False,
@@ -44,19 +46,37 @@ def test_select_profile_requires_exactly_one_match(repo_root: Path) -> None:
     """Reject empty, ambiguous, and invalid profile selections."""
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert select_profile(lock, ["^test$"]).name == "test"
+    assert select_profile(lock, ["^test$"], []).name == "test"
     with pytest.raises(SkillsetError, match="no locked profiles match"):
-        select_profile(lock, ["^missing$"])
+        select_profile(lock, ["^missing$"], [])
     with pytest.raises(SkillsetError, match="matched: infrastructure, source-code"):
-        select_profile(lock, ["e"])
+        select_profile(lock, ["e"], [])
     with pytest.raises(UsageError, match="invalid Python regular expression"):
-        select_profile(lock, ["["])
+        select_profile(lock, ["["], [])
+    infrastructure = select_profile(lock, ["e"], ["^cloud-architect$"])
+    assert infrastructure.name == "infrastructure"
+
+
+def test_select_profiles_filters_by_required_skill(repo_root: Path) -> None:
+    """Combine repeated skill filters with OR and name filters with AND."""
+    lock = load_lock(repo_root / "skillset.lock")
+
+    def names(name: list[str], skill: list[str]) -> list[str]:
+        return [profile.name for profile in select_profiles(lock, name, skill)]
+
+    assert names([], ["^software-engineer$"]) == ["source-code", "test"]
+    assert names(["^test$"], ["^software-engineer$"]) == ["test"]
+    assert names([], ["^tech-writer$", "^test-engineer$"]) == ["docs", "test"]
+    with pytest.raises(SkillsetError, match="no locked profiles match"):
+        select_profiles(lock, ["^docs$"], ["^test-engineer$"])
+    with pytest.raises(UsageError, match="invalid Python regular expression"):
+        select_profiles(lock, [], ["["])
 
 
 def test_render_profile_fills_skills_and_strips_frontmatter(repo_root: Path) -> None:
     """Render locked skill descriptions into a self-contained profile block."""
     lock = load_lock(repo_root / "skillset.lock")
-    profile = select_profile(lock, ["^source-code$"])
+    profile = select_profile(lock, ["^source-code$"], [])
     descriptions = {skill.name: skill.description for skill in lock.skills}
 
     block = render_profile(repo_root, lock, profile)
@@ -79,7 +99,7 @@ def test_render_profile_rejects_source_drift(repo_root: Path, tmp_path: Path) ->
     """Refuse to render a profile whose source no longer matches the lock."""
     shutil.copytree(repo_root / "profiles-src", tmp_path / "profiles-src")
     lock = load_lock(repo_root / "skillset.lock")
-    profile = select_profile(lock, ["^test$"])
+    profile = select_profile(lock, ["^test$"], [])
     source = tmp_path / profile.source
     source.write_text(source.read_text(encoding="utf-8") + "Drift.\n", "utf-8")
 
@@ -92,7 +112,9 @@ def test_install_creates_agents_md_and_warns_about_missing_skills(
 ) -> None:
     """Create AGENTS.md and report required skills that are not installed."""
     lock = load_lock(repo_root / "skillset.lock")
-    expected = render_profile(repo_root, lock, select_profile(lock, ["^source-code$"]))
+    expected = render_profile(
+        repo_root, lock, select_profile(lock, ["^source-code$"], [])
+    )
 
     assert run_profiles_install_command(repo_root, _namespace(target)) == 0
 
@@ -257,7 +279,7 @@ def test_overview_emits_json_and_human_output(
     repo_root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Show filtered profiles with their required skills."""
-    namespace = argparse.Namespace(name=["^test$"], json=True)
+    namespace = argparse.Namespace(name=["^test$"], skill=[], json=True)
     assert run_profiles_overview_command(repo_root, namespace) == 0
     value = json.loads(capsys.readouterr().out)
     assert value["status"] == "current"
@@ -270,7 +292,7 @@ def test_overview_emits_json_and_human_output(
         }
     ]
 
-    namespace = argparse.Namespace(name=[], json=False)
+    namespace = argparse.Namespace(name=[], skill=[], json=False)
     assert run_profiles_overview_command(repo_root, namespace) == 0
     output = capsys.readouterr().out
     for name in ("docs", "infrastructure", "source-code", "test"):

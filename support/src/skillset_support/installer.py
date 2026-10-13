@@ -91,7 +91,8 @@ def overview(lock: Lock, selected: tuple[LockedSkill, ...]) -> dict[str, object]
     }
 
 
-def _show_human(lock: Lock, selected: tuple[LockedSkill, ...]) -> None:
+def show_skills(lock: Lock, selected: tuple[LockedSkill, ...]) -> None:
+    """Print the human-readable skill set header, categories, and skills."""
     console = Console(highlight=False)
     console.print(
         f"[bold blue]Skill set[/bold blue]: [green]{lock.skillset_version}[/] ([cyan]current[/])"
@@ -109,7 +110,9 @@ def _show_human(lock: Lock, selected: tuple[LockedSkill, ...]) -> None:
         console.print(
             f"    [bold magenta]categories[/bold magenta]: {', '.join(skill.categories)}"
         )
-        console.print(f"    [bold magenta]domains[/bold magenta]: {', '.join(skill.domains)}")
+        console.print(
+            f"    [bold magenta]domains[/bold magenta]: {', '.join(skill.domains)}"
+        )
         console.print(f"    [bold magenta]references[/bold magenta]: {references}")
         console.print(f"    {skill.description}")
 
@@ -208,7 +211,7 @@ def run_overview_command(root: Path, namespace: argparse.Namespace) -> int:
     if namespace.json:
         print(json.dumps(overview(lock, selected), indent=2, ensure_ascii=False))
     else:
-        _show_human(lock, selected)
+        show_skills(lock, selected)
     return 0
 
 

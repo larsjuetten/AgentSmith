@@ -491,7 +491,7 @@
       ],
       "files": [
         {
-          "digest": "2b48f933b061909f0e389ab58e290d5a439bb958c59d30645c59045510a0f7ee",
+          "digest": "b30eb5383cc29baee811d0896f0ddef3126ee1b1583be9f3acea10466a0dfa60",
           "source": "skills-src/tech-writer/SKILL.md",
           "target": "SKILL.md"
         }
