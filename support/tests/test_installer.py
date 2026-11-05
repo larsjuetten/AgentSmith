@@ -22,6 +22,8 @@ def _namespace(**values: object) -> argparse.Namespace:
         "target": None,
         "dry_run": False,
         "force": False,
+        "content": False,
+        "diff": False,
     }
     defaults.update(values)
     return argparse.Namespace(**defaults)

@@ -7,7 +7,6 @@ import difflib
 import json
 import os
 import re
-import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -15,6 +14,7 @@ from typing import Any
 from .catalog import LOCK_VERSION, SEMANTIC_VERSION, build_lock
 from .errors import SkillsetError, UsageError
 from .models import Lock, LockedFile, LockedProfile, LockedReference, LockedSkill, LockedTemplate
+from .output import message, print_diff
 
 
 def serialize_lock(lock: Lock) -> str:
@@ -148,13 +148,14 @@ def validate_lock(root: Path, path: Path) -> None:
     expected = serialize_lock(build_lock(root, lock.skillset_version))
     actual = path.read_text(encoding="utf-8")
     if actual != expected:
-        sys.stderr.writelines(
+        print_diff(
             difflib.unified_diff(
                 actual.splitlines(keepends=True),
                 expected.splitlines(keepends=True),
                 fromfile=str(path),
                 tofile="generated skillset.lock",
-            )
+            ),
+            stderr=True,
         )
         raise SkillsetError("skillset.lock is out of date; run support/bin/skillset lock")
 
@@ -194,7 +195,7 @@ def run_lock_command(root: Path, namespace: argparse.Namespace) -> int:
         raise UsageError("--check cannot be combined with --version or --bump")
     if namespace.check:
         validate_lock(root, path)
-        print("skillset.lock is valid and current.")
+        message("skillset.lock is valid and current.", style="green")
         return 0
     current_version = "1.0.0"
     if path.exists():
@@ -211,5 +212,5 @@ def run_lock_command(root: Path, namespace: argparse.Namespace) -> int:
     if bump:
         version = bump_version(version, bump)
     write_lock(path, build_lock(root, version))
-    print(f"Updated skillset.lock to version {version}.")
+    message(f"Updated skillset.lock to version {version}.", style="green")
     return 0

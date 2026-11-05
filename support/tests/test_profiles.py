@@ -28,6 +28,8 @@ def _namespace(target: Path, **values: object) -> argparse.Namespace:
         "with_skills": False,
         "skills_target": target.parent / "skills-root",
         "dry_run": False,
+        "content": False,
+        "diff": False,
     }
     defaults.update(values)
     return argparse.Namespace(**defaults)

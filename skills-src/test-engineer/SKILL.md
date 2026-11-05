@@ -103,9 +103,7 @@ metadata:
         ("nonexistent", False),
     ],
 )
-def test_skill_loader(
-    temp_skills_dir: Path, skill_name: str, should_exist: bool
-) -> None:
+def test_skill_loader(temp_skills_dir: Path, skill_name: str, should_exist: bool) -> None:
     """Test skill discovery and loading."""
     loader = SkillLoader(skills_dir=temp_skills_dir)
 

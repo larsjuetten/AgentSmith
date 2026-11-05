@@ -20,6 +20,7 @@ from .models import (
     Reference,
     Skill,
 )
+from .output import message
 
 ALLOWED_CATEGORIES = (
     "coding-clean-code",
@@ -362,8 +363,9 @@ def run_validate_command(root: Path) -> int:
     validate_sources(root)
     validate_lock(root, root / "skillset.lock")
     lock = load_lock(root / "skillset.lock")
-    print(
+    message(
         f"Skill metadata and lock validation passed for {len(lock.skills)} skill(s) "
-        f"and {len(lock.profiles)} profile(s)."
+        f"and {len(lock.profiles)} profile(s).",
+        style="green",
     )
     return 0

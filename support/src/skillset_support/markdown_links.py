@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import re
-import sys
 from pathlib import Path
 from urllib.parse import unquote
 
 from .errors import SkillsetError
+from .output import message
 
 LINK = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 EXTERNAL_SCHEMES = ("http://", "https://", "mailto:", "tel:")
@@ -63,7 +63,7 @@ def run_validate_links_command(root: Path) -> int:
     errors = broken_links(root)
     if errors:
         for error in errors:
-            print(error, file=sys.stderr)
+            message(error, style="red", stderr=True)
         raise SkillsetError(f"Markdown link validation failed with {len(errors)} error(s).")
-    print("Markdown link validation passed.")
+    message("Markdown link validation passed.", style="green")
     return 0

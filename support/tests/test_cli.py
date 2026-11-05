@@ -171,7 +171,7 @@ def test_profile_overview_uses_terminal_colors(
     """Color profile headers, names, versions, and skill labels in both views."""
     output = StringIO()
     monkeypatch.setattr(
-        "skillset_support.profiles.Console",
+        "skillset_support.profiles.create_console",
         partial(Console, file=output, force_terminal=True, color_system="standard", no_color=False, width=2000),
     )
     assert run(arguments, repo_root) == 0

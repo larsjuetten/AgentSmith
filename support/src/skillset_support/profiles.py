@@ -6,11 +6,8 @@ import argparse
 import json
 import os
 import shutil
-import sys
 import tempfile
 from pathlib import Path
-
-from rich.console import Console
 
 from .catalog import PROFILE_TARGET_FILE
 from .errors import SkillsetError
@@ -25,6 +22,8 @@ from .installer import (
 )
 from .lockfile import load_lock, validate_lock
 from .models import Lock, LockedProfile
+from .output import create_console, field, message
+from .preview import preview_file
 from .profile_rendering import render_profiles
 
 
@@ -83,7 +82,7 @@ def profiles_overview(selected: tuple[LockedProfile, ...]) -> list[dict[str, obj
 
 
 def _show_human(lock: Lock, selected: tuple[LockedProfile, ...], *, header: bool = True) -> None:
-    console = Console(highlight=False)
+    console = create_console(highlight=False)
     if header:
         console.print(f"[bold blue]Skill set[/bold blue]: [green]{lock.skillset_version}[/] ([cyan]current[/])")
     console.print("\n[bold blue]Profiles[/bold blue]:")
@@ -136,7 +135,7 @@ def run_profiles_install_command(root: Path, namespace: argparse.Namespace) -> i
     exists = destination.exists()
     if exists and not destination.is_file():
         raise SkillsetError(f"profile destination is not a regular file: {destination}")
-    if exists and not namespace.overwrite:
+    if exists and not namespace.overwrite and not namespace.dry_run:
         raise SkillsetError(f"{destination} already exists; rerun with --overwrite to replace the entire file")
 
     document = render_profiles(root, lock, selected, parallel_skills=namespace.parallel_skills)
@@ -145,32 +144,47 @@ def run_profiles_install_command(root: Path, namespace: argparse.Namespace) -> i
 
     skills_target = namespace.skills_target or default_target()
     required = document.skills
-    print(f"Skill set: {lock.skillset_version}")
-    print(f"Profiles:  {profile_names}")
-    print(f"Template:  {document.template.source}")
-    print(f"Skills:    {', '.join(skill.name for skill in required)}")
-    print(f"Parallel:  {'enabled' if namespace.parallel_skills else 'disabled'}")
-    print(f"Target:    {destination}")
+    field("Skill set", lock.skillset_version)
+    field("Profiles", profile_names)
+    field("Template", document.template.source)
+    field("Skills", ", ".join(skill.name for skill in required))
+    field("Parallel", "enabled" if namespace.parallel_skills else "disabled")
+    field("Target", str(destination))
     if namespace.dry_run:
-        print("Mode:      dry-run")
+        field("Mode", "dry-run")
     if namespace.with_skills:
         verify_selected_sources(root, required)
-        install_skills(root, required, skills_target, dry_run=namespace.dry_run, force=False)
+        install_skills(
+            root,
+            required,
+            skills_target,
+            dry_run=namespace.dry_run,
+            force=False,
+            content=namespace.content,
+            diff=namespace.diff,
+        )
     else:
         missing = [
             skill.name for skill in required if not (skills_target / "skills" / skill.name / "SKILL.md").is_file()
         ]
         if missing:
-            print(
+            message(
                 f"warning: required skill(s) not installed in "
                 f"{skills_target / 'skills'}: {', '.join(missing)} "
                 "(use --with-skills to install them)",
-                file=sys.stderr,
+                style="yellow",
+                stderr=True,
             )
 
     if namespace.dry_run:
-        print(f"would {action} profiles {profile_names} -> {destination}")
+        message(f"would {action} profiles {profile_names} -> {destination}", style="cyan")
+        preview_file(
+            destination,
+            document.content.encode("utf-8"),
+            content=namespace.content,
+            diff=namespace.diff,
+        )
         return 0
     _write_atomic(destination, document.content)
-    print(f"{action} profiles {profile_names} -> {destination}")
+    message(f"{action} profiles {profile_names} -> {destination}", style="green")
     return 0

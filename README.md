@@ -13,6 +13,7 @@ hashes used by overview and installation commands.
 - [Categories And Domains](#categories-and-domains)
 - [Lock File](#lock-file)
 - [Overview](#overview)
+- [Terminal Output](#terminal-output)
 - [Installation](#installation)
 - [Profiles](#profiles)
 - [Maintaining The Skill Set](#maintaining-the-skill-set)
@@ -193,6 +194,20 @@ Also bump an individual skill's `metadata.version` whenever its behavior or
 bundled references change, and a profile's `metadata.version` whenever its
 instructions or required skills change.
 
+## Terminal Output
+
+Human-readable output is colorized automatically in terminals:
+
+- Blue headings and metadata labels.
+- Green successful actions and validation results.
+- Cyan planned actions and help text.
+- Yellow skipped actions, removals, and warnings.
+- Red errors; diff additions are green, removals red, and hunk headers cyan.
+
+Redirected or piped output stays plain. Set `NO_COLOR=1` to disable all
+terminal styling. JSON output and previewed file contents are never styled.
+Results go to stdout; warnings and errors go to stderr.
+
 ## Overview
 
 Show the complete locked catalog, skills and profiles:
@@ -279,7 +294,25 @@ Preview changes without writing:
 
 ```bash
 support/bin/skillset install skills --category '^coding-python$' --dry-run
+support/bin/skillset install skills --name '^cli-developer$' --dry-run --content
+support/bin/skillset install skills --name '^cli-developer$' --force --dry-run --diff
 ```
+
+Dry runs list every file that would be copied (with source and destination),
+created, overwritten, or removed. `--content` displays the proposed complete
+file contents; `--diff` (also accepted as `-diff`) displays unified diffs against
+the current destination, using `/dev/null` for new or removed files. Both
+options require `--dry-run` and can be combined. Unchanged files are reported
+as having no content changes; binary files are identified without text diffs.
+Symlink and non-regular destinations are listed without reading them for diffs.
+Terminal diffs use green additions, red removals, cyan hunk headers, and bold
+file headers. Piped or redirected output stays plain; set `NO_COLOR=1` to
+disable terminal diff styling.
+
+Skill previews honor the same selection and collision rules as installation:
+skipped skills have no proposed content or diff. With `--force`, the preview
+also lists stale skill files and legacy shared references that would be removed.
+No target directories, staging files, or backups are created during a dry run.
 
 Existing skill directories are preserved and skipped by default. Use `--force`
 to replace selected skills, including their bundled references, from staged
@@ -411,8 +444,10 @@ output that violates the required structure fail before deployment writes.
 
 ### Overwrite And Skill Installation
 
-An existing `AGENTS.md` is a collision and exits with status `1` unless
-`--overwrite` is supplied. **Overwrite replaces the entire file, including
+When writing, an existing `AGENTS.md` is a collision and exits with status `1`
+unless `--overwrite` is supplied. Read-only `--dry-run` previews do not require
+`--overwrite`, even when the file already exists.
+**Overwrite replaces the entire file, including
 user-written instructions and profiles not selected by this invocation.**
 No content or previous collaboration settings are inherited.
 
@@ -438,6 +473,15 @@ The target must exist and must not be a symlink, and `AGENTS.md` must not be
 a symlink. Template resolution, rendering, and validation also run during a
 dry run. The preview reports selected profiles, template, deduplicated skills,
 and collaboration mode.
+
+Add `--content` to inspect the exact rendered document, or `--diff` to review
+changes to an existing document without requiring `--overwrite`. With `--with-skills`,
+the same file-level preview includes missing required skill bundles:
+
+```bash
+support/bin/skillset install profiles --name '^test$' --target "$TARGET/tests" \
+  --with-skills --dry-run --content --diff
+```
 
 ### Optional Skill Collaboration
 
