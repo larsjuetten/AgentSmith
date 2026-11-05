@@ -6,10 +6,14 @@ import argparse
 import sys
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NoReturn
+from typing import TYPE_CHECKING, NoReturn
+
+if TYPE_CHECKING:
+    from _typeshed import SupportsWrite
 
 from .catalog import REFERENCES_SOURCE_DIR, SKILLS_SOURCE_DIR
 from .errors import SkillsetError, UsageError
+from .output import message
 
 _EXIT_STATUS = """\
 Exit status:
@@ -75,18 +79,24 @@ legacy shared <target>/references directory.
 
 Examples:
   skillset install skills --name '^software-engineer$' --dry-run
+  skillset install skills --name '^software-engineer$' --force --dry-run --content --diff
   SKILLSET_TARGET_DIR=/tmp/skills skillset install skills --category '^coding-python$'
 
 {_EXIT_STATUS}
 """
 
 _INSTALL_PROFILES_EPILOG = f"""\
-Renders the profile to <target>/AGENTS.md. The filters must match exactly one
-profile and --target must be an existing directory.
+Renders all matching profiles to one <target>/AGENTS.md, using a shared Jinja2
+template or identical profile overrides. --target must be an existing directory.
 
-An existing AGENTS.md is a collision and stops the install unless one of:
-  --merge      insert the profile block, or update it in place
-  --overwrite  replace the whole file
+An existing AGENTS.md stops a writing install unless --overwrite is supplied.
+Read-only --dry-run previews do not require --overwrite.
+Overwrite replaces the ENTIRE file, including user-written content.
+The former --merge option is no longer supported.
+
+--parallel-skills adds coordinated subagent instructions, not runtime agents.
+Default: disabled on every install; previous file settings are not inherited.
+--no-parallel-skills explicitly selects that default.
 
 Required skills are checked in <skills-target>/skills; --with-skills installs
 missing ones. Skills target: --skills-target, else $SKILLSET_TARGET_DIR,
@@ -96,7 +106,9 @@ else ~/.agents.
 
 Examples:
   skillset install profiles --name '^source-code$' --target ./src --dry-run
-  skillset install profiles --name '^test$' --target ./tests --merge --with-skills
+  skillset install profiles --name '^test$' --target ./tests --dry-run --content --diff
+  skillset install profiles --name '^(source-code|test)$' --target ./src --parallel-skills
+  skillset install profiles --name '^test$' --target ./tests --overwrite --with-skills
 
 {_EXIT_STATUS}
 """
@@ -106,6 +118,13 @@ _MISSING_COMMAND = "the following arguments are required: command"
 
 class ArgumentParser(argparse.ArgumentParser):
     """Argument parser that maps usage errors to the documented exit status."""
+
+    def print_help(self, file: SupportsWrite[str] | None = None) -> None:
+        """Print terminal-styled help without changing its text."""
+        if file is not None and file is not sys.stdout and file is not sys.stderr:
+            super().print_help(file)
+        else:
+            message(self.format_help(), style="cyan", stderr=file is sys.stderr, end="")
 
     def error(self, message: str) -> NoReturn:
         """Raise a usage error instead of terminating inside argparse."""
@@ -237,6 +256,17 @@ def _add_dry_run(parser: argparse.ArgumentParser) -> None:
         action="store_true",
         help="Show planned actions without writing.",
     )
+    parser.add_argument(
+        "--content",
+        action="store_true",
+        help="Show proposed file contents; requires --dry-run.",
+    )
+    parser.add_argument(
+        "--diff",
+        "-diff",
+        action="store_true",
+        help="Show unified diffs against destination files; requires --dry-run.",
+    )
 
 
 def _add_install_parser(
@@ -245,8 +275,8 @@ def _add_install_parser(
 ) -> None:
     install_parser = subparsers.add_parser(
         "install",
-        help="Install locked skills or a profile.",
-        description="Install locked skills or a profile.",
+        help="Install locked skills or profiles.",
+        description="Install locked skills or profiles.",
         epilog=_INSTALL_EPILOG,
         formatter_class=formatter,
     )
@@ -278,8 +308,8 @@ def _add_install_parser(
 
     profiles_parser = install_commands.add_parser(
         "profiles",
-        help="Install one profile as AGENTS.md.",
-        description="Install one locked profile as <target>/AGENTS.md.",
+        help="Install matching profiles as one AGENTS.md.",
+        description="Install matching locked profiles as one templated <target>/AGENTS.md.",
         epilog=_INSTALL_PROFILES_EPILOG,
         formatter_class=formatter,
     )
@@ -288,7 +318,7 @@ def _add_install_parser(
         action="append",
         required=True,
         metavar="REGEX",
-        help="Select the profile whose name matches REGEX. Repeatable.",
+        help="Select profiles whose names match REGEX. Repeatable.",
     )
     _add_skill_filter_for_profiles(profiles_parser)
     profiles_parser.add_argument(
@@ -298,21 +328,28 @@ def _add_install_parser(
         metavar="DIR",
         help="Existing directory that receives AGENTS.md.",
     )
-    collision_group = profiles_parser.add_mutually_exclusive_group()
-    collision_group.add_argument(
-        "--merge",
-        action="store_true",
-        help="Insert or update the profile block in an existing AGENTS.md.",
-    )
-    collision_group.add_argument(
+    profiles_parser.add_argument(
         "--overwrite",
         action="store_true",
-        help="Replace an existing AGENTS.md.",
+        help="Replace the entire existing AGENTS.md, including user-written content.",
     )
+    parallel_group = profiles_parser.add_mutually_exclusive_group()
+    parallel_group.add_argument(
+        "--parallel-skills",
+        action="store_true",
+        help="Instruct coordinated subagents to use relevant skills in parallel.",
+    )
+    parallel_group.add_argument(
+        "--no-parallel-skills",
+        dest="parallel_skills",
+        action="store_false",
+        help="Do not add subagent collaboration instructions (default).",
+    )
+    profiles_parser.set_defaults(parallel_skills=False)
     profiles_parser.add_argument(
         "--with-skills",
         action="store_true",
-        help="Also install the profile's required skills; existing ones are kept.",
+        help="Also install all selected profiles' required skills; existing ones are kept.",
     )
     profiles_parser.add_argument(
         "--skills-target",
@@ -326,6 +363,8 @@ def _add_install_parser(
 def run(arguments: Sequence[str], repo_root: Path | None = None) -> int:
     """Run the CLI and return its process exit status."""
     namespace = build_parser().parse_args(arguments)
+    if namespace.command == "install" and (namespace.content or namespace.diff) and not namespace.dry_run:
+        raise UsageError("--content and --diff require --dry-run")
     root = repo_root or repository_root()
 
     if namespace.command == "lock":
@@ -366,11 +405,11 @@ def main(arguments: Sequence[str] | None = None) -> int:
         return run(cli_arguments)
     except UsageError as error:
         if error.help_text:
-            print(error.help_text, end="", file=sys.stderr)
-        print(f"error: {error}", file=sys.stderr)
+            message(error.help_text, style="cyan", stderr=True, end="")
+        message(f"error: {error}", style="bold red", stderr=True)
         return 2
     except SkillsetError as error:
-        print(f"error: {error}", file=sys.stderr)
+        message(f"error: {error}", style="bold red", stderr=True)
         return 1
 
 

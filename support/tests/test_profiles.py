@@ -6,15 +6,14 @@ import shutil
 from pathlib import Path
 
 import pytest
-from skillset_support.catalog import build_lock
+from skillset_support.catalog import DEFAULT_PROFILE_TEMPLATE, build_lock
 from skillset_support.errors import SkillsetError, UsageError
 from skillset_support.lockfile import load_lock
+from skillset_support.markdown_headings import headings
+from skillset_support.profile_rendering import render_profiles
 from skillset_support.profiles import (
-    merge_profile_block,
-    render_profile,
     run_profiles_install_command,
     run_profiles_overview_command,
-    select_profile,
     select_profiles,
 )
 
@@ -24,11 +23,13 @@ def _namespace(target: Path, **values: object) -> argparse.Namespace:
         "name": ["^source-code$"],
         "skill": [],
         "target": target,
-        "merge": False,
+        "parallel_skills": False,
         "overwrite": False,
         "with_skills": False,
         "skills_target": target.parent / "skills-root",
         "dry_run": False,
+        "content": False,
+        "diff": False,
     }
     defaults.update(values)
     return argparse.Namespace(**defaults)
@@ -42,18 +43,17 @@ def target(tmp_path: Path) -> Path:
     return path
 
 
-def test_select_profile_requires_exactly_one_match(repo_root: Path) -> None:
-    """Reject empty, ambiguous, and invalid profile selections."""
+def test_select_profiles_allows_multiple_matches(repo_root: Path) -> None:
+    """Accept multi-profile selections but reject empty or invalid filters."""
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert select_profile(lock, ["^test$"], []).name == "test"
+    assert select_profiles(lock, ["^test$"], [])[0].name == "test"
     with pytest.raises(SkillsetError, match="no locked profiles match"):
-        select_profile(lock, ["^missing$"], [])
-    with pytest.raises(SkillsetError, match="matched: infrastructure, source-code"):
-        select_profile(lock, ["e"], [])
+        select_profiles(lock, ["^missing$"], [])
+    assert [profile.name for profile in select_profiles(lock, ["e"], [])] == ["infrastructure", "source-code", "test"]
     with pytest.raises(UsageError, match="invalid Python regular expression"):
-        select_profile(lock, ["["], [])
-    infrastructure = select_profile(lock, ["e"], ["^cloud-architect$"])
+        select_profiles(lock, ["["], [])
+    infrastructure = select_profiles(lock, ["e"], ["^cloud-architect$"])[0]
     assert infrastructure.name == "infrastructure"
 
 
@@ -73,37 +73,37 @@ def test_select_profiles_filters_by_required_skill(repo_root: Path) -> None:
         select_profiles(lock, [], ["["])
 
 
-def test_render_profile_fills_skills_and_strips_frontmatter(repo_root: Path) -> None:
-    """Render locked skill descriptions into a self-contained profile block."""
+def test_render_profiles_fills_skills_and_strips_frontmatter(repo_root: Path) -> None:
+    """Render skill descriptions once and promote each profile's headings."""
     lock = load_lock(repo_root / "skillset.lock")
-    profile = select_profile(lock, ["^source-code$"], [])
+    selected = select_profiles(lock, ["^source-code$"], [])
+    profile = selected[0]
     descriptions = {skill.name: skill.description for skill in lock.skills}
 
-    block = render_profile(repo_root, lock, profile)
+    block = render_profiles(repo_root, lock, selected).content
     lines = block.splitlines()
 
-    assert lines[0] == (
-        f"<!-- BEGIN SKILLSET PROFILE source-code version={profile.version} skillset={lock.skillset_version} -->"
-    )
-    assert lines[-1] == "<!-- END SKILLSET PROFILE source-code -->"
+    assert lines[0] == "# Agent Instructions"
+    assert "<!-- END SKILLSET PROFILE source-code -->" in lines
     assert "---" not in lines
     assert "name: source-code" not in block
-    assert [line for line in lines if line.startswith("- `")] == [
-        f"- `{name}`: {descriptions[name]}" for name in profile.skills
-    ]
-    assert "# Source Code Instructions" in lines
+    for name in profile.skills:
+        assert block.count(descriptions[name]) == 1
+        assert f"## {name}" in lines
+    assert "## Source Code Instructions" in lines
+    assert "### Working Rules" in lines
 
 
 def test_render_profile_rejects_source_drift(repo_root: Path, tmp_path: Path) -> None:
     """Refuse to render a profile whose source no longer matches the lock."""
     shutil.copytree(repo_root / "profiles-src", tmp_path / "profiles-src")
     lock = load_lock(repo_root / "skillset.lock")
-    profile = select_profile(lock, ["^test$"], [])
+    profile = select_profiles(lock, ["^test$"], [])[0]
     source = tmp_path / profile.source
     source.write_text(source.read_text(encoding="utf-8") + "Drift.\n", "utf-8")
 
     with pytest.raises(SkillsetError, match="digest mismatch"):
-        render_profile(tmp_path, lock, profile)
+        render_profiles(tmp_path, lock, (profile,))
 
 
 def test_install_creates_agents_md_and_warns_about_missing_skills(
@@ -111,20 +111,20 @@ def test_install_creates_agents_md_and_warns_about_missing_skills(
 ) -> None:
     """Create AGENTS.md and report required skills that are not installed."""
     lock = load_lock(repo_root / "skillset.lock")
-    expected = render_profile(repo_root, lock, select_profile(lock, ["^source-code$"], []))
+    expected = render_profiles(repo_root, lock, select_profiles(lock, ["^source-code$"], [])).content
 
     assert run_profiles_install_command(repo_root, _namespace(target)) == 0
 
-    assert (target / "AGENTS.md").read_text(encoding="utf-8") == f"{expected}\n"
+    assert (target / "AGENTS.md").read_text(encoding="utf-8") == expected
     assert (target / "AGENTS.md").stat().st_mode & 0o777 == 0o644
     output = capsys.readouterr()
-    assert "create profile source-code" in output.out
+    assert "create profiles source-code" in output.out
     assert "security-reviewer, software-engineer" in output.err
     assert "--with-skills" in output.err
 
 
 def test_install_reports_collision_without_mode(repo_root: Path, target: Path) -> None:
-    """Stop on an existing AGENTS.md and name both resolution options."""
+    """Stop on an existing AGENTS.md and require explicit overwrite."""
     existing = target / "AGENTS.md"
     existing.write_text("# Project\n", encoding="utf-8")
 
@@ -132,65 +132,9 @@ def test_install_reports_collision_without_mode(repo_root: Path, target: Path) -
         run_profiles_install_command(repo_root, _namespace(target))
 
     assert "already exists" in str(info.value)
-    assert "--merge" in str(info.value)
+    assert "--merge" not in str(info.value)
     assert "--overwrite" in str(info.value)
     assert existing.read_text(encoding="utf-8") == "# Project\n"
-
-
-def test_merge_preserves_user_content_and_updates_in_place(repo_root: Path, target: Path) -> None:
-    """Append once to a foreign file and replace the block on later merges."""
-    existing = target / "AGENTS.md"
-    existing.write_text("# Project\n\nOwn rules.\n", encoding="utf-8")
-    namespace = _namespace(target, merge=True)
-
-    assert run_profiles_install_command(repo_root, namespace) == 0
-    first = existing.read_text(encoding="utf-8")
-    assert run_profiles_install_command(repo_root, namespace) == 0
-
-    assert existing.read_text(encoding="utf-8") == first
-    assert first.startswith("# Project\n\nOwn rules.\n\n<!-- BEGIN SKILLSET PROFILE")
-    assert first.count("<!-- END SKILLSET PROFILE source-code -->") == 1
-
-
-def test_merge_replaces_only_the_named_block() -> None:
-    """Keep blocks of other profiles and surrounding text unchanged."""
-    existing = (
-        "# Project\n\n"
-        "<!-- BEGIN SKILLSET PROFILE source-code version=0.1.0 skillset=0.1.0 -->\n"
-        "old\n"
-        "<!-- END SKILLSET PROFILE source-code -->\n\n"
-        "<!-- BEGIN SKILLSET PROFILE test version=1.0.0 skillset=0.8.0 -->\n"
-        "test\n"
-        "<!-- END SKILLSET PROFILE test -->\n"
-    )
-    block = (
-        "<!-- BEGIN SKILLSET PROFILE source-code version=1.0.0 skillset=0.8.0 -->\n"
-        "new\n"
-        "<!-- END SKILLSET PROFILE source-code -->"
-    )
-
-    merged = merge_profile_block(existing, "source-code", block)
-
-    assert merged == existing.replace("version=0.1.0 skillset=0.1.0 -->\nold", "version=1.0.0 skillset=0.8.0 -->\nnew")
-    assert merge_profile_block("", "source-code", block) == f"{block}\n"
-
-
-@pytest.mark.parametrize(
-    "existing",
-    [
-        "<!-- BEGIN SKILLSET PROFILE source-code -->\n",
-        "<!-- END SKILLSET PROFILE source-code -->\n",
-        "<!-- END SKILLSET PROFILE source-code -->\n<!-- BEGIN SKILLSET PROFILE source-code -->\n",
-        "<!-- BEGIN SKILLSET PROFILE source-code -->\n"
-        "<!-- END SKILLSET PROFILE source-code -->\n"
-        "<!-- BEGIN SKILLSET PROFILE source-code -->\n"
-        "<!-- END SKILLSET PROFILE source-code -->\n",
-    ],
-)
-def test_merge_rejects_malformed_or_duplicate_blocks(existing: str) -> None:
-    """Refuse to guess block boundaries in a damaged AGENTS.md."""
-    with pytest.raises(SkillsetError, match="malformed or duplicate"):
-        merge_profile_block(existing, "source-code", "block")
 
 
 def test_overwrite_replaces_existing_file(repo_root: Path, target: Path) -> None:
@@ -203,7 +147,7 @@ def test_overwrite_replaces_existing_file(repo_root: Path, target: Path) -> None
     assert run_profiles_install_command(repo_root, namespace) == 0
 
     content = existing.read_text(encoding="utf-8")
-    assert content.startswith("<!-- BEGIN SKILLSET PROFILE source-code")
+    assert content.startswith("# Agent Instructions")
     assert "# Project" not in content
     assert existing.stat().st_mode & 0o777 == 0o600
 
@@ -222,7 +166,7 @@ def test_install_rejects_unsafe_targets(repo_root: Path, tmp_path: Path) -> None
     symlink_dir.mkdir()
     (symlink_dir / "AGENTS.md").symlink_to(tmp_path / "elsewhere.md")
     with pytest.raises(SkillsetError, match="must not be a symlink"):
-        run_profiles_install_command(repo_root, _namespace(symlink_dir, merge=True))
+        run_profiles_install_command(repo_root, _namespace(symlink_dir, overwrite=True))
     assert not (tmp_path / "elsewhere.md").exists()
 
     directory_dir = tmp_path / "directory"
@@ -241,7 +185,7 @@ def test_dry_run_writes_nothing(repo_root: Path, target: Path, capsys: pytest.Ca
     assert not namespace.skills_target.exists()
     output = capsys.readouterr().out
     assert output.index("Mode:      dry-run") < output.index("would install")
-    assert "would create profile source-code" in output
+    assert "would create profiles source-code" in output
 
 
 def test_with_skills_installs_required_skills_and_keeps_existing(
@@ -288,6 +232,8 @@ def test_overview_emits_json_and_human_output(repo_root: Path, capsys: pytest.Ca
 def _copy_sources(repo_root: Path, destination: Path) -> Path:
     for name in ("skills-src", "references-src", "profiles-src"):
         shutil.copytree(repo_root / name, destination / name)
+    templates = Path(DEFAULT_PROFILE_TEMPLATE).parent
+    shutil.copytree(repo_root / templates, destination / templates)
     return destination / "profiles-src/test/PROFILE.md"
 
 
@@ -352,5 +298,38 @@ def test_missing_profiles_directory_yields_no_profiles(repo_root: Path, tmp_path
     """Treat a repository without profiles-src as having no profiles."""
     for name in ("skills-src", "references-src"):
         shutil.copytree(repo_root / name, tmp_path / name)
+    templates = Path(DEFAULT_PROFILE_TEMPLATE).parent
+    shutil.copytree(repo_root / templates, tmp_path / templates)
 
     assert build_lock(tmp_path, "1.0.0").profiles == ()
+
+
+def test_multiple_profiles_install_exact_skill_union(repo_root: Path, target: Path) -> None:
+    """Install every required skill once and preserve canonical ordering."""
+    namespace = _namespace(target, name=["^test$", "^source-code$"], with_skills=True, parallel_skills=True)
+    assert run_profiles_install_command(repo_root, namespace) == 0
+    content = (target / "AGENTS.md").read_text(encoding="utf-8")
+    parsed = headings(content)
+    assert sum(heading.level == 1 for heading in parsed) == 1
+    names = ["security-reviewer", "software-engineer", "devops-engineer", "test-engineer"]
+    assert [heading.text for heading in parsed if heading.text in names] == names
+    assert sorted(path.name for path in (namespace.skills_target / "skills").iterdir()) == sorted(names)
+    assert content.index("## Source Code Instructions") < content.index("## Test Instructions")
+    assert "## Skill Collaboration" in content
+
+
+def test_overwrite_is_repeatable_and_inherits_nothing(repo_root: Path, target: Path) -> None:
+    """Overwrite removes old profiles, parallel mode, legacy blocks, and user text."""
+    destination = target / "AGENTS.md"
+    destination.write_text("# Local\n\n<!-- BEGIN SKILLSET PROFILE obsolete -->\nlegacy", encoding="utf-8")
+    first = _namespace(target, overwrite=True, parallel_skills=True)
+    assert run_profiles_install_command(repo_root, first) == 0
+    assert "Local" not in destination.read_text(encoding="utf-8")
+    second = _namespace(target, name=["^test$"], overwrite=True)
+    assert run_profiles_install_command(repo_root, second) == 0
+    content = destination.read_text(encoding="utf-8")
+    assert "Skill Collaboration" not in content
+    assert "Source Code Instructions" not in content
+    assert "legacy" not in content
+    assert run_profiles_install_command(repo_root, second) == 0
+    assert destination.read_text(encoding="utf-8") == content

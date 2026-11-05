@@ -6,9 +6,25 @@ profile frontmatter is the authoring source of truth. The generated
 `skillset.lock` records the exact inventory, category mapping, and content
 hashes used by overview and installation commands.
 
+## Table Of Contents
+
+- [Prerequisites](#prerequisites)
+- [Repository Layout](#repository-layout)
+- [Categories And Domains](#categories-and-domains)
+- [Lock File](#lock-file)
+- [Overview](#overview)
+- [Terminal Output](#terminal-output)
+- [Installation](#installation)
+- [Profiles](#profiles)
+- [Maintaining The Skill Set](#maintaining-the-skill-set)
+- [Development And Validation](#development-and-validation)
+
 ## Prerequisites
 
-- Python 3.10 or newer. The CLI has no third-party runtime dependencies.
+- Python 3.10 or newer, with the package's runtime dependencies installed:
+  Jinja2 for document templates, markdown-it-py for Markdown heading parsing,
+  and Rich for terminal output. Run `python -m pip install -e .` in an
+  isolated environment before using the repository CLI.
 - Git, to clone the repository and review `skillset.lock` diffs.
 - For development only: the `dev` extras (Ruff, mypy, pytest), installed as
   described in [Development And Validation](#development-and-validation).
@@ -18,10 +34,12 @@ hashes used by overview and installation commands.
 ```text
 .github/prompts/              Repository-local maintenance workflows
 profiles-src/<name>/PROFILE.md Installable AGENTS.md profiles
+profiles-src/<name>/AGENTS.md.j2 Optional profile template override
 references-src/               Shared guidance classified by category
 prompts/                      Retained source prompts; not installed
 support/bin/skillset          Executable repository CLI
 support/src/skillset_support/ Shared catalog, lock, and installation logic
+support/src/skillset_support/templates/AGENTS.md.j2 Shared document template
 support/tests/                Pytest behavior and unit tests
 skillset.lock                 Committed release snapshot
 skills-src/<name>/SKILL.md    Source skill definitions
@@ -79,8 +97,12 @@ manually. Its schema is:
 
 ```json
 {
-  "lockVersion": 2,
+  "lockVersion": 3,
   "skillsetVersion": "1.0.0",
+  "profileTemplate": {
+    "source": "support/src/skillset_support/templates/AGENTS.md.j2",
+    "digest": "<sha256>"
+  },
   "categories": [
     "coding-clean-code",
     "coding-golang",
@@ -134,7 +156,8 @@ manually. Its schema is:
       "description": "...",
       "source": "profiles-src/source-code/PROFILE.md",
       "digest": "<sha256>",
-      "skills": ["security-reviewer", "software-engineer"]
+      "skills": ["security-reviewer", "software-engineer"],
+      "template": null
     }
   ]
 }
@@ -170,6 +193,20 @@ Versioning policy:
 Also bump an individual skill's `metadata.version` whenever its behavior or
 bundled references change, and a profile's `metadata.version` whenever its
 instructions or required skills change.
+
+## Terminal Output
+
+Human-readable output is colorized automatically in terminals:
+
+- Blue headings and metadata labels.
+- Green successful actions and validation results.
+- Cyan planned actions and help text.
+- Yellow skipped actions, removals, and warnings.
+- Red errors; diff additions are green, removals red, and hunk headers cyan.
+
+Redirected or piped output stays plain. Set `NO_COLOR=1` to disable all
+terminal styling. JSON output and previewed file contents are never styled.
+Results go to stdout; warnings and errors go to stderr.
 
 ## Overview
 
@@ -221,13 +258,15 @@ support/bin/skillset overview skills --category '^review-technical-documentation
 
 The overview reports the skill set version, categories, skills, individual
 versions, domains, descriptions, resolved reference files, and profiles with
-their required skills. Diagnostics are written to standard error so JSON on
-standard output remains parseable.
+their required skills. Human-readable skill and profile sections share the
+same terminal colors; redirected output remains plain by default. JSON output
+never includes terminal formatting. Diagnostics are written to standard error
+so JSON on standard output remains parseable.
 
 ## Installation
 
 `install` requires a subcommand: `install skills` installs skill bundles and
-`install profiles` installs one profile. Both accept the same filters as the
+`install profiles` combines matching profiles. Both accept the same filters as the
 matching overview subcommand.
 
 Install all locked skills:
@@ -255,7 +294,25 @@ Preview changes without writing:
 
 ```bash
 support/bin/skillset install skills --category '^coding-python$' --dry-run
+support/bin/skillset install skills --name '^cli-developer$' --dry-run --content
+support/bin/skillset install skills --name '^cli-developer$' --force --dry-run --diff
 ```
+
+Dry runs list every file that would be copied (with source and destination),
+created, overwritten, or removed. `--content` displays the proposed complete
+file contents; `--diff` (also accepted as `-diff`) displays unified diffs against
+the current destination, using `/dev/null` for new or removed files. Both
+options require `--dry-run` and can be combined. Unchanged files are reported
+as having no content changes; binary files are identified without text diffs.
+Symlink and non-regular destinations are listed without reading them for diffs.
+Terminal diffs use green additions, red removals, cyan hunk headers, and bold
+file headers. Piped or redirected output stays plain; set `NO_COLOR=1` to
+disable terminal diff styling.
+
+Skill previews honor the same selection and collision rules as installation:
+skipped skills have no proposed content or diff. With `--force`, the preview
+also lists stale skill files and legacy shared references that would be removed.
+No target directories, staging files, or backups are created during a dry run.
 
 Existing skill directories are preserved and skipped by default. Use `--force`
 to replace selected skills, including their bundled references, from staged
@@ -277,20 +334,48 @@ Exit statuses are:
 
 ## Profiles
 
-A profile is an `AGENTS.md` file for one kind of directory, such as source
-code, tests, documentation, or infrastructure. It tells agents working in
-that directory which skills to load. The locked profiles are `docs`,
-`infrastructure`, `source-code`, and `test`.
+A **profile** is an authored set of directory instructions and required
+skills. A **template** composes those instructions into the installed
+`AGENTS.md` document. Profiles cover source code, tests, documentation, and
+infrastructure; the locked names are `docs`, `infrastructure`, `source-code`,
+and `test`.
 
-A source profile lives in `profiles-src/<name>/PROFILE.md`, the only file in
-its directory. It is not named `AGENTS.md`, so agents working in this
-repository do not load profile sources as their own instructions. Its
-frontmatter declares `name` (equal to the directory name), `description`,
-`metadata.version`, and `metadata.skills`, a duplicate-free list of locked
-skill names. Installation keeps the list order, so list the most relevant
-skill first. The body must contain one empty
+For example, combine production-code and testing guidance in one directory:
+
+```bash
+support/bin/skillset install profiles --name '^(source-code|test)$' \
+  --target "$TARGET/src" --with-skills --parallel-skills
+```
+
+All matching profiles are included. Repeated `--name` expressions use OR;
+`--skill` filters the profiles by their required skills, not the skills to
+include within a profile. `--name` remains required. An empty selection is
+an error.
+
+### Profile Sources And Heading Structure
+
+A source profile lives in `profiles-src/<name>/PROFILE.md`. It is not named
+`AGENTS.md`, so agents working in this repository do not load source profiles
+as their own instructions. Its frontmatter declares `name` (equal to the
+directory name), `description`, `metadata.version`, and `metadata.skills`,
+a duplicate-free list of locked skill names.
+
+The body must start with exactly one top-level H1 and contain one empty
 managed section between `<!-- BEGIN MANAGED SKILL REFERENCES -->` and
-`<!-- END MANAGED SKILL REFERENCES -->`.
+`<!-- END MANAGED SKILL REFERENCES -->`. Optional
+`profiles-src/<name>/AGENTS.md.j2` is the only other permitted profile file.
+
+The installed document has one H1, followed by each profile's body with its
+headings incremented: H1 becomes H2, H2 becomes H3, and so on. ATX (`#`) and
+Setext (underlined) headings are supported. Code examples are not changed;
+multiline Setext headings become single-line ATX headings. H6 source
+headings are rejected with a source/line diagnostic rather than producing H7.
+
+Profiles are ordered by canonical name. Each distinct required skill receives
+one H2 section containing its locked usage description and applicable profile
+names. Skills retain first-seen order across the profiles' metadata lists.
+The profile-local managed lists link to these sections; working rules and
+other authored prose stay in their original profile bodies.
 
 Show the locked profiles:
 
@@ -299,31 +384,79 @@ support/bin/skillset overview profiles
 support/bin/skillset overview profiles --name '^source-code$' --json
 ```
 
-Install one profile into an existing directory. The `--name` filter is
-required, and together with an optional `--skill` filter it must match exactly
-one profile:
+Install a single profile into an existing directory:
 
 ```bash
 support/bin/skillset install profiles --name '^source-code$' --target "$TARGET/src"
 ```
 
-Installation writes `<target>/AGENTS.md`. It removes the frontmatter, fills
-the managed section with the name and description of each required skill,
-and wraps the result in profile markers:
+Installation writes only `<target>/AGENTS.md`. Frontmatter is removed.
+Each included profile body retains provenance markers:
 
 ```text
-<!-- BEGIN SKILLSET PROFILE source-code version=1.0.0 skillset=0.8.0 -->
+<!-- BEGIN SKILLSET PROFILE source-code version=1.0.0 skillset=1.0.0 -->
 ...
 <!-- END SKILLSET PROFILE source-code -->
 ```
 
-An existing `AGENTS.md` is a collision. The command then exits with status
-`1` and names the two options that resolve it:
+### Template Management
 
-- `--merge` keeps the file and inserts the profile block at its end, or
-  replaces an existing block of the same profile in place. Blocks of other
-  profiles and all other content stay unchanged.
-- `--overwrite` replaces the whole file.
+The shared template is
+[`support/src/skillset_support/templates/AGENTS.md.j2`](support/src/skillset_support/templates/AGENTS.md.j2).
+It is included in the Python package and managed as a locked source asset.
+To customize it for a profile, copy it to that profile's directory as
+`AGENTS.md.j2`, edit it, and regenerate the lock.
+
+For a combined installation:
+
+- No override: use the shared template.
+- One distinct override content: use it for the entire document, even if
+  some selected profiles have no override.
+- Identical override contents in several profiles: use that content.
+- Different override contents: fail explicitly; make the overrides identical
+  or remove them to use the shared template.
+
+The shared template and all profile overrides have source paths and SHA-256
+digests in lock schema 3. Adding, editing, or removing an override makes the
+lock stale. Templates are verified before rendering; no unlocked fallback is
+used. No template is copied into the target project.
+
+Templates receive this context:
+
+| Field | Value |
+|-------|-------|
+| `document_title` | `Agent Instructions` |
+| `skillset_version` | Locked release version |
+| `profiles` | Ordered dictionaries with `name`, `version`, `title`, and prepared `body` |
+| `skills` | Ordered dictionaries with `name`, `description`, and a list of applicable `profiles` |
+| `parallel_skills` | Boolean, disabled unless requested |
+
+Render every `profile.body` verbatim exactly once. Render each `skill.name`
+as a top-level H2 and its `skill.description` within that section. Keep a
+single document-level H1. Include the `Skill Collaboration` H2 exactly when
+`parallel_skills` is true, preserving the shared template's coordination and
+fallback policy.
+
+Rendering uses sandboxed Jinja2 with strict undefined variables and no HTML
+autoescaping, because the output is Markdown. Template includes, imports,
+and inheritance are unsupported. Missing context, invalid templates, or
+output that violates the required structure fail before deployment writes.
+
+### Overwrite And Skill Installation
+
+When writing, an existing `AGENTS.md` is a collision and exits with status `1`
+unless `--overwrite` is supplied. Read-only `--dry-run` previews do not require
+`--overwrite`, even when the file already exists.
+**Overwrite replaces the entire file, including
+user-written instructions and profiles not selected by this invocation.**
+No content or previous collaboration settings are inherited.
+
+The former `--merge` option has been removed and is a usage error (status
+`2`). To migrate a legacy profile-block file, review or back up its contents,
+select every profile you want to keep, and explicitly use `--overwrite`.
+Old lock schemas must also be regenerated with `support/bin/skillset lock`;
+regeneration preserves the existing release version unless a bump or explicit
+version is requested.
 
 The command also checks that the required skills are installed in
 `<skills-target>/skills`. The skills target is `--skills-target`, else
@@ -332,12 +465,47 @@ The command also checks that the required skills are installed in
 
 ```bash
 support/bin/skillset install profiles --name '^test$' --target "$TARGET/tests" \
-  --merge --with-skills --skills-target "$TARGET/.agents"
+  --overwrite --with-skills --skills-target "$TARGET/.agents"
 ```
 
 Use `--dry-run` to preview the profile and skill actions without writing.
 The target must exist and must not be a symlink, and `AGENTS.md` must not be
-a symlink.
+a symlink. Template resolution, rendering, and validation also run during a
+dry run. The preview reports selected profiles, template, deduplicated skills,
+and collaboration mode.
+
+Add `--content` to inspect the exact rendered document, or `--diff` to review
+changes to an existing document without requiring `--overwrite`. With `--with-skills`,
+the same file-level preview includes missing required skill bundles:
+
+```bash
+support/bin/skillset install profiles --name '^test$' --target "$TARGET/tests" \
+  --with-skills --dry-run --content --diff
+```
+
+### Optional Skill Collaboration
+
+`--parallel-skills` adds instructions for the consuming agent to create one
+subagent per relevant skill when several skills apply to the task. Each worker
+loads its skill and receives the shared objective, acceptance criteria,
+context, and a bounded responsibility.
+
+Workers share evidence and proposals, compare alternatives, and reconcile
+disagreements. Where direct worker messaging is unavailable, the parent
+relays findings and requests responses before integrating and validating the
+solution. Independent work may run concurrently; dependent work and
+conflicting edits must be coordinated. Workers must not recursively duplicate
+skill roles.
+
+If only one skill applies, normal single-role execution suffices. If subagents
+are unavailable, the agent is instructed to disclose the limitation and
+perform the skill roles sequentially. Unresolved disagreements must be
+reported, not hidden behind a claim of consensus.
+
+`--no-parallel-skills` explicitly disables this policy; disabled is the
+default for every invocation, including overwrite. These switches only
+control generated instructions. They do not launch agents or guarantee that
+an external runtime supports delegation or messaging.
 
 ## Maintaining The Skill Set
 

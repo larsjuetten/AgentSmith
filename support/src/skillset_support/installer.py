@@ -11,12 +11,12 @@ import tempfile
 from pathlib import Path
 from re import Pattern
 
-from rich.console import Console
-
 from .catalog import digest
 from .errors import SkillsetError, UsageError
 from .lockfile import load_lock, validate_lock
 from .models import Lock, LockedSkill
+from .output import create_console, field, message
+from .preview import preview_copy, preview_removals
 
 
 def compile_filters(expressions: list[str]) -> tuple[Pattern[str], ...]:
@@ -84,7 +84,7 @@ def overview(lock: Lock, selected: tuple[LockedSkill, ...]) -> dict[str, object]
 
 def show_skills(lock: Lock, selected: tuple[LockedSkill, ...]) -> None:
     """Print the human-readable skill set header, categories, and skills."""
-    console = Console(highlight=False)
+    console = create_console(highlight=False)
     console.print(f"[bold blue]Skill set[/bold blue]: [green]{lock.skillset_version}[/] ([cyan]current[/])")
     console.print("\n[bold blue]Categories[/bold blue]:")
     for category in lock.categories:
@@ -99,7 +99,7 @@ def show_skills(lock: Lock, selected: tuple[LockedSkill, ...]) -> None:
         console.print(f"    [bold magenta]categories[/bold magenta]: {', '.join(skill.categories)}")
         console.print(f"    [bold magenta]domains[/bold magenta]: {', '.join(skill.domains)}")
         console.print(f"    [bold magenta]references[/bold magenta]: {references}")
-        console.print(f"    {skill.description}")
+        console.print(f"    {skill.description}", markup=False)
 
 
 def verify_source(root: Path, source: str, expected_digest: str) -> Path:
@@ -133,15 +133,23 @@ def _install_skill(
     *,
     dry_run: bool,
     force: bool,
+    content: bool = False,
+    diff: bool = False,
 ) -> None:
     destination = skills_target / skill.name
     if destination.is_symlink():
         raise SkillsetError(f"skill target must not be a symlink: {destination}")
     if destination.exists() and not force:
-        print(f"skip  {skill.name} (exists; use --force to replace)")
+        message(f"skip  {skill.name} (exists; use --force to replace)", style="yellow")
         return
     if dry_run:
-        print(f"would install {skill.name} -> {destination}")
+        message(f"would install {skill.name} -> {destination}", style="cyan")
+        keep = frozenset(destination / file.target for file in (*skill.files, *skill.references))
+        for file in (*skill.files, *skill.references):
+            source = verify_source(root, file.source, file.digest)
+            preview_copy(source, destination / file.target, content=content, diff=diff)
+        if destination.is_dir():
+            preview_removals(destination, keep=keep, diff=diff)
         return
 
     skills_target.mkdir(parents=True, exist_ok=True)
@@ -164,25 +172,26 @@ def _install_skill(
     finally:
         if staging.exists():
             shutil.rmtree(staging)
-    print(f"install {skill.name} -> {destination}")
+    message(f"install {skill.name} -> {destination}", style="green")
 
 
-def _remove_legacy_references(target: Path, *, dry_run: bool, force: bool) -> None:
+def _remove_legacy_references(target: Path, *, dry_run: bool, force: bool, diff: bool = False) -> None:
     if not target.exists() and not target.is_symlink():
         return
     if target.is_symlink() or not target.is_dir():
         raise SkillsetError(f"legacy references target is not a regular directory: {target}")
     if not force:
-        print(f"skip  legacy references -> {target} (use --force to remove)")
+        message(f"skip  legacy references -> {target} (use --force to remove)", style="yellow")
         return
     if dry_run:
-        print(f"would remove legacy references -> {target}")
+        message(f"would remove legacy references -> {target}", style="yellow")
+        preview_removals(target, diff=diff)
         return
     try:
         shutil.rmtree(target)
     except OSError as error:
         raise SkillsetError(f"cannot remove legacy references: {error}") from error
-    print(f"remove legacy references -> {target}")
+    message(f"remove legacy references -> {target}", style="yellow")
 
 
 def run_overview_command(root: Path, namespace: argparse.Namespace) -> int:
@@ -211,6 +220,8 @@ def install_skills(
     *,
     dry_run: bool,
     force: bool,
+    content: bool = False,
+    diff: bool = False,
 ) -> None:
     """Install selected locked skills below <target>/skills."""
     for skill in selected:
@@ -220,6 +231,8 @@ def install_skills(
             target / "skills",
             dry_run=dry_run,
             force=force,
+            content=content,
+            diff=diff,
         )
 
 
@@ -232,13 +245,22 @@ def run_install_command(root: Path, namespace: argparse.Namespace) -> int:
     target = namespace.target or default_target()
     verify_selected_sources(root, selected)
     if namespace.dry_run:
-        print(f"Skill set: {lock.skillset_version}")
-        print(f"Target:    {target}")
-        print("Mode:      dry-run")
+        field("Skill set", lock.skillset_version)
+        field("Target", str(target))
+        field("Mode", "dry-run")
     _remove_legacy_references(
         target / "references",
         dry_run=namespace.dry_run,
         force=namespace.force,
+        diff=namespace.diff,
     )
-    install_skills(root, selected, target, dry_run=namespace.dry_run, force=namespace.force)
+    install_skills(
+        root,
+        selected,
+        target,
+        dry_run=namespace.dry_run,
+        force=namespace.force,
+        content=namespace.content,
+        diff=namespace.diff,
+    )
     return 0

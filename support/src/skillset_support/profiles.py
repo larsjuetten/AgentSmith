@@ -5,13 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import shutil
-import sys
 import tempfile
 from pathlib import Path
 
-from .catalog import PROFILE_TARGET_FILE, SKILL_BLOCK_END, SKILL_BLOCK_START
+from .catalog import PROFILE_TARGET_FILE
 from .errors import SkillsetError
 from .installer import (
     compile_filters,
@@ -21,16 +19,12 @@ from .installer import (
     select_skills,
     show_skills,
     verify_selected_sources,
-    verify_source,
 )
 from .lockfile import load_lock, validate_lock
 from .models import Lock, LockedProfile
-
-PROFILE_BLOCK_START = re.compile(r"^<!-- BEGIN SKILLSET PROFILE ([a-z0-9]+(?:-[a-z0-9]+)*)(?: [^\n]*)? -->$")
-
-
-def _profile_block_end(name: str) -> str:
-    return f"<!-- END SKILLSET PROFILE {name} -->"
+from .output import create_console, field, message
+from .preview import preview_file
+from .profile_rendering import render_profiles
 
 
 def _load_current_lock(root: Path) -> Lock:
@@ -55,68 +49,6 @@ def select_profiles(lock: Lock, name_expressions: list[str], skill_expressions: 
     if not selected:
         raise SkillsetError("no locked profiles match the supplied filters")
     return selected
-
-
-def select_profile(lock: Lock, name_expressions: list[str], skill_expressions: list[str]) -> LockedProfile:
-    """Select exactly one profile by name and required-skill expressions."""
-    selected = select_profiles(lock, name_expressions, skill_expressions)
-    if len(selected) > 1:
-        names = ", ".join(profile.name for profile in selected)
-        raise SkillsetError(f"filters must match exactly one profile; matched: {names}")
-    return selected[0]
-
-
-def _strip_frontmatter(text: str) -> list[str]:
-    lines = text.splitlines()
-    closing_index = lines.index("---", 1)
-    body = lines[closing_index + 1 :]
-    while body and not body[0].strip():
-        body.pop(0)
-    while body and not body[-1].strip():
-        body.pop()
-    return body
-
-
-def render_profile(root: Path, lock: Lock, profile: LockedProfile) -> str:
-    """Render the installable profile block without a trailing newline."""
-    source = verify_source(root, profile.source, profile.digest)
-    descriptions = {skill.name: skill.description for skill in lock.skills}
-    skill_lines = [f"- `{name}`: {descriptions[name]}" for name in profile.skills]
-    rendered: list[str] = [
-        f"<!-- BEGIN SKILLSET PROFILE {profile.name} version={profile.version} skillset={lock.skillset_version} -->",
-        "",
-    ]
-    in_skill_block = False
-    for line in _strip_frontmatter(source.read_text(encoding="utf-8")):
-        if line == SKILL_BLOCK_START:
-            in_skill_block = True
-            rendered.extend((line, "", *skill_lines, "", SKILL_BLOCK_END))
-            continue
-        if line == SKILL_BLOCK_END:
-            in_skill_block = False
-            continue
-        if not in_skill_block:
-            rendered.append(line)
-    rendered.extend(("", _profile_block_end(profile.name)))
-    return "\n".join(rendered)
-
-
-def merge_profile_block(existing: str, name: str, block: str) -> str:
-    """Replace the named profile block in place or append it."""
-    lines = existing.splitlines()
-    starts = [
-        index
-        for index, line in enumerate(lines)
-        if (match := PROFILE_BLOCK_START.match(line)) and match.group(1) == name
-    ]
-    ends = [index for index, line in enumerate(lines) if line == _profile_block_end(name)]
-    if not starts and not ends:
-        prefix = existing.rstrip()
-        return f"{prefix}\n\n{block}\n" if prefix else f"{block}\n"
-    if len(starts) != 1 or len(ends) != 1 or starts[0] > ends[0]:
-        raise SkillsetError(f"malformed or duplicate profile block for '{name}'")
-    merged = [*lines[: starts[0]], *block.splitlines(), *lines[ends[0] + 1 :]]
-    return "\n".join(merged) + "\n"
 
 
 def _write_atomic(path: Path, content: str) -> None:
@@ -150,13 +82,14 @@ def profiles_overview(selected: tuple[LockedProfile, ...]) -> list[dict[str, obj
 
 
 def _show_human(lock: Lock, selected: tuple[LockedProfile, ...], *, header: bool = True) -> None:
+    console = create_console(highlight=False)
     if header:
-        print(f"Skill set: {lock.skillset_version} (current)")
-    print("\nProfiles:")
+        console.print(f"[bold blue]Skill set[/bold blue]: [green]{lock.skillset_version}[/] ([cyan]current[/])")
+    console.print("\n[bold blue]Profiles[/bold blue]:")
     for profile in selected:
-        print(f"  {profile.name} {profile.version}")
-        print(f"    skills: {', '.join(profile.skills)}")
-        print(f"    {profile.description}")
+        console.print(f"  [bold green]{profile.name}[/] [cyan]{profile.version}[/]")
+        console.print(f"    [bold magenta]skills[/]: {', '.join(profile.skills)}")
+        console.print(f"    {profile.description}", markup=False)
 
 
 def run_profiles_overview_command(root: Path, namespace: argparse.Namespace) -> int:
@@ -190,9 +123,9 @@ def run_full_overview_command(root: Path, namespace: argparse.Namespace) -> int:
 
 
 def run_profiles_install_command(root: Path, namespace: argparse.Namespace) -> int:
-    """Install one locked profile as <target>/AGENTS.md."""
+    """Install matching locked profiles as one templated <target>/AGENTS.md."""
     lock = _load_current_lock(root)
-    profile = select_profile(lock, namespace.name, namespace.skill)
+    selected = select_profiles(lock, namespace.name, namespace.skill)
     target: Path = namespace.target
     if target.is_symlink() or not target.is_dir():
         raise SkillsetError(f"profile target must be an existing directory: {target}")
@@ -202,45 +135,56 @@ def run_profiles_install_command(root: Path, namespace: argparse.Namespace) -> i
     exists = destination.exists()
     if exists and not destination.is_file():
         raise SkillsetError(f"profile destination is not a regular file: {destination}")
-    if exists and not (namespace.merge or namespace.overwrite):
-        raise SkillsetError(
-            f"{destination} already exists; rerun with --merge to insert or update "
-            f"the '{profile.name}' profile block, or --overwrite to replace the file"
-        )
+    if exists and not namespace.overwrite and not namespace.dry_run:
+        raise SkillsetError(f"{destination} already exists; rerun with --overwrite to replace the entire file")
 
-    block = render_profile(root, lock, profile)
-    if exists and namespace.merge:
-        action = "merge"
-        content = merge_profile_block(destination.read_text(encoding="utf-8"), profile.name, block)
-    else:
-        action = "overwrite" if exists else "create"
-        content = f"{block}\n"
+    document = render_profiles(root, lock, selected, parallel_skills=namespace.parallel_skills)
+    action = "overwrite" if exists else "create"
+    profile_names = ", ".join(profile.name for profile in selected)
 
     skills_target = namespace.skills_target or default_target()
-    required = tuple(skill for skill in lock.skills if skill.name in profile.skills)
+    required = document.skills
+    field("Skill set", lock.skillset_version)
+    field("Profiles", profile_names)
+    field("Template", document.template.source)
+    field("Skills", ", ".join(skill.name for skill in required))
+    field("Parallel", "enabled" if namespace.parallel_skills else "disabled")
+    field("Target", str(destination))
     if namespace.dry_run:
-        print(f"Skill set: {lock.skillset_version}")
-        print(f"Profile:   {profile.name} {profile.version}")
-        print(f"Target:    {destination}")
-        print("Mode:      dry-run")
+        field("Mode", "dry-run")
     if namespace.with_skills:
         verify_selected_sources(root, required)
-        install_skills(root, required, skills_target, dry_run=namespace.dry_run, force=False)
+        install_skills(
+            root,
+            required,
+            skills_target,
+            dry_run=namespace.dry_run,
+            force=False,
+            content=namespace.content,
+            diff=namespace.diff,
+        )
     else:
         missing = [
             skill.name for skill in required if not (skills_target / "skills" / skill.name / "SKILL.md").is_file()
         ]
         if missing:
-            print(
+            message(
                 f"warning: required skill(s) not installed in "
                 f"{skills_target / 'skills'}: {', '.join(missing)} "
                 "(use --with-skills to install them)",
-                file=sys.stderr,
+                style="yellow",
+                stderr=True,
             )
 
     if namespace.dry_run:
-        print(f"would {action} profile {profile.name} -> {destination}")
+        message(f"would {action} profiles {profile_names} -> {destination}", style="cyan")
+        preview_file(
+            destination,
+            document.content.encode("utf-8"),
+            content=namespace.content,
+            diff=namespace.diff,
+        )
         return 0
-    _write_atomic(destination, content)
-    print(f"{action} profile {profile.name} -> {destination}")
+    _write_atomic(destination, document.content)
+    message(f"{action} profiles {profile_names} -> {destination}", style="green")
     return 0
