@@ -4,9 +4,12 @@ import json
 import os
 import shutil
 import subprocess
+from functools import partial
+from io import StringIO
 from pathlib import Path
 
 import pytest
+from rich.console import Console
 from skillset_support.catalog import DEFAULT_PROFILE_TEMPLATE
 from skillset_support.cli import main, run
 from skillset_support.errors import UsageError
@@ -159,6 +162,39 @@ def test_overview_subcommands_filter_and_emit_json(repo_root: Path, capsys: pyte
     value = json.loads(capsys.readouterr().out)
     assert value["skills"]
     assert "profiles" not in value
+
+
+@pytest.mark.parametrize("arguments", [["overview"], ["overview", "profiles"]])
+def test_profile_overview_uses_terminal_colors(
+    repo_root: Path, monkeypatch: pytest.MonkeyPatch, arguments: list[str]
+) -> None:
+    """Color profile headers, names, versions, and skill labels in both views."""
+    output = StringIO()
+    monkeypatch.setattr(
+        "skillset_support.profiles.Console",
+        partial(Console, file=output, force_terminal=True, color_system="standard", no_color=False, width=2000),
+    )
+    assert run(arguments, repo_root) == 0
+    text = output.getvalue()
+    assert "\x1b[1;34mProfiles\x1b[0m" in text
+    assert "\x1b[1;32mdocs\x1b[0m \x1b[36m1.0.0\x1b[0m" in text
+    assert "\x1b[1;35mskills\x1b[0m" in text
+    if arguments == ["overview", "profiles"]:
+        assert "\x1b[1;34mSkill set\x1b[0m" in text
+    else:
+        assert "Skill set" not in text
+
+
+@pytest.mark.parametrize("arguments", [["overview", "--json"], ["overview", "profiles", "--json"]])
+def test_profile_json_has_no_terminal_formatting(
+    repo_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], arguments: list[str]
+) -> None:
+    """Keep machine-readable output clean even when terminal colors are forced."""
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    assert run(arguments, repo_root) == 0
+    output = capsys.readouterr().out
+    assert "\x1b" not in output
+    assert json.loads(output)["profiles"][0]["name"] == "docs"
 
 
 def test_dispatches_profiles_install(repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

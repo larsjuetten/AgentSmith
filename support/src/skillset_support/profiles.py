@@ -10,6 +10,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from rich.console import Console
+
 from .catalog import PROFILE_TARGET_FILE
 from .errors import SkillsetError
 from .installer import (
@@ -81,13 +83,14 @@ def profiles_overview(selected: tuple[LockedProfile, ...]) -> list[dict[str, obj
 
 
 def _show_human(lock: Lock, selected: tuple[LockedProfile, ...], *, header: bool = True) -> None:
+    console = Console(highlight=False)
     if header:
-        print(f"Skill set: {lock.skillset_version} (current)")
-    print("\nProfiles:")
+        console.print(f"[bold blue]Skill set[/bold blue]: [green]{lock.skillset_version}[/] ([cyan]current[/])")
+    console.print("\n[bold blue]Profiles[/bold blue]:")
     for profile in selected:
-        print(f"  {profile.name} {profile.version}")
-        print(f"    skills: {', '.join(profile.skills)}")
-        print(f"    {profile.description}")
+        console.print(f"  [bold green]{profile.name}[/] [cyan]{profile.version}[/]")
+        console.print(f"    [bold magenta]skills[/]: {', '.join(profile.skills)}")
+        console.print(f"    {profile.description}", markup=False)
 
 
 def run_profiles_overview_command(root: Path, namespace: argparse.Namespace) -> int:

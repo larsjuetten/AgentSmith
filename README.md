@@ -243,8 +243,10 @@ support/bin/skillset overview skills --category '^review-technical-documentation
 
 The overview reports the skill set version, categories, skills, individual
 versions, domains, descriptions, resolved reference files, and profiles with
-their required skills. Diagnostics are written to standard error so JSON on
-standard output remains parseable.
+their required skills. Human-readable skill and profile sections share the
+same terminal colors; redirected output remains plain by default. JSON output
+never includes terminal formatting. Diagnostics are written to standard error
+so JSON on standard output remains parseable.
 
 ## Installation
 
