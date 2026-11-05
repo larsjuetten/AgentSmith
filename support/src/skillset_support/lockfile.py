@@ -6,6 +6,7 @@ import argparse
 import difflib
 import json
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path, PurePosixPath
@@ -13,7 +14,7 @@ from typing import Any
 
 from .catalog import LOCK_VERSION, SEMANTIC_VERSION, build_lock
 from .errors import SkillsetError, UsageError
-from .models import Lock, LockedFile, LockedProfile, LockedReference, LockedSkill
+from .models import Lock, LockedFile, LockedProfile, LockedReference, LockedSkill, LockedTemplate
 
 
 def serialize_lock(lock: Lock) -> str:
@@ -98,7 +99,19 @@ def _locked_profile(value: Any, index: int) -> LockedProfile:
         source=value["source"],
         digest=value["digest"],
         skills=_string_tuple(value.get("skills"), f"{label}.skills"),
+        template=_locked_template(value["template"], f"{label}.template")
+        if value.get("template") is not None
+        else None,
     )
+
+
+def _locked_template(value: Any, label: str) -> LockedTemplate:
+    if not isinstance(value, dict) or not all(isinstance(value.get(field), str) for field in ("source", "digest")):
+        raise SkillsetError(f"invalid lock schema: {label} must contain source and digest strings")
+    _require_relative_path(value["source"], f"{label}.source")
+    if not value["source"] or not re.fullmatch(r"[0-9a-f]{64}", value["digest"]):
+        raise SkillsetError(f"invalid lock schema: {label} contains an empty source or invalid digest")
+    return LockedTemplate(source=value["source"], digest=value["digest"])
 
 
 def load_lock(path: Path) -> Lock:
@@ -108,7 +121,7 @@ def load_lock(path: Path) -> Lock:
     except (OSError, json.JSONDecodeError) as error:
         raise SkillsetError(f"invalid lock file {path}: {error}") from error
     if not isinstance(value, dict) or value.get("lockVersion") != LOCK_VERSION:
-        raise SkillsetError(f"invalid lock schema: {path}")
+        raise SkillsetError(f"invalid lock schema: {path}; regenerate with support/bin/skillset lock")
     version = value.get("skillsetVersion")
     skills = value.get("skills")
     profiles = value.get("profiles")
@@ -125,6 +138,7 @@ def load_lock(path: Path) -> Lock:
         categories=_string_tuple(value.get("categories"), "categories"),
         skills=tuple(_locked_skill(skill, index) for index, skill in enumerate(skills)),
         profiles=tuple(_locked_profile(profile, index) for index, profile in enumerate(profiles)),
+        profile_template=_locked_template(value.get("profileTemplate"), "profileTemplate"),
     )
 
 
@@ -182,10 +196,17 @@ def run_lock_command(root: Path, namespace: argparse.Namespace) -> int:
         validate_lock(root, path)
         print("skillset.lock is valid and current.")
         return 0
-    try:
-        current_version = load_lock(path).skillset_version
-    except SkillsetError:
-        current_version = "1.0.0"
+    current_version = "1.0.0"
+    if path.exists():
+        try:
+            previous = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise SkillsetError(f"cannot read existing release version from {path}: {error}") from error
+        if not isinstance(previous, dict) or not isinstance(previous.get("skillsetVersion"), str):
+            raise SkillsetError(f"invalid skillsetVersion in {path}")
+        current_version = previous["skillsetVersion"]
+        if not SEMANTIC_VERSION.fullmatch(current_version):
+            raise SkillsetError(f"invalid skillsetVersion in {path}: {current_version}")
     version = requested_version or current_version
     if bump:
         version = bump_version(version, bump)

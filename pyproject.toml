@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-skillset-support"
-version = "1.0.0"
+version = "2.0.0"
 description = "Repository tooling for the versioned skill set"
 requires-python = ">=3.10"
-dependencies = ["rich>=13.0"]
+dependencies = ["jinja2>=3.1.6", "markdown-it-py>=3.0", "rich>=13.0"]
 
 [project.optional-dependencies]
 dev = [
@@ -25,6 +25,9 @@ package-dir = {"" = "support/src"}
 
 [tool.setuptools.packages.find]
 where = ["support/src"]
+
+[tool.setuptools.package-data]
+skillset_support = ["templates/*.j2"]
 
 [tool.pytest.ini_options]
 addopts = "--cov=skillset_support --cov-report=term-missing --cov-fail-under=90"

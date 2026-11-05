@@ -1,0 +1,41 @@
+# {{ document_title }}
+
+Load the matching skills before starting a task in this directory. Apply the
+profile-specific working rules below; skills not relevant to the task need not
+be loaded.
+{% for profile in profiles %}
+
+{{ profile.body }}
+{% endfor %}
+{% for skill in skills %}
+
+## {{ skill.name }}
+
+{{ skill.description }}
+
+Applicable profiles: {{ skill.profiles | join(', ') }}.
+{% endfor %}
+{% if parallel_skills %}
+
+## Skill Collaboration
+
+- Identify the distinct skills relevant to the task. When multiple skills
+  apply, create one subagent per relevant skill, not per installed skill.
+  Each subagent must load its assigned skill.
+- Share the task objective, acceptance criteria, context, and a bounded
+  responsibility with every subagent. Run independent work concurrently;
+  respect dependencies and avoid conflicting edits to the same files.
+  Do not recursively delegate duplicate skill roles.
+- Subagents must share evidence, assumptions, proposed approaches, risks,
+  and disagreements. Use direct messaging when supported. Otherwise the
+  parent agent must relay findings between subagents and request their
+  responses before consolidating the solution.
+- Compare proposals and reconcile conflicting recommendations jointly.
+  The parent agent integrates the agreed solution and validates it against
+  the acceptance criteria. Report unresolved disagreements and limitations;
+  do not claim consensus or the best solution without supporting evidence.
+- When only one skill is relevant, use normal single-role execution. If
+  subagents are unavailable, explicitly disclose that limitation and perform
+  the relevant skill roles sequentially, comparing their findings before
+  producing the consolidated solution.
+{% endif %}

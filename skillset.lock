@@ -11,7 +11,11 @@
     "write-markdown",
     "write-technical-documentation"
   ],
-  "lockVersion": 2,
+  "lockVersion": 3,
+  "profileTemplate": {
+    "digest": "4dc1f4b1d7f503e5817ec58b640aed98f2db65ea2e26cfce46bf229358a63d3a",
+    "source": "support/src/skillset_support/templates/AGENTS.md.j2"
+  },
   "profiles": [
     {
       "description": "Agent instructions for directories that contain technical documentation and requirements.",
@@ -22,6 +26,7 @@
         "tech-writer"
       ],
       "source": "profiles-src/docs/PROFILE.md",
+      "template": null,
       "version": "1.0.0"
     },
     {
@@ -34,6 +39,7 @@
         "security-reviewer"
       ],
       "source": "profiles-src/infrastructure/PROFILE.md",
+      "template": null,
       "version": "1.0.0"
     },
     {
@@ -46,6 +52,7 @@
         "devops-engineer"
       ],
       "source": "profiles-src/source-code/PROFILE.md",
+      "template": null,
       "version": "1.0.0"
     },
     {
@@ -57,6 +64,7 @@
         "test-engineer"
       ],
       "source": "profiles-src/test/PROFILE.md",
+      "template": null,
       "version": "1.0.0"
     }
   ],
@@ -585,5 +593,5 @@
       "version": "1.1.0"
     }
   ],
-  "skillsetVersion": "0.8.0"
+  "skillsetVersion": "1.0.0"
 }

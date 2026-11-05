@@ -8,12 +8,14 @@ from pathlib import Path
 
 from .errors import SkillsetError
 from .frontmatter import parse_frontmatter
+from .markdown_headings import promote_profile
 from .models import (
     Lock,
     LockedFile,
     LockedProfile,
     LockedReference,
     LockedSkill,
+    LockedTemplate,
     Profile,
     Reference,
     Skill,
@@ -77,9 +79,11 @@ PROFILES_SOURCE_DIR = "profiles-src"
 # Not AGENTS.md, so agents working in this repository do not load profile sources.
 PROFILE_SOURCE_FILE = "PROFILE.md"
 PROFILE_TARGET_FILE = "AGENTS.md"
+PROFILE_TEMPLATE_FILE = "AGENTS.md.j2"
+DEFAULT_PROFILE_TEMPLATE = f"support/src/skillset_support/templates/{PROFILE_TEMPLATE_FILE}"
 SKILL_BLOCK_START = "<!-- BEGIN MANAGED SKILL REFERENCES -->"
 SKILL_BLOCK_END = "<!-- END MANAGED SKILL REFERENCES -->"
-LOCK_VERSION = 2
+LOCK_VERSION = 3
 SEMANTIC_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CATEGORY_LINK = re.compile(r"\]\(references/\)")
@@ -238,7 +242,7 @@ def discover_profiles(root: Path, skill_names: frozenset[str]) -> tuple[Profile,
             or not entry.is_dir()
             or path.is_symlink()
             or not path.is_file()
-            or [item.name for item in entry.iterdir()] != [PROFILE_SOURCE_FILE]
+            or any(item.name not in (PROFILE_SOURCE_FILE, PROFILE_TEMPLATE_FILE) for item in entry.iterdir())
         ):
             raise SkillsetError(f"invalid profile entry: {_relative(entry, root)}")
         metadata = parse_frontmatter(path)
@@ -261,6 +265,10 @@ def discover_profiles(root: Path, skill_names: frozenset[str]) -> tuple[Profile,
             raise SkillsetError(f"{path}: metadata.skills must contain no duplicates")
         _validate_allowed(f"{path}: metadata.skills", skills, tuple(skill_names))
         _validate_skill_block(path)
+        promote_profile(path.read_text(encoding="utf-8"), path)
+        template = entry / PROFILE_TEMPLATE_FILE
+        if template.exists() or template.is_symlink():
+            _lock_template(root, template)
         profiles.append(
             Profile(
                 path=path,
@@ -269,6 +277,7 @@ def discover_profiles(root: Path, skill_names: frozenset[str]) -> tuple[Profile,
                 version=version,
                 description=description,
                 skills=skills,
+                template=template if template.exists() else None,
             )
         )
     return tuple(profiles)
@@ -277,6 +286,13 @@ def discover_profiles(root: Path, skill_names: frozenset[str]) -> tuple[Profile,
 def digest(path: Path) -> str:
     """Return the SHA-256 digest for a source file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _lock_template(root: Path, path: Path) -> LockedTemplate:
+    relative = path.relative_to(root)
+    if not path.is_file() or any((root / parent).is_symlink() for parent in (relative, *relative.parents)):
+        raise SkillsetError(f"template must be a regular file without symlinks: {relative}")
+    return LockedTemplate(source=relative.as_posix(), digest=digest(path))
 
 
 def build_lock(root: Path, skillset_version: str) -> Lock:
@@ -331,9 +347,11 @@ def build_lock(root: Path, skillset_version: str) -> Lock:
                 source=profile.source,
                 digest=digest(profile.path),
                 skills=profile.skills,
+                template=_lock_template(root, profile.template) if profile.template else None,
             )
             for profile in profiles
         ),
+        profile_template=_lock_template(root, root / DEFAULT_PROFILE_TEMPLATE),
     )
 
 

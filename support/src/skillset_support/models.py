@@ -41,6 +41,19 @@ class Profile:
     version: str
     description: str
     skills: tuple[str, ...]
+    template: Path | None
+
+
+@dataclass(frozen=True)
+class LockedTemplate:
+    """A repository template pinned by source and digest."""
+
+    source: str
+    digest: str
+
+    def to_dict(self) -> dict[str, str]:
+        """Return a JSON-compatible representation."""
+        return {"source": self.source, "digest": self.digest}
 
 
 @dataclass(frozen=True)
@@ -111,6 +124,7 @@ class LockedProfile:
     source: str
     digest: str
     skills: tuple[str, ...]
+    template: LockedTemplate | None
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-compatible representation."""
@@ -121,6 +135,7 @@ class LockedProfile:
             "source": self.source,
             "digest": self.digest,
             "skills": list(self.skills),
+            "template": self.template.to_dict() if self.template else None,
         }
 
 
@@ -133,6 +148,7 @@ class Lock:
     categories: tuple[str, ...]
     skills: tuple[LockedSkill, ...]
     profiles: tuple[LockedProfile, ...]
+    profile_template: LockedTemplate
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-compatible representation."""
@@ -142,4 +158,5 @@ class Lock:
             "categories": list(self.categories),
             "skills": [skill.to_dict() for skill in self.skills],
             "profiles": [profile.to_dict() for profile in self.profiles],
+            "profileTemplate": self.profile_template.to_dict(),
         }

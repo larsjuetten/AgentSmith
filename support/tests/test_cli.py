@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from skillset_support.catalog import DEFAULT_PROFILE_TEMPLATE
 from skillset_support.cli import main, run
 from skillset_support.errors import UsageError
 from skillset_support.lockfile import load_lock
@@ -28,7 +29,7 @@ def test_install_without_subcommand_exits_two_and_shows_help(
     assert "the following arguments are required: command" in error
     assert "usage: skillset install" in error
     assert "Install locked skill bundles." in error
-    assert "Install one profile as AGENTS.md." in error
+    assert "Install matching profiles as one AGENTS.md." in error
 
 
 def test_removed_legacy_forms_are_rejected(capsys: pytest.CaptureFixture[str]) -> None:
@@ -77,7 +78,9 @@ def test_usage_errors_exit_two(capsys: pytest.CaptureFixture[str]) -> None:
 
     arguments = ["install", "profiles", "--name", "x", "--target", "/tmp"]
     assert main([*arguments, "--merge", "--overwrite"]) == 2
-    assert "not allowed with argument --merge" in capsys.readouterr().err
+    assert "unrecognized arguments: --merge" in capsys.readouterr().err
+    assert main([*arguments, "--parallel-skills", "--no-parallel-skills"]) == 2
+    assert "not allowed with argument --parallel-skills" in capsys.readouterr().err
 
 
 def test_expected_command_failure_exits_one(
@@ -171,6 +174,8 @@ def test_lock_command_writes_requested_version(repo_root: Path, tmp_path: Path) 
     """Generate a requested version and increment it atomically."""
     for name in ("skills-src", "references-src", "profiles-src"):
         shutil.copytree(repo_root / name, tmp_path / name)
+    templates = Path(DEFAULT_PROFILE_TEMPLATE).parent
+    shutil.copytree(repo_root / templates, tmp_path / templates)
     shutil.copy2(repo_root / "skillset.lock", tmp_path / "skillset.lock")
 
     assert run(["lock", "--version", "3.2.1"], tmp_path) == 0
@@ -193,3 +198,60 @@ def test_executable_runs_outside_repository(repo_root: Path) -> None:
 
     assert result.returncode == 0
     assert '"name": "software-engineer"' in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("flags", "parallel"),
+    [([], False), (["--parallel-skills"], True), (["--no-parallel-skills"], False)],
+)
+def test_profile_collaboration_switches(repo_root: Path, tmp_path: Path, flags: list[str], parallel: bool) -> None:
+    """Parse each documented collaboration mode through the public CLI."""
+    arguments = [
+        "install",
+        "profiles",
+        "--name",
+        "^(source-code|test)$",
+        "--target",
+        str(tmp_path),
+        "--skills-target",
+        str(tmp_path / "skills-target"),
+    ]
+    assert run([*arguments, *flags], repo_root) == 0
+    assert ("## Skill Collaboration" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")) is parallel
+
+
+def test_profile_dry_run_overwrite_preserves_both_targets(repo_root: Path, tmp_path: Path) -> None:
+    """Preview overwrite and skill installation without changing either target."""
+    destination = tmp_path / "AGENTS.md"
+    destination.write_text("# Own instructions\n", encoding="utf-8")
+    skills_target = tmp_path / "skills-target"
+    arguments = [
+        "install",
+        "profiles",
+        "--name",
+        "^(test|source-code)$",
+        "--target",
+        str(tmp_path),
+        "--skills-target",
+        str(skills_target),
+        "--with-skills",
+        "--dry-run",
+        "--overwrite",
+        "--parallel-skills",
+    ]
+    assert run(arguments, repo_root) == 0
+    assert destination.read_text(encoding="utf-8") == "# Own instructions\n"
+    assert not skills_target.exists()
+
+
+def test_profile_skills_target_precedence(repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Use the environment target unless the explicit skill target overrides it."""
+    environment = tmp_path / "environment"
+    explicit = tmp_path / "explicit"
+    monkeypatch.setenv("SKILLSET_TARGET_DIR", str(environment))
+    arguments = ["install", "profiles", "--name", "^test$", "--target", str(tmp_path), "--with-skills"]
+    assert run([*arguments, "--skills-target", str(explicit)], repo_root) == 0
+    assert (explicit / "skills/test-engineer/SKILL.md").is_file()
+    assert not environment.exists()
+    assert run([*arguments, "--overwrite"], repo_root) == 0
+    assert (environment / "skills/test-engineer/SKILL.md").is_file()

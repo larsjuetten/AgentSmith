@@ -16,6 +16,12 @@ generated release snapshot.
 1. Read `README.md`, `skillset.lock`, and the affected source files.
 2. Inspect the working tree and preserve unrelated user changes.
 3. Apply the requested source changes:
+   - Keep profile authoring in `profiles-src/<name>/PROFILE.md`.
+   - Manage the shared `support/src/skillset_support/templates/AGENTS.md.j2`
+     template and optional `profiles-src/<name>/AGENTS.md.j2` overrides as
+     locked assets. Template changes require lock regeneration.
+   - Profile bodies start with one H1 and use at most H5; installation
+     increments their headings and combines all matching profiles.
    - Keep skill names lowercase kebab-case and equal to their directory names.
    - Keep `metadata.domain` and `metadata.categories` as sorted YAML lists.
    - Use only `development`, `documentation`, `engineering`, and `review`
@@ -38,8 +44,11 @@ generated release snapshot.
    ```
 
 6. Review the `skillset.lock` diff. Confirm that skill inventory, resolved
-   references, versions, and digests changed only as intended. Never edit the
+   references, profile templates, versions, and digests changed only as
+   intended. Never edit the
    lock manually.
+   Installing profiles into an existing AGENTS.md requires `--overwrite`,
+   which replaces the entire file; `--merge` is no longer supported.
 7. Run the complete validation suite:
 
    ```bash

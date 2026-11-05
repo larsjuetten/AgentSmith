@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 
 import pytest
-from skillset_support.catalog import build_lock, validate_sources
+from skillset_support.catalog import DEFAULT_PROFILE_TEMPLATE, build_lock, validate_sources
 from skillset_support.errors import SkillsetError, UsageError
 from skillset_support.lockfile import (
     bump_version,
@@ -22,7 +22,8 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     validate_lock(repo_root, repo_root / "skillset.lock")
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert lock.skillset_version == "0.8.0"
+    assert lock.skillset_version == "1.0.0"
+    assert lock.lock_version == 3
     assert len(lock.skills) == 9
     assert [profile.name for profile in lock.profiles] == [
         "docs",
@@ -87,6 +88,8 @@ def test_lock_validation_detects_source_drift(repo_root: Path, tmp_path: Path) -
     """Reject a lock after source content changes."""
     for name in ("skills-src", "references-src", "profiles-src"):
         shutil.copytree(repo_root / name, tmp_path / name)
+    templates = Path(DEFAULT_PROFILE_TEMPLATE).parent
+    shutil.copytree(repo_root / templates, tmp_path / templates)
     shutil.copy2(repo_root / "skillset.lock", tmp_path / "skillset.lock")
     path = tmp_path / "skills-src/software-engineer/SKILL.md"
     path.write_text(path.read_text(encoding="utf-8") + "\nDrift.\n", encoding="utf-8")
