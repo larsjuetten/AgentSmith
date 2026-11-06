@@ -208,6 +208,37 @@
     },
     {
       "categories": [
+        "git-commits"
+      ],
+      "description": "Plan or create reviewable Conventional Commit series from completed work.",
+      "domains": [
+        "devops-engineering",
+        "software-engineering"
+      ],
+      "files": [
+        {
+          "digest": "22fefab7392d381b7c37465e907e0dd405bba5674c36aae4cd1f937c0635c23e",
+          "source": "skills-src/commit-series/SKILL.md",
+          "target": "SKILL.md"
+        }
+      ],
+      "name": "commit-series",
+      "references": [
+        {
+          "categories": [
+            "git-commits"
+          ],
+          "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
+          "name": "conventional-commits.md",
+          "source": "references-src/general/conventional-commits.md",
+          "target": "references/conventional-commits.md"
+        }
+      ],
+      "source": "skills-src/commit-series/SKILL.md",
+      "version": "1.0.0"
+    },
+    {
+      "categories": [
         "code-reviews",
         "coding-clean-code",
         "coding-golang",
@@ -593,5 +624,5 @@
       "version": "1.1.0"
     }
   ],
-  "skillsetVersion": "1.0.0"
+  "skillsetVersion": "1.1.0"
 }

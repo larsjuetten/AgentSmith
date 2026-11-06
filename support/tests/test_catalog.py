@@ -22,9 +22,13 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     validate_lock(repo_root, repo_root / "skillset.lock")
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert lock.skillset_version == "1.0.0"
+    assert lock.skillset_version == "1.1.0"
     assert lock.lock_version == 3
-    assert len(lock.skills) == 9
+    assert len(lock.skills) == 10
+    commit_series = next(skill for skill in lock.skills if skill.name == "commit-series")
+    assert commit_series.version == "1.0.0"
+    assert commit_series.categories == ("git-commits",)
+    assert {reference.name for reference in commit_series.references} == {"conventional-commits.md"}
     assert [profile.name for profile in lock.profiles] == [
         "docs",
         "infrastructure",
