@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from skillset_support.catalog import DEFAULT_PROFILE_TEMPLATE, build_lock
 from skillset_support.errors import SkillsetError, UsageError
-from skillset_support.lockfile import load_lock
+from skillset_support.lockfile import load_lock, write_lock
 from skillset_support.markdown_headings import headings
 from skillset_support.profile_rendering import render_profiles
 from skillset_support.profiles import (
@@ -25,6 +25,7 @@ def _namespace(target: Path, **values: object) -> argparse.Namespace:
         "target": target,
         "parallel_skills": False,
         "overwrite": False,
+        "merge": False,
         "with_skills": False,
         "skills_target": target.parent / "skills-root",
         "dry_run": False,
@@ -124,7 +125,7 @@ def test_install_creates_agents_md_and_warns_about_missing_skills(
 
 
 def test_install_reports_collision_without_mode(repo_root: Path, target: Path) -> None:
-    """Stop on an existing AGENTS.md and require explicit overwrite."""
+    """Stop on an existing AGENTS.md and require an explicit collision mode."""
     existing = target / "AGENTS.md"
     existing.write_text("# Project\n", encoding="utf-8")
 
@@ -132,7 +133,7 @@ def test_install_reports_collision_without_mode(repo_root: Path, target: Path) -
         run_profiles_install_command(repo_root, _namespace(target))
 
     assert "already exists" in str(info.value)
-    assert "--merge" not in str(info.value)
+    assert "--merge" in str(info.value)
     assert "--overwrite" in str(info.value)
     assert existing.read_text(encoding="utf-8") == "# Project\n"
 
@@ -150,6 +151,164 @@ def test_overwrite_replaces_existing_file(repo_root: Path, target: Path) -> None
     assert content.startswith("# Agent Instructions")
     assert "# Project" not in content
     assert existing.stat().st_mode & 0o777 == 0o600
+
+
+@pytest.mark.parametrize("original", ["", "# Project", "# Project\n", "# Project\n\n", "# Projekt: café\r\n"])
+def test_merge_preserves_existing_bytes_and_permissions(repo_root: Path, target: Path, original: str) -> None:
+    """Append a managed document without altering any original bytes."""
+    destination = target / "AGENTS.md"
+    destination.write_bytes(original.encode("utf-8"))
+    destination.chmod(0o600)
+    lock = load_lock(repo_root / "skillset.lock")
+    rendered = render_profiles(repo_root, lock, select_profiles(lock, ["^source-code$"], [])).content
+
+    assert run_profiles_install_command(repo_root, _namespace(target, merge=True)) == 0
+
+    merged = destination.read_bytes()
+    assert merged.startswith(original.encode("utf-8"))
+    assert f"<!-- BEGIN SKILLSET PROFILES -->\n{rendered}<!-- END SKILLSET PROFILES -->\n".encode() in merged
+    assert destination.stat().st_mode & 0o777 == 0o600
+    assert run_profiles_install_command(repo_root, _namespace(target, merge=True)) == 0
+    assert destination.read_bytes() == merged
+
+
+def test_merge_creates_managed_file(repo_root: Path, target: Path) -> None:
+    """Use the same managed format when no destination exists."""
+    assert run_profiles_install_command(repo_root, _namespace(target, merge=True)) == 0
+    content = (target / "AGENTS.md").read_text(encoding="utf-8")
+    assert content.startswith("<!-- BEGIN SKILLSET PROFILES -->\n# Agent Instructions\n")
+    assert content.endswith("<!-- END SKILLSET PROFILES -->\n")
+
+
+def test_merge_updates_crlf_block_without_touching_surrounding_bytes(repo_root: Path, target: Path) -> None:
+    """Locate CRLF markers and preserve the prefix and suffix, even without a final newline."""
+    destination = target / "AGENTS.md"
+    prefix = b"# Local\r\n\r\n"
+    suffix = b"\r\n\r\n# Footer\r\nKeep"
+    destination.write_bytes(
+        prefix + b"<!-- BEGIN SKILLSET PROFILES -->\r\nold\r\n<!-- END SKILLSET PROFILES -->" + suffix
+    )
+    assert run_profiles_install_command(repo_root, _namespace(target, merge=True)) == 0
+    merged = destination.read_bytes()
+    assert merged.startswith(prefix + b"<!-- BEGIN SKILLSET PROFILES -->\n# Agent Instructions")
+    assert merged.endswith(b"<!-- END SKILLSET PROFILES -->" + suffix)
+    assert b"\nold" not in merged
+
+
+def test_merge_rejects_reserved_markers_in_template(source_repo: Path, target: Path) -> None:
+    """Reject nested managed blocks from a valid locked template before writing."""
+    template = source_repo / DEFAULT_PROFILE_TEMPLATE
+    template.write_text(template.read_text(encoding="utf-8") + "\n<!-- BEGIN SKILLSET PROFILES -->\n", encoding="utf-8")
+    write_lock(source_repo / "skillset.lock", build_lock(source_repo, "1.0.0"))
+    with pytest.raises(SkillsetError, match="reserved merge markers"):
+        run_profiles_install_command(source_repo, _namespace(target, merge=True, with_skills=True))
+    assert not (target / "AGENTS.md").exists()
+    assert not _namespace(target).skills_target.exists()
+
+
+@pytest.mark.parametrize("wrapper", ["```\n{}\n```\n", "<!-- example\n{}\n-->\n"])
+def test_merge_rejects_marker_examples(repo_root: Path, target: Path, wrapper: str) -> None:
+    """Never replace user code examples or markers nested in other comments."""
+    original = wrapper.format("<!-- BEGIN SKILLSET PROFILES -->\nexample\n<!-- END SKILLSET PROFILES -->")
+    destination = target / "AGENTS.md"
+    destination.write_text(original, encoding="utf-8")
+    with pytest.raises(SkillsetError, match="must be top-level HTML comments"):
+        run_profiles_install_command(repo_root, _namespace(target, merge=True))
+    assert destination.read_text(encoding="utf-8") == original
+
+
+def test_merge_replaces_only_managed_block(repo_root: Path, target: Path) -> None:
+    """Keep legacy content and a trailing section while replacing selection and settings."""
+    destination = target / "AGENTS.md"
+    prefix = b"# Local\r\n\r\n<!-- BEGIN SKILLSET PROFILE obsolete -->\r\nlegacy\r\n"
+    destination.write_bytes(prefix)
+    assert (
+        run_profiles_install_command(
+            repo_root, _namespace(target, merge=True, name=["^(source-code|test)$"], parallel_skills=True)
+        )
+        == 0
+    )
+    suffix = b"\r\n# More local instructions\r\nKeep these.\r\n"
+    destination.write_bytes(destination.read_bytes() + suffix)
+
+    assert run_profiles_install_command(repo_root, _namespace(target, merge=True, name=["^test$"])) == 0
+
+    merged = destination.read_bytes()
+    assert merged.startswith(prefix)
+    assert merged.endswith(suffix)
+    assert b"Source Code Instructions" not in merged
+    assert b"Skill Collaboration" not in merged
+    assert merged.count(b"<!-- BEGIN SKILLSET PROFILES -->") == 1
+    assert merged.count(b"## Test Instructions") == 1
+    assert run_profiles_install_command(repo_root, _namespace(target, merge=True, name=["^test$"])) == 0
+    assert destination.read_bytes() == merged
+
+
+@pytest.mark.parametrize(
+    "original",
+    [
+        "<!-- BEGIN SKILLSET PROFILES -->\n",
+        "<!-- END SKILLSET PROFILES -->\n",
+        "<!-- END SKILLSET PROFILES -->\n<!-- BEGIN SKILLSET PROFILES -->\n",
+        "<!-- BEGIN SKILLSET PROFILES -->\n<!-- BEGIN SKILLSET PROFILES -->\n<!-- END SKILLSET PROFILES -->\n",
+        "<!-- BEGIN SKILLSET PROFILES -->\n<!-- END SKILLSET PROFILES -->\n<!-- END SKILLSET PROFILES -->\n",
+        "prefix <!-- BEGIN SKILLSET PROFILES -->\n<!-- END SKILLSET PROFILES -->\n",
+        "<!-- BEGIN SKILLSET PROFILES -->\n<!-- END SKILLSET PROFILES --> suffix\n",
+    ],
+)
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_merge_rejects_malformed_markers_before_installing_skills(
+    repo_root: Path, target: Path, original: str, dry_run: bool
+) -> None:
+    """Refuse ambiguous boundaries before any profile or skill writes."""
+    destination = target / "AGENTS.md"
+    destination.write_text(original, encoding="utf-8")
+    namespace = _namespace(target, merge=True, with_skills=True, dry_run=dry_run)
+    with pytest.raises(SkillsetError, match="malformed merge markers"):
+        run_profiles_install_command(repo_root, namespace)
+    assert destination.read_text(encoding="utf-8") == original
+    assert not namespace.skills_target.exists()
+
+
+def test_merge_reports_read_errors(repo_root: Path, target: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Report invalid UTF-8 and filesystem failures without changing the destination."""
+    destination = target / "AGENTS.md"
+    original = b"\xff"
+    destination.write_bytes(original)
+    with pytest.raises(SkillsetError, match="cannot read .* for merge"):
+        run_profiles_install_command(repo_root, _namespace(target, merge=True))
+    assert destination.read_bytes() == original
+
+    read_bytes = Path.read_bytes
+
+    def fail_read(path: Path) -> bytes:
+        if path == destination:
+            raise PermissionError("read denied")
+        return read_bytes(path)
+
+    monkeypatch.setattr(Path, "read_bytes", fail_read)
+    with pytest.raises(SkillsetError, match="cannot read .* for merge: read denied"):
+        run_profiles_install_command(repo_root, _namespace(target, merge=True))
+
+
+def test_merge_dry_run_previews_exact_result(repo_root: Path, target: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Preview the full merge and diff without modifying either install target."""
+    destination = target / "AGENTS.md"
+    original = b"# Project\n\nKeep this.\n"
+    destination.write_bytes(original)
+    namespace = _namespace(target, merge=True, with_skills=True, dry_run=True, content=True, diff=True)
+    assert run_profiles_install_command(repo_root, namespace) == 0
+    preview = capsys.readouterr().out
+    assert destination.read_bytes() == original
+    assert not namespace.skills_target.exists()
+    assert "would merge profiles source-code" in preview
+    assert "# Project\n\nKeep this.\n" in preview
+    assert "+<!-- BEGIN SKILLSET PROFILES -->" in preview
+    assert "-Keep this." not in preview
+
+    namespace.dry_run = namespace.content = namespace.diff = False
+    assert run_profiles_install_command(repo_root, namespace) == 0
+    assert destination.read_text(encoding="utf-8") in preview
 
 
 def test_install_rejects_unsafe_targets(repo_root: Path, tmp_path: Path) -> None:

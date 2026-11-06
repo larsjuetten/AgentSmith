@@ -442,18 +442,43 @@ autoescaping, because the output is Markdown. Template includes, imports,
 and inheritance are unsupported. Missing context, invalid templates, or
 output that violates the required structure fail before deployment writes.
 
-### Overwrite And Skill Installation
+### Merge, Overwrite, And Skill Installation
 
 When writing, an existing `AGENTS.md` is a collision and exits with status `1`
-unless `--overwrite` is supplied. Read-only `--dry-run` previews do not require
-`--overwrite`, even when the file already exists.
+unless `--merge` or `--overwrite` is supplied. These options are mutually
+exclusive. Read-only `--dry-run` previews do not require either option, even
+when the file already exists.
+
+Use `--merge` to preserve existing instructions and append the rendered document
+inside one managed block:
+
+```bash
+support/bin/skillset install profiles --name '^source-code$' --target "$TARGET/src" --merge
+```
+
+The block uses these reserved, standalone markers:
+
+```text
+<!-- BEGIN SKILLSET PROFILES -->
+...rendered profiles and skill descriptions...
+<!-- END SKILLSET PROFILES -->
+```
+
+Later merges replace only this block with the currently selected profiles and
+collaboration settings; text before and after it stays unchanged. Profiles not
+selected this time are removed from the block. Legacy profile blocks and other
+content outside these markers remain untouched. Without an existing file,
+`--merge` creates a document containing the same managed block. Missing,
+duplicate, reversed, or non-standalone markers fail explicitly without writing.
+Markers inside code examples or other comments are also rejected rather than
+replaced. An existing file must be UTF-8; its permissions are preserved. The
+rendered block keeps its own heading structure; existing headings are not
+rewritten.
+
 **Overwrite replaces the entire file, including
 user-written instructions and profiles not selected by this invocation.**
 No content or previous collaboration settings are inherited.
 
-The former `--merge` option has been removed and is a usage error (status
-`2`). To migrate a legacy profile-block file, review or back up its contents,
-select every profile you want to keep, and explicitly use `--overwrite`.
 Old lock schemas must also be regenerated with `support/bin/skillset lock`;
 regeneration preserves the existing release version unless a bump or explicit
 version is requested.
@@ -475,7 +500,9 @@ dry run. The preview reports selected profiles, template, deduplicated skills,
 and collaboration mode.
 
 Add `--content` to inspect the exact rendered document, or `--diff` to review
-changes to an existing document without requiring `--overwrite`. With `--with-skills`,
+changes to an existing document without requiring `--overwrite`. Add `--merge`
+to preview the complete merged file instead of a whole-file replacement.
+With `--with-skills`,
 the same file-level preview includes missing required skill bundles:
 
 ```bash
