@@ -23,6 +23,18 @@ def test_install_skills_installs_selection(repo_root: Path, tmp_path: Path) -> N
     assert (tmp_path / "skills/backlog-builder/SKILL.md").is_file()
 
 
+def test_install_profiles_merge_dispatch(repo_root: Path, tmp_path: Path) -> None:
+    """Expose merge through the public parser and preserve local instructions."""
+    destination = tmp_path / "AGENTS.md"
+    destination.write_text("# Local\n", encoding="utf-8")
+    arguments = ["install", "profiles", "--name", "^test$", "--target", str(tmp_path), "--merge"]
+    assert run(arguments, repo_root) == 0
+    merged = destination.read_text(encoding="utf-8")
+    assert merged.startswith("# Local\n\n<!-- BEGIN SKILLSET PROFILES -->\n")
+    assert run(arguments, repo_root) == 0
+    assert destination.read_text(encoding="utf-8") == merged
+
+
 def test_install_without_subcommand_exits_two_and_shows_help(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -81,7 +93,7 @@ def test_usage_errors_exit_two(capsys: pytest.CaptureFixture[str]) -> None:
 
     arguments = ["install", "profiles", "--name", "x", "--target", "/tmp"]
     assert main([*arguments, "--merge", "--overwrite"]) == 2
-    assert "unrecognized arguments: --merge" in capsys.readouterr().err
+    assert "not allowed with argument --" in capsys.readouterr().err
     assert main([*arguments, "--parallel-skills", "--no-parallel-skills"]) == 2
     assert "not allowed with argument --parallel-skills" in capsys.readouterr().err
 

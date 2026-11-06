@@ -89,10 +89,11 @@ _INSTALL_PROFILES_EPILOG = f"""\
 Renders all matching profiles to one <target>/AGENTS.md, using a shared Jinja2
 template or identical profile overrides. --target must be an existing directory.
 
-An existing AGENTS.md stops a writing install unless --overwrite is supplied.
-Read-only --dry-run previews do not require --overwrite.
+An existing AGENTS.md stops a writing install unless --merge or --overwrite is
+supplied. Read-only --dry-run previews do not require either option.
+Merge preserves existing text and adds or replaces one managed profile block.
+Repeated merges replace that block with the current selection and settings.
 Overwrite replaces the ENTIRE file, including user-written content.
-The former --merge option is no longer supported.
 
 --parallel-skills adds coordinated subagent instructions, not runtime agents.
 Default: disabled on every install; previous file settings are not inherited.
@@ -107,6 +108,7 @@ else ~/.agents.
 Examples:
   skillset install profiles --name '^source-code$' --target ./src --dry-run
   skillset install profiles --name '^test$' --target ./tests --dry-run --content --diff
+  skillset install profiles --name '^source-code$' --target ./src --merge
   skillset install profiles --name '^(source-code|test)$' --target ./src --parallel-skills
   skillset install profiles --name '^test$' --target ./tests --overwrite --with-skills
 
@@ -328,10 +330,16 @@ def _add_install_parser(
         metavar="DIR",
         help="Existing directory that receives AGENTS.md.",
     )
-    profiles_parser.add_argument(
+    collision_group = profiles_parser.add_mutually_exclusive_group()
+    collision_group.add_argument(
         "--overwrite",
         action="store_true",
         help="Replace the entire existing AGENTS.md, including user-written content.",
+    )
+    collision_group.add_argument(
+        "--merge",
+        action="store_true",
+        help="Preserve existing text; add or replace one managed block with the selected profiles.",
     )
     parallel_group = profiles_parser.add_mutually_exclusive_group()
     parallel_group.add_argument(
