@@ -11,6 +11,7 @@ hashes used by overview and installation commands.
 - [Prerequisites](#prerequisites)
 - [Repository Layout](#repository-layout)
 - [Categories And Domains](#categories-and-domains)
+- [Commit-Series Workflow](#commit-series-workflow)
 - [Lock File](#lock-file)
 - [Overview](#overview)
 - [Terminal Output](#terminal-output)
@@ -89,6 +90,17 @@ Skills declare sorted, list-valued `metadata.categories` and
 categories intersects the selected skill's categories. Installation copies it
 flat into `references/` of the skill, once, regardless of how many
 categories it shares with the skill.
+
+## Commit-Series Workflow
+
+The [commit-series skill](skills-src/commit-series/SKILL.md) packages completed
+work into reviewable, dependency-ordered Conventional Commits. It is cataloged
+under `git-commits` and can be discovered and installed like any other skill:
+
+```bash
+support/bin/skillset overview skills --name '^commit-series$'
+support/bin/skillset install skills --name '^commit-series$'
+```
 
 ## Lock File
 

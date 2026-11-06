@@ -52,6 +52,7 @@ def test_category_filter_matches_skill_domains(repo_root: Path) -> None:
 
     assert [skill.name for skill in selected] == [
         "cli-developer",
+        "commit-series",
         "devops-engineer",
         "security-reviewer",
         "software-engineer",
@@ -93,7 +94,7 @@ def test_overview_emits_human_output(repo_root: Path, capsys: pytest.CaptureFixt
     run_overview_command(repo_root, _namespace(name=["^software-engineer$"], category=[]))
 
     output = capsys.readouterr().out
-    assert "Skill set: 1.0.0 (current)" in output
+    assert "Skill set: 1.1.0 (current)" in output
     assert "software-engineer 1.0.0" in output
 
 
@@ -122,6 +123,18 @@ def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -
     namespace.force = True
     run_install_command(repo_root, namespace)
     assert not stale.exists()
+
+
+def test_install_commit_series_includes_commit_guidance(repo_root: Path, tmp_path: Path) -> None:
+    """Install the commit-series skill with its category reference."""
+    target = tmp_path / "target"
+    namespace = _namespace(name=["^commit-series$"], target=target)
+
+    assert run_install_command(repo_root, namespace) == 0
+    installed = target / "skills/commit-series"
+    assert (installed / "SKILL.md").is_file()
+    guidance = installed / "references/conventional-commits.md"
+    assert "Conventional Commit Guidelines" in guidance.read_text(encoding="utf-8")
 
 
 def test_legacy_shared_references_removed_only_with_force(
@@ -194,7 +207,7 @@ def test_dry_run_prints_header_before_actions(
 
     lines = capsys.readouterr().out.splitlines()
     assert lines[:4] == [
-        "Skill set: 1.0.0",
+        "Skill set: 1.1.0",
         f"Target:    {target}",
         "Mode:      dry-run",
         f"would install software-engineer -> {target / 'skills/software-engineer'}",
