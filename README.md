@@ -12,6 +12,7 @@ hashes used by overview and installation commands.
 - [Repository Layout](#repository-layout)
 - [Categories And Domains](#categories-and-domains)
 - [Commit-Series Workflow](#commit-series-workflow)
+- [Jira Story Management](#jira-story-management)
 - [Lock File](#lock-file)
 - [Overview](#overview)
 - [Terminal Output](#terminal-output)
@@ -100,6 +101,35 @@ under `git-commits` and can be discovered and installed like any other skill:
 ```bash
 support/bin/skillset overview skills --name '^commit-series$'
 support/bin/skillset install skills --name '^commit-series$'
+```
+
+## Jira Story Management
+
+The [manage-jira-stories skill](skills-src/manage-jira-stories/SKILL.md)
+creates and updates Jira Stories from local files, GitLab issues or interactive
+Q&A. Supply the Jira project, epic choice and labels explicitly per request;
+explicit no-epic and empty-label choices are supported.
+
+```text
+Create Stories from ./stories/access.md and the supplied GitLab issue.
+Jira project EXAMPLE, epic EXAMPLE-42, labels [platform].
+
+Develop a Story through Q&A, then create it in project EXAMPLE,
+no epic, labels [].
+
+Update EXAMPLE-73 from the supplied file. Project EXAMPLE,
+epic EXAMPLE-42, labels [platform]. Show proposed changes first.
+```
+
+For updates, the skill asks whether to extend or replace existing labels and
+requires confirmation of proposed field changes. Sources are not overwritten;
+a GitLab backlink comment is offered but requires an explicit request.
+The final results table links Jira Stories to available counterparts or files,
+identifies Q&A-only sources and reports partial or failed outcomes.
+
+```bash
+support/bin/skillset overview skills --name '^manage-jira-stories$'
+support/bin/skillset install skills --name '^manage-jira-stories$'
 ```
 
 ## Lock File

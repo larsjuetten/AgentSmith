@@ -326,6 +326,38 @@
     },
     {
       "categories": [
+        "write-markdown"
+      ],
+      "description": "Create or update Jira user stories from filesystem files, GitLab issues, or interactive question-and-answer elicitation. Use when creating Jira stories on demand, importing GitLab issues into Jira, synchronizing story changes from a source or prompt, checking for duplicates, or linking source counterparts. Require explicit Jira project, epic choice, and labels per request; review updates before writing and report outcomes in a linked results table.",
+      "domains": [
+        "product-management"
+      ],
+      "files": [
+        {
+          "digest": "6ba23d07e8ade060759a2136b11f50eed4e9ac0a3a41e2ce525ea9f1189d8c4c",
+          "source": "skills-src/manage-jira-stories/SKILL.md",
+          "target": "SKILL.md"
+        }
+      ],
+      "name": "manage-jira-stories",
+      "references": [
+        {
+          "categories": [
+            "review-technical-documentation",
+            "write-markdown",
+            "write-technical-documentation"
+          ],
+          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
+          "name": "markdown-style-guide.md",
+          "source": "references-src/general/markdown-style-guide.md",
+          "target": "references/markdown-style-guide.md"
+        }
+      ],
+      "source": "skills-src/manage-jira-stories/SKILL.md",
+      "version": "1.0.0"
+    },
+    {
+      "categories": [
         "code-reviews",
         "git-commits",
         "write-markdown"
@@ -624,5 +656,5 @@
       "version": "1.1.0"
     }
   ],
-  "skillsetVersion": "1.1.0"
+  "skillsetVersion": "1.2.0"
 }
