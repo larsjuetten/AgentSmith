@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 
 import pytest
-from skillset_support.catalog import DEFAULT_PROFILE_TEMPLATE, build_lock, validate_sources
+from skillset_support.catalog import DEFAULT_PROFILE_TEMPLATE, build_lock, discover_skills, validate_sources
 from skillset_support.errors import SkillsetError, UsageError
 from skillset_support.lockfile import (
     bump_version,
@@ -84,6 +84,49 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
     assert "references/shell.md" in targets
     assert "references/markdown-style-guide.md" in targets
     assert all(reference.target == f"references/{reference.name}" for reference in software_engineer.references)
+
+
+@pytest.mark.parametrize(
+    ("declaration", "error"),
+    [
+        ("  reference-categories:\n    - git-commits", None),
+        ("  categories:\n    - git-commits", "must be a non-empty list"),
+        ("  reference-categories:", "must be a non-empty list"),
+        ("  reference-categories:\n    - unknown", "unsupported value 'unknown'"),
+        (
+            "  reference-categories:\n    - git-commits\n    - git-commits",
+            "must be sorted and contain no duplicates",
+        ),
+        (
+            "  reference-categories:\n    - git-commits\n    - coding-python",
+            "must be sorted and contain no duplicates",
+        ),
+        (
+            "  reference-categories:\n    - coding-python\n    - git-commits",
+            "category reference links do not match metadata.reference-categories",
+        ),
+    ],
+)
+def test_skill_reference_categories(repo_root: Path, tmp_path: Path, declaration: str, error: str | None) -> None:
+    """Read and validate reference categories from the explicit skill metadata key."""
+    source = repo_root / "skills-src/commit-series/SKILL.md"
+    target = tmp_path / "skills-src/commit-series/SKILL.md"
+    target.parent.mkdir(parents=True)
+    content = re.sub(
+        r"  reference-categories:\n    - git-commits",
+        lambda match: declaration,
+        source.read_text(encoding="utf-8"),
+        count=1,
+    )
+    target.write_text(content, encoding="utf-8")
+
+    if error is not None:
+        with pytest.raises(SkillsetError, match=re.escape(error)) as info:
+            discover_skills(tmp_path, frozenset())
+        assert "metadata.reference-categories" in str(info.value)
+    else:
+        skills = discover_skills(tmp_path, frozenset())
+        assert skills[0].categories == ("git-commits",)
 
 
 def test_readme_lock_example_uses_catalog_categories(repo_root: Path) -> None:

@@ -7,7 +7,7 @@ metadata:
     - devops-engineering
     - quality-assurance
     - software-engineering
-  categories:
+  reference-categories:
     - code-reviews
     - coding-python
   triggers: Testing strategy, test automation, pytest, unit testing, integration testing, E2E testing, test coverage, test architecture, flaky tests, security testing

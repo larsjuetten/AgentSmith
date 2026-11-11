@@ -7,7 +7,7 @@ metadata:
     - quality-assurance
     - software-engineering
     - test-engineering
-  categories:
+  reference-categories:
     - code-reviews
     - coding-clean-code
     - coding-golang

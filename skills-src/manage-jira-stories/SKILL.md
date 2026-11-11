@@ -5,7 +5,7 @@ metadata:
   version: "1.0.0"
   domain:
     - product-management
-  categories:
+  reference-categories:
     - write-markdown
   triggers: Jira stories, create Jira issues, update Jira stories, GitLab to Jira, story synchronization, interactive user stories
   scope: backlog-implementation

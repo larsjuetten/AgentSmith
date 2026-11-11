@@ -8,7 +8,7 @@ metadata:
     - infrastructure-provisioning
     - quality-assurance
     - software-engineering
-  categories:
+  reference-categories:
     - code-reviews
     - coding-clean-code
     - coding-golang

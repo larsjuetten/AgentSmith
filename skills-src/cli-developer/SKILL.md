@@ -5,7 +5,7 @@ metadata:
   version: "1.1.1"
   domain:
     - software-engineering
-  categories:
+  reference-categories:
     - coding-clean-code
     - coding-golang
     - coding-python

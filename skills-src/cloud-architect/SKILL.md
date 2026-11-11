@@ -5,7 +5,7 @@ metadata:
   version: "1.1.1"
   domain:
     - infrastructure-provisioning
-  categories:
+  reference-categories:
     - review-technical-documentation
     - write-markdown
   triggers: Cloud architecture, AWS, Azure, GCP, multi-cloud, migration planning, cost optimization, disaster recovery, scalability

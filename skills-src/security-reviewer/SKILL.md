@@ -5,7 +5,7 @@ metadata:
   version: "1.1.1"
   domain:
     - security-engineering
-  categories:
+  reference-categories:
     - code-reviews
     - git-commits
     - write-markdown

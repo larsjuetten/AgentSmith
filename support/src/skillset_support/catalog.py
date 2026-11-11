@@ -114,7 +114,7 @@ def _validate_category_links(path: Path, categories: tuple[str, ...]) -> None:
     section = content.split(start, 1)[1].split(end, 1)[0]
     actual = len(CATEGORY_LINK.findall(section))
     if actual != len(categories):
-        raise SkillsetError(f"{path}: category reference links do not match metadata.categories")
+        raise SkillsetError(f"{path}: category reference links do not match metadata.reference-categories")
 
 
 def discover_references(root: Path) -> tuple[Reference, ...]:
@@ -165,7 +165,7 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
         scope = metadata.scalar("scope", metadata=True)
         output_format = metadata.scalar("output-format", metadata=True)
         related_skills = metadata.scalar("related-skills", metadata=True)
-        categories = metadata.items("categories", metadata=True)
+        categories = metadata.items("reference-categories", metadata=True)
         domains = metadata.items("domain", metadata=True)
 
         if not SKILL_NAME.fullmatch(name):
@@ -187,12 +187,12 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
         if output_format not in ALLOWED_OUTPUT_FORMATS:
             raise SkillsetError(f"{path}: unsupported output format '{output_format}'")
         if not categories:
-            raise SkillsetError(f"{path}: metadata.categories must be a non-empty list")
+            raise SkillsetError(f"{path}: metadata.reference-categories must be a non-empty list")
         if not domains:
             raise SkillsetError(f"{path}: metadata.domain must be a non-empty list")
-        _validate_sorted_unique(f"{path}: metadata.categories", categories)
+        _validate_sorted_unique(f"{path}: metadata.reference-categories", categories)
         _validate_sorted_unique(f"{path}: metadata.domain", domains)
-        _validate_allowed(f"{path}: metadata.categories", categories, ALLOWED_CATEGORIES)
+        _validate_allowed(f"{path}: metadata.reference-categories", categories, ALLOWED_CATEGORIES)
         _validate_allowed(f"{path}: metadata.domain", domains, ALLOWED_DOMAINS)
 
         source_reference_names = {item.name for item in (path.parent / "references").glob("*") if item.exists()}

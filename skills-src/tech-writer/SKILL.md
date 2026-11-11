@@ -5,7 +5,7 @@ metadata:
   version: "1.2.0"
   domain:
     - technical-documentation
-  categories:
+  reference-categories:
     - code-reviews
     - git-commits
     - review-merge-requests

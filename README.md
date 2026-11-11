@@ -74,7 +74,7 @@ section.
 The skill set uses two classifications:
 
 - A **category** names the kind of guidance a reference file covers. Skills
-  and reference files both declare categories.
+  select reference categories to include that guidance.
 - A **domain** names the subject area a skill works in. Only skills declare
   domains.
 
@@ -85,12 +85,16 @@ Both may contain multiple values. The supported categories are:
 - `review-technical-documentation`, `write-markdown`,
   `write-technical-documentation`
 
-Skills declare sorted, list-valued `metadata.categories` and
+Skills declare sorted, list-valued `metadata.reference-categories` and
 `metadata.domain` fields. Reference files declare a
 `categories` list. A reference file is provisioned when at least one of its
-categories intersects the selected skill's categories. Installation copies it
-flat into `references/` of the skill, once, regardless of how many
-categories it shares with the skill.
+categories intersects the selected skill's reference categories. Installation
+copies it flat into `references/` of the skill, once, regardless of how many
+categories match.
+
+The former skill field `metadata.categories` is no longer accepted; rename it
+to `metadata.reference-categories`. Lock files and overview JSON retain their
+`categories` fields, and CLI category filters are unchanged.
 
 ## Commit-Series Workflow
 

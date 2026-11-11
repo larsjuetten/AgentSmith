@@ -81,7 +81,7 @@
       ],
       "files": [
         {
-          "digest": "b45e23730962e9cf1fa9c6dff270de8fc7a40d8092ba684f1b5a5fdb08b714c6",
+          "digest": "1cdaaf61e203652dca50c664cc899939889caf053b256ef6520c49d43f29153c",
           "source": "skills-src/backlog-builder/SKILL.md",
           "target": "SKILL.md"
         }
@@ -125,7 +125,7 @@
       ],
       "files": [
         {
-          "digest": "7972b4efa4542fd74341ac6304dd8e0a4c8eac38112fa04811fded005b830962",
+          "digest": "dafbd5a3b1d6ab621eeb88f6d0d80f482035b8e04d89f9cb16224fb75ca3b77f",
           "source": "skills-src/cli-developer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -184,7 +184,7 @@
       ],
       "files": [
         {
-          "digest": "3ebe2a9afd6859983aee0a103ba2a96e0f1dcb62d3ce207de2367977d0cf0d29",
+          "digest": "691507a5e8b9192ac239c0fc116115954d3e18b210a18e82d0611b0b03263f70",
           "source": "skills-src/cloud-architect/SKILL.md",
           "target": "SKILL.md"
         }
@@ -217,7 +217,7 @@
       ],
       "files": [
         {
-          "digest": "22fefab7392d381b7c37465e907e0dd405bba5674c36aae4cd1f937c0635c23e",
+          "digest": "4375e3164b513c551d0072273ce57114092bd5aeed6604821ce02e58e6fca189",
           "source": "skills-src/commit-series/SKILL.md",
           "target": "SKILL.md"
         }
@@ -256,7 +256,7 @@
       ],
       "files": [
         {
-          "digest": "d15fbeb3e8e50ed00be6c05eadec8644e9ae8fbd3e37ff514992ec48858642f3",
+          "digest": "b16b0d54fa087dae7f868da0a59ef2204ee062dc400aeffc77e074f5a65942ca",
           "source": "skills-src/devops-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -334,7 +334,7 @@
       ],
       "files": [
         {
-          "digest": "6ba23d07e8ade060759a2136b11f50eed4e9ac0a3a41e2ce525ea9f1189d8c4c",
+          "digest": "4bfec9c45d2e3fac4ffdca5467f7a0a4dd7fa12931c3e1dce45e905580613663",
           "source": "skills-src/manage-jira-stories/SKILL.md",
           "target": "SKILL.md"
         }
@@ -368,7 +368,7 @@
       ],
       "files": [
         {
-          "digest": "72c5a794c2410e3edd3817a70d52a312c167323941c63db5dd431cddc3cb2053",
+          "digest": "55877d02605bb9a53ea1ceda369cce8c638479c25321c226bf25368734e02289",
           "source": "skills-src/requirement-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -421,7 +421,7 @@
       ],
       "files": [
         {
-          "digest": "1b17663d7ea5bfd1a653fec9613f6314a2f3c4a75991c0727fba4968a8b37e71",
+          "digest": "2cdd254b568519f51d910c0a7acd8ff240f572bb68a536af17496a43ee4ef494",
           "source": "skills-src/security-reviewer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -480,7 +480,7 @@
       ],
       "files": [
         {
-          "digest": "e1eb111fe358e1647e548f376c4b801b72dbaee72a76ee60062556b8580a7500",
+          "digest": "c67f0b22902d3f877ef6fc8995cd6a13299d1d19118837ba3eba914ff46c4aae",
           "source": "skills-src/software-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -562,7 +562,7 @@
       ],
       "files": [
         {
-          "digest": "b30eb5383cc29baee811d0896f0ddef3126ee1b1583be9f3acea10466a0dfa60",
+          "digest": "981e525e33a4c1ad502f65710b6c6c837889c65e983acea437c07e709a362e98",
           "source": "skills-src/tech-writer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -625,7 +625,7 @@
       ],
       "files": [
         {
-          "digest": "50106f0a0ea6af8beef9be61858a0c9bae11859e35a06f767bf386ca363e25e8",
+          "digest": "2392d39cd73dc67952ed37e223a84ed31725742fd95bb0bf8d0be1914981cf76",
           "source": "skills-src/test-engineer/SKILL.md",
           "target": "SKILL.md"
         }

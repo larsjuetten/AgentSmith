@@ -5,7 +5,7 @@ metadata:
   version: "1.1.0"
   domain:
     - product-management
-  categories:
+  reference-categories:
     - code-reviews
     - git-commits
     - write-markdown

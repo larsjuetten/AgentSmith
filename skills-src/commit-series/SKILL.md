@@ -7,7 +7,7 @@ metadata:
     - devops-engineering
     - software-engineering
 
-  categories:
+  reference-categories:
     - git-commits
   triggers: commits, commit series, split changes into commits, commit completed work
   scope: software-engineering

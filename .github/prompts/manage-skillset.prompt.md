@@ -23,12 +23,12 @@ generated release snapshot.
    - Profile bodies start with one H1 and use at most H5; installation
      increments their headings and combines all matching profiles.
    - Keep skill names lowercase kebab-case and equal to their directory names.
-   - Keep `metadata.domain` and `metadata.categories` as sorted YAML lists.
-   - Use only `development`, `documentation`, `engineering`, and `review`
-     categories.
+   - Keep `metadata.domain` and `metadata.reference-categories` as sorted YAML
+     lists.
+   - Use only the supported reference categories listed in `README.md`.
    - Keep instruction `categories` as sorted YAML lists.
    - Keep each managed category link in `SKILL.md` aligned with the skill's
-     categories.
+     reference categories.
 4. Determine version changes:
    - Bump each changed skill version when its behavior or references change.
    - Use a patch skill-set bump for compatible fixes.
