@@ -334,7 +334,7 @@
       ],
       "files": [
         {
-          "digest": "c45584390f99ad638d3fb43a60b264c5eadaf3ea63c74ae99e047675bcc8e31c",
+          "digest": "a07ebefab6a9761342efa6e9cba3fdc9c735d1b1b479d66d8204acf6ef220a06",
           "source": "skills-src/manage-jira-stories/SKILL.md",
           "target": "SKILL.md"
         }
