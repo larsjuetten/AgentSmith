@@ -32,6 +32,7 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     assert [profile.name for profile in lock.profiles] == [
         "docs",
         "infrastructure",
+        "product-management",
         "source-code",
         "test",
     ]

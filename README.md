@@ -382,9 +382,9 @@ Exit statuses are:
 
 A **profile** is an authored set of directory instructions and required
 skills. A **template** composes those instructions into the installed
-`AGENTS.md` document. Profiles cover source code, tests, documentation, and
-infrastructure; the locked names are `docs`, `infrastructure`, `source-code`,
-and `test`.
+`AGENTS.md` document. Profiles cover source code, tests, documentation,
+infrastructure, and product management; the locked names are `docs`,
+`infrastructure`, `product-management`, `source-code`, and `test`.
 
 For example, combine production-code and testing guidance in one directory:
 
@@ -436,7 +436,17 @@ Install a single profile into an existing directory:
 support/bin/skillset install profiles --name '^source-code$' --target "$TARGET/src"
 ```
 
-Installation writes only `<target>/AGENTS.md`. Frontmatter is removed.
+For Jira story management, install the product-management profile and its
+required skill. The profile explicitly lists `manage-jira-stories`; it does not
+automatically include other skills in the product-management domain:
+
+```bash
+support/bin/skillset install profiles --name '^product-management$' \
+  --target "$TARGET" --with-skills --skills-target "$TARGET/.agents"
+```
+
+Profile installation writes `<target>/AGENTS.md`. With `--with-skills`, required
+skills are also installed separately. Frontmatter is removed from the profile.
 Each included profile body retains provenance markers:
 
 ```text

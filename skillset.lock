@@ -43,6 +43,17 @@
       "version": "1.0.0"
     },
     {
+      "description": "Agent instructions for managing Jira user stories in the product-management domain.",
+      "digest": "faca908694c88a50c76d200f3493092afe5495b8b6c2e0bca37f441d9ff8c62d",
+      "name": "product-management",
+      "skills": [
+        "manage-jira-stories"
+      ],
+      "source": "profiles-src/product-management/PROFILE.md",
+      "template": null,
+      "version": "1.0.0"
+    },
+    {
       "description": "Agent instructions for directories that contain production source code.",
       "digest": "2ea3848884e32f8e66da29ca5ac7465a6391b44abca8bd03c0ab73566bcf4c26",
       "name": "source-code",

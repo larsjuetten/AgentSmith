@@ -156,6 +156,7 @@ def test_overview_without_subcommand_shows_skills_and_profiles(
     assert [profile["name"] for profile in value["profiles"]] == [
         "docs",
         "infrastructure",
+        "product-management",
         "source-code",
         "test",
     ]
