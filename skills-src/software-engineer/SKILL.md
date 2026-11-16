@@ -26,13 +26,13 @@ metadata:
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Clean code guidance](references/)
-- [Go coding guidance](references/)
-- [Python coding guidance](references/)
-- [Shell coding guidance](references/)
-- [Code review guidance](references/)
-- [Git commit guidance](references/)
-- [Markdown writing guidance](references/)
+- [Clean code guidance](references/clean-code.md)
+- [Go coding guidance](references/golang.md)
+- [Python coding guidance](references/python.md)
+- [Shell coding guidance](references/shell.md)
+- [Code review guidance](references/code-smells.md)
+- [Git commit guidance](references/conventional-commits.md)
+- [Markdown writing guidance](references/markdown-style-guide.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 
@@ -72,8 +72,8 @@ relevant to the files being changed or reviewed:
 - `python.md` for Python
 - `shell.md` for shell scripts
 
-The installed category directories under `references/` next to this skill
-resolve these references.
+The installed reference files under `references/` next to this skill resolve
+these links.
 
 For other languages, follow the repository's local references and established
 patterns. When instructions conflict, use the most specific applicable guidance.

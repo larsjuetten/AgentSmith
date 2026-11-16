@@ -87,7 +87,7 @@ SKILL_BLOCK_END = "<!-- END MANAGED SKILL REFERENCES -->"
 LOCK_VERSION = 3
 SEMANTIC_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-CATEGORY_LINK = re.compile(r"\]\(references/\)")
+CATEGORY_LINK = re.compile(r"\]\(references/(?:[^)]+)?\)")
 
 
 def _relative(path: Path, root: Path) -> str:
