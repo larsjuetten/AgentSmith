@@ -155,6 +155,16 @@
         },
         {
           "categories": [
+            "code-reviews",
+            "coding-clean-code"
+          ],
+          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "name": "code-smells.md",
+          "source": "references-src/code-smells.md",
+          "target": "references/code-smells.md"
+        },
+        {
+          "categories": [
             "coding-golang"
           ],
           "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
@@ -286,6 +296,16 @@
         },
         {
           "categories": [
+            "code-reviews",
+            "coding-clean-code"
+          ],
+          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "name": "code-smells.md",
+          "source": "references-src/code-smells.md",
+          "target": "references/code-smells.md"
+        },
+        {
+          "categories": [
             "git-commits"
           ],
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
@@ -398,6 +418,16 @@
         },
         {
           "categories": [
+            "code-reviews",
+            "coding-clean-code"
+          ],
+          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "name": "code-smells.md",
+          "source": "references-src/code-smells.md",
+          "target": "references/code-smells.md"
+        },
+        {
+          "categories": [
             "git-commits"
           ],
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
@@ -451,6 +481,16 @@
         },
         {
           "categories": [
+            "code-reviews",
+            "coding-clean-code"
+          ],
+          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "name": "code-smells.md",
+          "source": "references-src/code-smells.md",
+          "target": "references/code-smells.md"
+        },
+        {
+          "categories": [
             "git-commits"
           ],
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
@@ -491,7 +531,7 @@
       ],
       "files": [
         {
-          "digest": "c67f0b22902d3f877ef6fc8995cd6a13299d1d19118837ba3eba914ff46c4aae",
+          "digest": "0a8b34caf3a14efa210c37c0e0e5d3d5213dc3be0416b098e8940aaefe601bb4",
           "source": "skills-src/software-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -507,6 +547,16 @@
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
+        },
+        {
+          "categories": [
+            "code-reviews",
+            "coding-clean-code"
+          ],
+          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "name": "code-smells.md",
+          "source": "references-src/code-smells.md",
+          "target": "references/code-smells.md"
         },
         {
           "categories": [
@@ -592,6 +642,16 @@
         },
         {
           "categories": [
+            "code-reviews",
+            "coding-clean-code"
+          ],
+          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "name": "code-smells.md",
+          "source": "references-src/code-smells.md",
+          "target": "references/code-smells.md"
+        },
+        {
+          "categories": [
             "git-commits"
           ],
           "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
@@ -653,6 +713,16 @@
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
+        },
+        {
+          "categories": [
+            "code-reviews",
+            "coding-clean-code"
+          ],
+          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "name": "code-smells.md",
+          "source": "references-src/code-smells.md",
+          "target": "references/code-smells.md"
         },
         {
           "categories": [

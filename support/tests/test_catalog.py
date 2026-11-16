@@ -73,6 +73,7 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
         "test-engineering",
     )
     assert "clean-code.md" in references
+    assert "code-smells.md" in references
     assert "golang.md" in references
     assert "python.md" in references
     assert "shell.md" in references
@@ -80,6 +81,7 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
 
     targets = {reference.target for reference in software_engineer.references}
     assert "references/clean-code.md" in targets
+    assert "references/code-smells.md" in targets
     assert "references/golang.md" in targets
     assert "references/python.md" in targets
     assert "references/shell.md" in targets

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -109,10 +110,19 @@ def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -
     assert (installed / "SKILL.md").is_file()
     assert (references / "python.md").is_file()
     assert (references / "clean-code.md").is_file()
+    assert (references / "code-smells.md").is_file()
     assert (references / "markdown-style-guide.md").is_file()
     assert not (references / "coding-python").exists()
     assert not (target / "references").exists()
-    assert "](references/)" in (installed / "SKILL.md").read_text()
+
+    skill_content = (installed / "SKILL.md").read_text(encoding="utf-8")
+    start = "<!-- BEGIN MANAGED CATEGORY REFERENCES -->"
+    end = "<!-- END MANAGED CATEGORY REFERENCES -->"
+    category_references = skill_content.split(start, 1)[1].split(end, 1)[0]
+    linked_references = set(re.findall(r"\]\((references/[^)]+)\)", category_references))
+    expected_references = {f"references/{path.name}" for path in references.glob("*.md")}
+    assert linked_references == expected_references
+    assert all((installed / reference).is_file() for reference in linked_references)
 
     stale = references / "stale.md"
     stale.write_text("stale", encoding="utf-8")
