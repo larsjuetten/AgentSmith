@@ -22,7 +22,7 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     validate_lock(repo_root, repo_root / "skillset.lock")
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert lock.skillset_version == "1.2.0"
+    assert lock.skillset_version == "1.3.0"
     assert lock.lock_version == 3
     assert len(lock.skills) == 11
     commit_series = next(skill for skill in lock.skills if skill.name == "commit-series")
@@ -32,6 +32,7 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     assert [profile.name for profile in lock.profiles] == [
         "docs",
         "infrastructure",
+        "product-management",
         "source-code",
         "test",
     ]
@@ -44,7 +45,7 @@ def test_jira_story_skill_is_packaged_with_markdown_guidance(repo_root: Path) ->
     lock = load_lock(repo_root / "skillset.lock")
     skill = next(skill for skill in lock.skills if skill.name == "manage-jira-stories")
 
-    assert skill.version == "1.0.0"
+    assert skill.version == "1.1.0"
     assert skill.domains == ("product-management",)
     assert skill.categories == ("write-markdown",)
     assert {source.target for source in skill.files} == {"SKILL.md"}

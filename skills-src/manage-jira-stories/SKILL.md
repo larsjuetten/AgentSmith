@@ -2,7 +2,7 @@
 name: manage-jira-stories
 description: 'Create or update Jira user stories from filesystem files, GitLab issues, or interactive question-and-answer elicitation. Use when creating Jira stories on demand, importing GitLab issues into Jira, synchronizing story changes from a source or prompt, checking for duplicates, or linking source counterparts. Require explicit Jira project, epic choice, and labels per request; review updates before writing and report outcomes in a linked results table.'
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   domain:
     - product-management
   reference-categories:
@@ -17,6 +17,7 @@ argument-hint: 'Create or update Stories; specify source, Jira project, epic or 
 # Manage Jira Stories
 
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
+
 ## Category References
 
 - [Markdown writing guidance](references/)
@@ -42,6 +43,10 @@ using the host's structured question tool when available.
 - Jira project key.
 - Epic key or an unambiguous epic name, or explicit **no epic**.
 - Jira labels (tags), including an explicitly empty list if desired.
+- Jira components, including an explicitly empty list if none are desired. Ask
+  for components whenever they are not given in the prompt.
+- Story title prefix: propose a repository-derived project identifier and obtain
+  explicit approval, a replacement, or a decision to omit it for this request.
 - For updates, target Jira keys or a confirmed source-to-Story mapping.
 
 The issue type is always **Story**; do not ask the user to select it. Discover
@@ -67,8 +72,33 @@ them. Do not derive Jira priority from source labels without instructions.
 
 Prepare a useful title, description and acceptance criteria, preserving any
 unresolved questions explicitly. Include a verified source reference where
-available. Use the existing project's story style without importing unrelated
-local-backlog identifier or changelog requirements.
+available. Keep acceptance criteria as distinct content for the Jira Story's
+acceptance-criteria field; do not bury them in the description. Use the existing
+project's story style without importing unrelated local-backlog identifier or
+changelog requirements.
+
+#### Confirm the Repository Prefix
+
+Each Story's subject (Jira summary/title) should identify its repository project
+with a prefix such as `[my-project] Add access controls`, subject to the user's
+explicit decision. Derive a candidate from the repository being worked on:
+inspect its project documentation or manifest and Git remote repository name.
+Use the local repository directory name only as a fallback. Do not equate the
+repository project identifier with the destination Jira project key.
+
+Show the proposed prefix, the repository evidence used and an example title.
+Ask the user to accept it, supply a different identifier or omit the prefix;
+never apply an inferred prefix without approval. Reuse an explicit choice
+within this request only. If repository identity is missing, conflicting or
+ambiguous, ask rather than guessing. For multiple repositories, confirm the
+mapping and prefix choice for each repository instead of using one globally.
+
+Apply the approved `[identifier] ` prefix exactly once to every agreed Story
+title. Preserve an already matching prefix. If a source or existing Story has
+a different prefix, show the proposed title and resolve the conflict before
+writing. On updates, include any prefix addition, replacement or removal in the
+field-level review below. Declining a new prefix does not authorize removal of
+an existing one.
 
 ### 2. Verify Access and Destination
 
@@ -78,9 +108,15 @@ provider, endpoint, epic field ID or markup format.
 
 Verify the project, Story support, required fields and requested epic identity.
 Resolve epic names to keys and ask if multiple matches remain. Inspect the live
-field mapping and supported epic relationship; a sub-task parent field is not
-automatically the epic field. Confirm that the destination permits the chosen
-association, including a cross-project epic if requested.
+field mapping for the components and acceptance-criteria fields, including
+their IDs and supported data formats. Verify that requested components exist
+in the destination project. Acceptance criteria must be written to the
+Story's designated acceptance-criteria field on create and update. If no
+writable field is available for acceptance criteria, stop and ask how to
+proceed; do not silently move them into the description. Inspect the supported
+epic relationship; a sub-task parent field is not automatically the epic
+field. Confirm that the destination permits the chosen association, including a
+cross-project epic if requested.
 
 On missing tools, denied permissions or authentication errors, report the exact
 blocker. Use the integration's authorization mechanism; never request tokens in
@@ -92,6 +128,8 @@ relevant change and reconcile state before resuming.
 Before creating, inspect source descriptions, comments and available external
 links for Jira references. Search Jira by source URLs, identifiers and relevant
 titles, including tickets outside the requested epic and closed tickets.
+Search relevant titles both with and without the proposed prefix so naming
+differences do not hide existing counterparts.
 Follow relevant pagination; an incomplete search is not proof of absence.
 Report inaccessible search scopes rather than claiming global completeness.
 
@@ -117,11 +155,19 @@ the user already chose explicitly for this request. Extension preserves existing
 labels and adds unique requested labels; replacement uses exactly the supplied
 list. An empty extension changes nothing; an empty replacement clears labels.
 
+Ask whether requested components **extend** or **replace** existing components
+unless the user already chose explicitly for this request. Extension preserves
+existing components and adds unique requested components; replacement uses
+exactly the supplied list. An empty extension changes nothing; an empty
+replacement clears components.
+
 Preserve unrelated fields and manually maintained description sections. If
 source and Jira content conflict or the managed content boundary is unclear,
 ask how to reconcile rather than replacing the entire description.
 Do not clear an existing epic merely because the request says "no epic":
 confirm whether this means preserve the current association or remove it.
+Include the acceptance-criteria field and components in the field-level
+before/after review whenever they will change.
 
 Re-read the Story immediately before writing. If reviewed fields changed since
 the preview, refresh the proposed changes and obtain confirmation again. Use
@@ -130,9 +176,11 @@ limitation rather than claiming atomic conflict protection.
 
 ### 5. Write and Reconcile
 
-Create one Story per agreed source or apply only confirmed update fields.
-Use tool-supported markup conversion, verifying that descriptions and acceptance
-criteria remain readable. Record each returned key and URL immediately.
+Create one Story per agreed source with acceptance criteria in the designated
+Jira field and the confirmed components assigned, or apply only confirmed update
+fields. Use tool-supported markup conversion, verifying that descriptions and
+acceptance criteria remain readable. Record each returned key and URL
+immediately.
 
 Keep a per-source mapping and outcome while processing batches. On a timeout,
 interrupted response or uncertain write, search or read Jira to determine what
@@ -151,7 +199,8 @@ comment and write it **only when requested**. Read existing comments before
 adding it, avoid duplicate backlinks and reconcile uncertain comment writes.
 Do not treat approval of Jira changes as permission to write to GitLab.
 
-Read back each written Story and verify project, type, title, intended content,
+Read back each written Story and verify project, type, title (including the
+approved prefix choice), description, acceptance-criteria field, components,
 labels and epic. Check any requested backlink separately. If verification or
 linking fails after creation, retain the key and report partial success; do
 not claim the whole operation succeeded.
@@ -170,9 +219,10 @@ Use explicit outcomes: created, updated, skipped, ambiguous, failed or unverifie
 For unprocessed batch items, list known sources and explain incomplete selection
 if enumeration itself failed.
 
-After the table, summarize verified epic and label assignments, search coverage,
-backlink status, unresolved questions and remaining work. Distinguish a written
-but unverified Story from a verified creation.
+After the table, summarize the confirmed prefix choice, verified epic,
+components and label assignments, search coverage, backlink status, unresolved
+questions and remaining work. Distinguish a written but unverified Story from a
+verified creation.
 
 ## Invocation Examples
 
@@ -180,16 +230,20 @@ The following values are illustrative, never defaults:
 
 ```text
 Create a Jira Story from ./stories/access.md in project EXAMPLE,
-epic EXAMPLE-42, labels [platform]. Do not modify the source file.
+epic EXAMPLE-42, components [Frontend], labels [platform]. Do not modify the
+source file.
+Propose a title prefix from this repository and ask me before using it.
 
 Create Stories for open GitLab issues in group/tooling carrying both
 improvement and medium. Jira project EXAMPLE, epic "Tooling",
-labels [platform]. Ask about ambiguous existing counterparts.
+components [Platform], labels [platform]. Ask about ambiguous existing
+counterparts.
 
 Develop a user story with me through questions and answers, then create it
-in project EXAMPLE, no epic, labels [].
+in project EXAMPLE, no epic, components [], labels [].
 
 Update EXAMPLE-73 from the supplied GitLab issue in project EXAMPLE,
-epic EXAMPLE-42, labels [platform]. Show changes first and ask whether
-to extend or replace labels. Offer a backlink comment separately.
+epic EXAMPLE-42, components [Platform], labels [platform]. Show changes first
+and ask whether to extend or replace components and labels. Offer a backlink
+comment separately.
 ```

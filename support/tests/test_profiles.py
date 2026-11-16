@@ -51,7 +51,12 @@ def test_select_profiles_allows_multiple_matches(repo_root: Path) -> None:
     assert select_profiles(lock, ["^test$"], [])[0].name == "test"
     with pytest.raises(SkillsetError, match="no locked profiles match"):
         select_profiles(lock, ["^missing$"], [])
-    assert [profile.name for profile in select_profiles(lock, ["e"], [])] == ["infrastructure", "source-code", "test"]
+    assert [profile.name for profile in select_profiles(lock, ["e"], [])] == [
+        "infrastructure",
+        "product-management",
+        "source-code",
+        "test",
+    ]
     with pytest.raises(UsageError, match="invalid Python regular expression"):
         select_profiles(lock, ["["], [])
     infrastructure = select_profiles(lock, ["e"], ["^cloud-architect$"])[0]
@@ -122,6 +127,20 @@ def test_install_creates_agents_md_and_warns_about_missing_skills(
     assert "create profiles source-code" in output.out
     assert "security-reviewer, software-engineer" in output.err
     assert "--with-skills" in output.err
+
+
+def test_product_management_installs_jira_profile_and_skill(repo_root: Path, target: Path) -> None:
+    """Install Jira guidance into AGENTS.md and the required skill separately."""
+    namespace = _namespace(target, name=["^product-management$"], with_skills=True)
+
+    assert run_profiles_install_command(repo_root, namespace) == 0
+
+    content = (target / "AGENTS.md").read_text(encoding="utf-8")
+    assert "## Product Management Instructions" in content
+    assert "- [manage-jira-stories](#manage-jira-stories)" in content
+    assert "## manage-jira-stories" in content
+    installed = namespace.skills_target / "skills/manage-jira-stories/SKILL.md"
+    assert installed.read_bytes() == (repo_root / "skills-src/manage-jira-stories/SKILL.md").read_bytes()
 
 
 def test_install_reports_collision_without_mode(repo_root: Path, target: Path) -> None:
@@ -384,7 +403,7 @@ def test_overview_emits_json_and_human_output(repo_root: Path, capsys: pytest.Ca
     namespace = argparse.Namespace(name=[], skill=[], json=False)
     assert run_profiles_overview_command(repo_root, namespace) == 0
     output = capsys.readouterr().out
-    for name in ("docs", "infrastructure", "source-code", "test"):
+    for name in ("docs", "infrastructure", "product-management", "source-code", "test"):
         assert f"  {name} 1.0.0" in output
 
 
