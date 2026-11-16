@@ -626,6 +626,7 @@
     {
       "categories": [
         "code-reviews",
+        "coding-golang",
         "coding-python"
       ],
       "description": "Design and implement comprehensive test suites for agent skills and platform code. Creates unit tests, integration tests, E2E tests, test architectures, mocking strategies, coverage analysis, and performance test plans. Use for test automation, quality gates, gap analysis, flaky test debugging, security testing, and shift-left testing practices.",
@@ -636,7 +637,7 @@
       ],
       "files": [
         {
-          "digest": "2392d39cd73dc67952ed37e223a84ed31725742fd95bb0bf8d0be1914981cf76",
+          "digest": "5663d186a19e98327d8ce36c7f4e5e0e55d925b7040f8a981221f2883b382908",
           "source": "skills-src/test-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -652,6 +653,15 @@
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
+        },
+        {
+          "categories": [
+            "coding-golang"
+          ],
+          "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
+          "name": "golang.md",
+          "source": "references-src/languages/golang.md",
+          "target": "references/golang.md"
         },
         {
           "categories": [

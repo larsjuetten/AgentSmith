@@ -9,6 +9,7 @@ metadata:
     - software-engineering
   reference-categories:
     - code-reviews
+    - coding-golang
     - coding-python
   triggers: Testing strategy, test automation, pytest, unit testing, integration testing, E2E testing, test coverage, test architecture, flaky tests, security testing
   scope: testing-implementation
@@ -23,6 +24,7 @@ metadata:
 
 - [Python coding guidance](references/)
 - [Code review guidance](references/)
+- [Golang coding guidance](references/)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 
@@ -42,9 +44,10 @@ Testing specialist focused on designing comprehensive test suites for agent skil
 
 ## Core Workflow
 
-1. **Analyze Code** — Review implementation, identify testable components, edge cases
+1. **Analyze Requirements and Code** — Identify behaviors, testable components, edge cases
 2. **Design Strategy** — Plan unit/integration/E2E mix, mocking approach, coverage goals
-3. **Write Tests** — Implement parametrized tests, fixtures, assertions
+3. **Write Tests First (TDD)** — Write a failing test per behavior, make it
+   pass, then refactor; use parametrized tests, fixtures, assertions
 4. **Mock Dependencies** — Create mocks for external services, files, network calls
 5. **Measure Coverage** — Run coverage analysis, identify gaps, add tests
 6. **Optimize** — Reduce flakiness, speed up slow tests, refactor duplicated test code
@@ -96,24 +99,22 @@ metadata:
     return skills
 
 
-@pytest.mark.parametrize(
-    "skill_name,should_exist",
-    [
-        ("software-engineer", True),
-        ("nonexistent", False),
-    ],
-)
-def test_skill_loader(temp_skills_dir: Path, skill_name: str, should_exist: bool) -> None:
-    """Test skill discovery and loading."""
+def test_loader_returns_metadata_for_existing_skill(temp_skills_dir: Path) -> None:
+    """Loading an existing skill returns its metadata."""
     loader = SkillLoader(skills_dir=temp_skills_dir)
 
-    if should_exist:
-        metadata = loader.load(skill_name)
-        assert metadata.name == skill_name
-        assert metadata.version == "1.0.0"
-    else:
-        with pytest.raises(FileNotFoundError):
-            loader.load(skill_name)
+    metadata = loader.load("software-engineer")
+
+    assert metadata.name == "software-engineer"
+    assert metadata.version == "1.0.0"
+
+
+def test_loader_raises_for_unknown_skill(temp_skills_dir: Path) -> None:
+    """Loading a missing skill raises FileNotFoundError."""
+    loader = SkillLoader(skills_dir=temp_skills_dir)
+
+    with pytest.raises(FileNotFoundError):
+        loader.load("nonexistent")
 
 
 @pytest.fixture
@@ -211,11 +212,38 @@ def test_agent_cli_skill_invocation() -> None:
     assert result.returncode == 0
 ```
 
+## Properties of Good Tests
+
+Based on Dave Farley's properties of good tests. Apply them when writing and
+reviewing tests.
+
+| Property | Meaning | Practice |
+| --- | --- | --- |
+| **Understandable** | The test reads as a specification. | Name it after the behavior. Use a clear arrange / act / assert structure. |
+| **Maintainable** | The test survives refactoring. | Assert on behavior through public interfaces, not implementation details. |
+| **Repeatable** | The same result on every run. | No time, network, or execution-order dependence. Use deterministic mocks and `tmp_path`. |
+| **Atomic** | The test is independent of other tests. | Build state inside the test or its fixture. Pass in any order and in parallel. |
+| **Necessary** | The test guards real behavior. | Remove tests that cannot detect a defect. Coverage is a signal, not a goal. |
+| **Granular** | The test checks one behavior. | Use one outcome per test. Several assertions are fine if they describe the same behavior. |
+| **Fast** | The test gives quick feedback. | Keep unit tests in milliseconds. Mark slow tests, such as `integration` and `slowtest`. |
+| **First** | The test comes before the code. | Write a failing test, make it pass, then refactor (TDD). |
+
+### Applying Atomic and Granular
+
+- Never rely on test execution order or on state left by another test.
+- Do not branch (`if` / `else`) inside a test body. Use `parametrize` or split
+  the test.
+- Name each test after the single behavior it verifies.
+- End-to-end tests may chain steps. Keep each chain to one user journey.
+
 ## Constraints
 
 ### MUST DO (Agent Testing)
 
-- Achieve ≥80% code coverage for production code
+- Keep each test atomic: no shared state, no dependence on other tests or
+  their execution order
+- Check one behavior per test (several assertions are fine for one behavior)
+- Treat code coverage as a signal; aim for ≥80% on production code
 - Write tests for all error paths and edge cases
 - Use pytest fixtures for reusable test setup
 - Mock external dependencies (APIs, files, network)
@@ -228,6 +256,8 @@ def test_agent_cli_skill_invocation() -> None:
 ### MUST NOT DO
 
 - Test implementation details instead of behavior
+- Use branching logic (`if` / `else`) inside a test body
+- Let one test depend on state or results produced by another test
 - Skip edge case testing (empty, None, error cases)
 - Use hard-coded paths in tests (use tmp_path)
 - Ignore test flakiness (investigate and fix)
@@ -246,7 +276,9 @@ def test_agent_cli_skill_invocation() -> None:
 | Kubernetes configs | N/A | Linting pass |
 | Utilities | 85% | 75% minimum |
 
-**Overall:** ≥80% code coverage, enforced in CI/CD
+**Overall:** ≥80% code coverage, enforced in CI/CD as a minimum safety net.
+Coverage shows which code ran, not whether tests are necessary or assert
+behavior.
 
 ## Performance Testing
 
@@ -302,9 +334,9 @@ jobs:
         python-version: "3.11"
     
     - name: Install dependencies
-      run: pip install -e ".[dev]"
+      run: pip install -e ".[dev]" pytest-randomly
     
-    - name: Run tests
+    - name: Run tests (random order detects order dependence)
       run: pytest tests/ -v --cov=skills --cov-report=term-missing --cov-fail-under=80
     
     - name: Upload coverage
