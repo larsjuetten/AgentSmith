@@ -49,3 +49,14 @@ readable, and easy to maintain.
   "link".
 - **Relative Paths**: Use relative paths for internal documentation links to
   ensure they resolve correctly in git repositories.
+
+## 6. Linter Compatibility
+
+- **Blank Lines**: Surround headings, lists, tables, and fenced code blocks with
+  one blank line, and never leave more than one blank line in a row.
+- **Final Newline**: End every file with exactly one newline.
+- **No Bare URLs**: Wrap a URL in `<...>` or use a link with descriptive text.
+- **Tables**: Put one space on each side of every pipe, including in the
+  delimiter row, for example `| --- | --- |`.
+- **Repository Configuration**: When the target repository configures a
+  Markdown linter, follow its configuration where it differs from this guide.

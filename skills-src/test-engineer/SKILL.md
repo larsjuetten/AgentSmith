@@ -2,7 +2,7 @@
 name: test-engineer
 description: Design and implement comprehensive test suites for agent skills and platform code. Creates unit tests, integration tests, E2E tests, test architectures, mocking strategies, coverage analysis, and performance test plans. Use for test automation, quality gates, gap analysis, flaky test debugging, security testing, and shift-left testing practices.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   domain:
     - devops-engineering
     - quality-assurance
@@ -11,7 +11,7 @@ metadata:
     - code-reviews
     - coding-golang
     - coding-python
-  triggers: Testing strategy, test automation, pytest, unit testing, integration testing, E2E testing, test coverage, test architecture, flaky tests, security testing
+  triggers: Testing strategy, test automation, pytest, unit testing, integration testing, E2E testing, test coverage, Go test coverage, test architecture, flaky tests, security testing
   scope: testing-implementation
   output-format: test-code-and-plans
   related-skills: software-engineer, security-reviewer
@@ -22,9 +22,9 @@ metadata:
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
-- [Python coding guidance](references/)
-- [Code review guidance](references/)
-- [Golang coding guidance](references/)
+- [Python coding guidance](references/python.md)
+- [Code review guidance](references/code-smells.md)
+- [Golang coding guidance](references/golang.md)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 
@@ -65,6 +65,15 @@ This skill tests:
 
 See: [software-engineer](../software-engineer/SKILL.md) for language patterns
 and code quality.
+
+## Repository Test Policy
+
+Read the target repository's own test rules before designing a suite, for
+example in `AGENTS.md` or contribution guidelines. When they restrict test types
+or tools, such as unit tests only or no real external processes, they override
+the default test mix and the constraints below. Existing tests that do not
+follow such a policy are separate follow-up work: do not extend them and do not
+claim that they conform.
 
 ## Test Architecture
 
@@ -236,6 +245,14 @@ reviewing tests.
 - Name each test after the single behavior it verifies.
 - End-to-end tests may chain steps. Keep each chain to one user journey.
 
+### Checking That Tests Detect Defects
+
+- In a throwaway copy, never in the working tree, replace the code under test
+  with a no-op and then with an always-failing version, and run the suite.
+- If nothing fails, the behavior is not asserted. If only an unrelated test
+  fails, the code is covered only incidentally.
+- Remove the throwaway copy afterwards.
+
 ## Constraints
 
 ### MUST DO (Agent Testing)
@@ -278,7 +295,21 @@ reviewing tests.
 
 **Overall:** ≥80% code coverage, enforced in CI/CD as a minimum safety net.
 Coverage shows which code ran, not whether tests are necessary or assert
-behavior.
+behavior. A project-wide total can hide a package or function that is barely
+tested, so also check coverage per package and per function.
+
+### Go Coverage
+
+```bash
+go test -race -coverprofile=coverage.out ./...
+go tool cover -func=coverage.out
+go tool cover -html=coverage.out
+```
+
+- `-func` lists coverage per function; `-html` shows it per line.
+- A profile line has the form `file:start,end statements count`. Summing the
+  statements per package directory gives a per-package percentage without extra
+  tools.
 
 ## Performance Testing
 
@@ -345,6 +376,18 @@ jobs:
     - name: Security tests
       run: pytest tests/security/ -v
 ```
+
+```yaml
+# .gitlab-ci.yml
+test:unit:
+  stage: test
+  script:
+    - pytest tests/ -v --cov=skills --cov-report=term-missing --cov-fail-under=80
+  coverage: '/TOTAL.*\s+(\d+(?:\.\d+)?)%/'
+```
+
+The `coverage:` regular expression only reports the figure, for example in a
+badge. `--cov-fail-under` is what fails the job.
 
 ## References
 

@@ -97,8 +97,8 @@ def test_overview_emits_human_output(repo_root: Path, capsys: pytest.CaptureFixt
     run_overview_command(repo_root, _namespace(name=["^software-engineer$"], category=[]))
 
     output = capsys.readouterr().out
-    assert "Skill set: 1.5.0 (current)" in output
-    assert "software-engineer 1.0.0" in output
+    assert "Skill set: 1.5.1 (current)" in output
+    assert "software-engineer 1.0.1" in output
 
 
 def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -> None:
@@ -219,7 +219,7 @@ def test_dry_run_prints_header_before_actions(
 
     lines = capsys.readouterr().out.splitlines()
     assert lines[:4] == [
-        "Skill set: 1.5.0",
+        "Skill set: 1.5.1",
         f"Target:    {target}",
         "Mode:      dry-run",
         f"would install software-engineer -> {target / 'skills/software-engineer'}",

@@ -2,7 +2,7 @@
 name: merge-request-discussion-creation
 description: 'Review a GitLab merge request, keep a verified findings table, and create inline review discussions and follow-up issues only when requested.'
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   domain:
     - devops-engineering
     - software-engineering

@@ -29,19 +29,24 @@ These guidelines define the standards for our Go codebases, prioritizing clarity
 *   **Prefer Interfaces**: Use interfaces for abstraction and testability. Keep them small (ideally 1-3 methods).
 *   **Composition Over Embedding**: While embedding is allowed, prefer explicit composition to avoid surprising behavior.
 *   **Accept Interfaces, Return Structs**: Functions should accept interfaces (for flexibility) and return concrete types.
+*   **Isolate External Boundaries**: Put subprocess, HTTP, SDK and filesystem access behind small interfaces so unit
+    tests can substitute them and need no real process or network.
 
 ## 4. Concurrency
 
 *   **Goroutines**: Use goroutines liberally for concurrent tasks. Always manage their lifecycle clearly (use `sync.WaitGroup` or channels).
 *   **Channels**: Prefer channels over shared memory for communication between goroutines.
-*   **Avoid Data Races**: Use `go run -race` and test with the race detector enabled. Use `sync.Mutex` when necessary for shared state.
+*   **Avoid Data Races**: Test with the race detector (`go test -race`) and use it for manual runs (`go run -race`).
+    Use `sync.Mutex` when necessary for shared state.
 *   **Context**: Always pass `context.Context` to functions that may block or perform I/O. Respect context cancellation.
 
 ## 5. Testing
 
 *   **Framework**: Use the built-in `testing` package. Avoid heavy external testing frameworks unless absolutely necessary.
 *   **Table-Driven Tests**: Write table-driven tests for functions with multiple inputs/outputs. Use `t.Run()` for subtests.
-*   **Coverage**: Target at least 80% test coverage for production code.
+*   **Coverage**: Target at least 80% test coverage for production code. Measure it per package and per function with
+    `go test -coverprofile=coverage.out ./...` and `go tool cover -func=coverage.out`, because a package total can hide
+    an untested function.
 *   **Benchmarks**: Write benchmarks for performance-sensitive code using `BenchmarkXxx` functions.
 
 ## 6. Dependencies & Modules

@@ -93,7 +93,7 @@
       ],
       "files": [
         {
-          "digest": "1cdaaf61e203652dca50c664cc899939889caf053b256ef6520c49d43f29153c",
+          "digest": "56474def3cc8803cef11dcdfea8f3e48df189cd9a42fbb3ca3fd21821cacc850",
           "source": "skills-src/backlog-builder/SKILL.md",
           "target": "SKILL.md"
         }
@@ -115,14 +115,14 @@
             "write-markdown",
             "write-technical-documentation"
           ],
-          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
+          "digest": "62e6469683c103eb343397fbf7be9971ce66c4f2b5f23a716823f08810571f59",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         }
       ],
       "source": "skills-src/backlog-builder/SKILL.md",
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "categories": [
@@ -137,7 +137,7 @@
       ],
       "files": [
         {
-          "digest": "dafbd5a3b1d6ab621eeb88f6d0d80f482035b8e04d89f9cb16224fb75ca3b77f",
+          "digest": "d30ac9ce9733fe0a56a00fafe15236d79ea948c7c17b9294d17057c96315606a",
           "source": "skills-src/cli-developer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -149,7 +149,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
+          "digest": "94be0be08090a80290f7738d3aa11d92c82430fc49c14adb684a327167fc45c6",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -159,7 +159,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "digest": "2ee9b814c054707d3a0422d7f10ffbd47b92816ef272495c77501bd041123619",
           "name": "code-smells.md",
           "source": "references-src/code-smells.md",
           "target": "references/code-smells.md"
@@ -168,7 +168,7 @@
           "categories": [
             "coding-golang"
           ],
-          "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
+          "digest": "c0fd5943d755a7b0823c4866abc242293ee9a6c947bffb3e1660ef33f5850d8d",
           "name": "golang.md",
           "source": "references-src/languages/golang.md",
           "target": "references/golang.md"
@@ -193,7 +193,7 @@
         }
       ],
       "source": "skills-src/cli-developer/SKILL.md",
-      "version": "1.1.1"
+      "version": "1.1.2"
     },
     {
       "categories": [
@@ -206,7 +206,7 @@
       ],
       "files": [
         {
-          "digest": "691507a5e8b9192ac239c0fc116115954d3e18b210a18e82d0611b0b03263f70",
+          "digest": "5113172d9ebf83ec075aa86083d0689cdd3d3866275ac6b08a1919f3c0fd243c",
           "source": "skills-src/cloud-architect/SKILL.md",
           "target": "SKILL.md"
         }
@@ -219,14 +219,14 @@
             "write-markdown",
             "write-technical-documentation"
           ],
-          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
+          "digest": "62e6469683c103eb343397fbf7be9971ce66c4f2b5f23a716823f08810571f59",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         }
       ],
       "source": "skills-src/cloud-architect/SKILL.md",
-      "version": "1.1.1"
+      "version": "1.1.2"
     },
     {
       "categories": [
@@ -278,7 +278,7 @@
       ],
       "files": [
         {
-          "digest": "b16b0d54fa087dae7f868da0a59ef2204ee062dc400aeffc77e074f5a65942ca",
+          "digest": "d544ea9abc75b72621b21c85fbf767fd6a6b9aaa11e9f5ba783d890f83644ac9",
           "source": "skills-src/devops-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -290,7 +290,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
+          "digest": "94be0be08090a80290f7738d3aa11d92c82430fc49c14adb684a327167fc45c6",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -300,7 +300,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "digest": "2ee9b814c054707d3a0422d7f10ffbd47b92816ef272495c77501bd041123619",
           "name": "code-smells.md",
           "source": "references-src/code-smells.md",
           "target": "references/code-smells.md"
@@ -318,7 +318,7 @@
           "categories": [
             "coding-golang"
           ],
-          "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
+          "digest": "c0fd5943d755a7b0823c4866abc242293ee9a6c947bffb3e1660ef33f5850d8d",
           "name": "golang.md",
           "source": "references-src/languages/golang.md",
           "target": "references/golang.md"
@@ -329,7 +329,7 @@
             "write-markdown",
             "write-technical-documentation"
           ],
-          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
+          "digest": "62e6469683c103eb343397fbf7be9971ce66c4f2b5f23a716823f08810571f59",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
@@ -354,7 +354,7 @@
         }
       ],
       "source": "skills-src/devops-engineer/SKILL.md",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "categories": [
@@ -366,7 +366,7 @@
       ],
       "files": [
         {
-          "digest": "a07ebefab6a9761342efa6e9cba3fdc9c735d1b1b479d66d8204acf6ef220a06",
+          "digest": "c310c14894e9c341216106b89720de6be87c4ce94055c22850d6ebc13ca95576",
           "source": "skills-src/manage-jira-stories/SKILL.md",
           "target": "SKILL.md"
         }
@@ -379,14 +379,14 @@
             "write-markdown",
             "write-technical-documentation"
           ],
-          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
+          "digest": "62e6469683c103eb343397fbf7be9971ce66c4f2b5f23a716823f08810571f59",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         }
       ],
       "source": "skills-src/manage-jira-stories/SKILL.md",
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "categories": [
@@ -400,7 +400,7 @@
       ],
       "files": [
         {
-          "digest": "ca76875e4e260060c1f7821c20f832533e45e51a569a37b1394a1f4425bdeb10",
+          "digest": "baf57d721ce3852ec781bc52a5523528e11ccb4287c87f7be29441bab9de7c4f",
           "source": "skills-src/merge-request-discussion-creation/SKILL.md",
           "target": "SKILL.md"
         }
@@ -412,7 +412,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
+          "digest": "94be0be08090a80290f7738d3aa11d92c82430fc49c14adb684a327167fc45c6",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -422,7 +422,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "digest": "2ee9b814c054707d3a0422d7f10ffbd47b92816ef272495c77501bd041123619",
           "name": "code-smells.md",
           "source": "references-src/code-smells.md",
           "target": "references/code-smells.md"
@@ -431,14 +431,14 @@
           "categories": [
             "review-merge-requests"
           ],
-          "digest": "5a16549ad6956c3f0d54c361b12a7c46348cfaa58b00378cfcc7543e6495e1f0",
+          "digest": "83e3b055b1e860b31edcb487ebe766f60ac8be4b212e760eda9b9b0f18531fca",
           "name": "merge-request-guidelines.md",
           "source": "references-src/review/merge-request-guidelines.md",
           "target": "references/merge-request-guidelines.md"
         }
       ],
       "source": "skills-src/merge-request-discussion-creation/SKILL.md",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "categories": [
@@ -451,7 +451,7 @@
       ],
       "files": [
         {
-          "digest": "8f53ce2db2e0f3699c3e1f9aa9b6399866c4023842bc8d48d8d2c727188721f8",
+          "digest": "84bdb741d538e086eaaa2e61a82683da9ffd0d70c0ca9ad8034228a01ab78bae",
           "source": "skills-src/merge-request-discussion-resolution/SKILL.md",
           "target": "SKILL.md"
         }
@@ -462,14 +462,14 @@
           "categories": [
             "review-merge-requests"
           ],
-          "digest": "5a16549ad6956c3f0d54c361b12a7c46348cfaa58b00378cfcc7543e6495e1f0",
+          "digest": "83e3b055b1e860b31edcb487ebe766f60ac8be4b212e760eda9b9b0f18531fca",
           "name": "merge-request-guidelines.md",
           "source": "references-src/review/merge-request-guidelines.md",
           "target": "references/merge-request-guidelines.md"
         }
       ],
       "source": "skills-src/merge-request-discussion-resolution/SKILL.md",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "categories": [
@@ -483,7 +483,7 @@
       ],
       "files": [
         {
-          "digest": "55877d02605bb9a53ea1ceda369cce8c638479c25321c226bf25368734e02289",
+          "digest": "3ba92bdc2f31c8fb7aa7f1aef34aee611b6230d56c053db852360b8ba61fff08",
           "source": "skills-src/requirement-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -495,7 +495,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
+          "digest": "94be0be08090a80290f7738d3aa11d92c82430fc49c14adb684a327167fc45c6",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -505,7 +505,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "digest": "2ee9b814c054707d3a0422d7f10ffbd47b92816ef272495c77501bd041123619",
           "name": "code-smells.md",
           "source": "references-src/code-smells.md",
           "target": "references/code-smells.md"
@@ -525,14 +525,14 @@
             "write-markdown",
             "write-technical-documentation"
           ],
-          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
+          "digest": "62e6469683c103eb343397fbf7be9971ce66c4f2b5f23a716823f08810571f59",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         }
       ],
       "source": "skills-src/requirement-engineer/SKILL.md",
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "categories": [
@@ -546,7 +546,7 @@
       ],
       "files": [
         {
-          "digest": "2cdd254b568519f51d910c0a7acd8ff240f572bb68a536af17496a43ee4ef494",
+          "digest": "a3a771aa1b9b46b08974d21706dfc848260bf67fe19da0d2aa015b6e738af4bd",
           "source": "skills-src/security-reviewer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -558,7 +558,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
+          "digest": "94be0be08090a80290f7738d3aa11d92c82430fc49c14adb684a327167fc45c6",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -568,7 +568,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "digest": "2ee9b814c054707d3a0422d7f10ffbd47b92816ef272495c77501bd041123619",
           "name": "code-smells.md",
           "source": "references-src/code-smells.md",
           "target": "references/code-smells.md"
@@ -588,14 +588,14 @@
             "write-markdown",
             "write-technical-documentation"
           ],
-          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
+          "digest": "62e6469683c103eb343397fbf7be9971ce66c4f2b5f23a716823f08810571f59",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
         }
       ],
       "source": "skills-src/security-reviewer/SKILL.md",
-      "version": "1.1.1"
+      "version": "1.1.2"
     },
     {
       "categories": [
@@ -615,7 +615,7 @@
       ],
       "files": [
         {
-          "digest": "0a8b34caf3a14efa210c37c0e0e5d3d5213dc3be0416b098e8940aaefe601bb4",
+          "digest": "bf13e4f12f792672a040a2f0e7d7026c4227b67bdb9da7d019b8d18ec24af4fc",
           "source": "skills-src/software-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -627,7 +627,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
+          "digest": "94be0be08090a80290f7738d3aa11d92c82430fc49c14adb684a327167fc45c6",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -637,7 +637,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "digest": "2ee9b814c054707d3a0422d7f10ffbd47b92816ef272495c77501bd041123619",
           "name": "code-smells.md",
           "source": "references-src/code-smells.md",
           "target": "references/code-smells.md"
@@ -655,7 +655,7 @@
           "categories": [
             "coding-golang"
           ],
-          "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
+          "digest": "c0fd5943d755a7b0823c4866abc242293ee9a6c947bffb3e1660ef33f5850d8d",
           "name": "golang.md",
           "source": "references-src/languages/golang.md",
           "target": "references/golang.md"
@@ -666,7 +666,7 @@
             "write-markdown",
             "write-technical-documentation"
           ],
-          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
+          "digest": "62e6469683c103eb343397fbf7be9971ce66c4f2b5f23a716823f08810571f59",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
@@ -691,7 +691,7 @@
         }
       ],
       "source": "skills-src/software-engineer/SKILL.md",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "categories": [
@@ -707,7 +707,7 @@
       ],
       "files": [
         {
-          "digest": "981e525e33a4c1ad502f65710b6c6c837889c65e983acea437c07e709a362e98",
+          "digest": "b49bc5fa4112dd8d666ff4e91c30c9e6c09a1de94500273e5570e0d19e22a288",
           "source": "skills-src/tech-writer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -719,7 +719,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
+          "digest": "94be0be08090a80290f7738d3aa11d92c82430fc49c14adb684a327167fc45c6",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -729,7 +729,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "digest": "2ee9b814c054707d3a0422d7f10ffbd47b92816ef272495c77501bd041123619",
           "name": "code-smells.md",
           "source": "references-src/code-smells.md",
           "target": "references/code-smells.md"
@@ -749,7 +749,7 @@
             "write-markdown",
             "write-technical-documentation"
           ],
-          "digest": "74883231fb8bbc9e5e5d688892d95a9fe438118606227fcec35bf6134dd135fd",
+          "digest": "62e6469683c103eb343397fbf7be9971ce66c4f2b5f23a716823f08810571f59",
           "name": "markdown-style-guide.md",
           "source": "references-src/general/markdown-style-guide.md",
           "target": "references/markdown-style-guide.md"
@@ -758,14 +758,14 @@
           "categories": [
             "review-merge-requests"
           ],
-          "digest": "5a16549ad6956c3f0d54c361b12a7c46348cfaa58b00378cfcc7543e6495e1f0",
+          "digest": "83e3b055b1e860b31edcb487ebe766f60ac8be4b212e760eda9b9b0f18531fca",
           "name": "merge-request-guidelines.md",
           "source": "references-src/review/merge-request-guidelines.md",
           "target": "references/merge-request-guidelines.md"
         }
       ],
       "source": "skills-src/tech-writer/SKILL.md",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "categories": [
@@ -781,7 +781,7 @@
       ],
       "files": [
         {
-          "digest": "5663d186a19e98327d8ce36c7f4e5e0e55d925b7040f8a981221f2883b382908",
+          "digest": "b56342522753e3e235bde5435d7c730093d133ca61b2788a52c8bcb62498a793",
           "source": "skills-src/test-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -793,7 +793,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
+          "digest": "94be0be08090a80290f7738d3aa11d92c82430fc49c14adb684a327167fc45c6",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -803,7 +803,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "digest": "2ee9b814c054707d3a0422d7f10ffbd47b92816ef272495c77501bd041123619",
           "name": "code-smells.md",
           "source": "references-src/code-smells.md",
           "target": "references/code-smells.md"
@@ -812,7 +812,7 @@
           "categories": [
             "coding-golang"
           ],
-          "digest": "c40a3f29cf6c7ec0de690364da846427be0476cd781395d8b26147d775a88476",
+          "digest": "c0fd5943d755a7b0823c4866abc242293ee9a6c947bffb3e1660ef33f5850d8d",
           "name": "golang.md",
           "source": "references-src/languages/golang.md",
           "target": "references/golang.md"
@@ -828,8 +828,8 @@
         }
       ],
       "source": "skills-src/test-engineer/SKILL.md",
-      "version": "1.1.0"
+      "version": "1.2.0"
     }
   ],
-  "skillsetVersion": "1.5.0"
+  "skillsetVersion": "1.5.1"
 }
