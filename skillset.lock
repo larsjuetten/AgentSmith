@@ -55,16 +55,17 @@
     },
     {
       "description": "Agent instructions for directories that contain production source code.",
-      "digest": "2ea3848884e32f8e66da29ca5ac7465a6391b44abca8bd03c0ab73566bcf4c26",
+      "digest": "cdd13c33b967d1e404497d53735448aa7d857d9608fdc7466cb29ddd721718fd",
       "name": "source-code",
       "skills": [
         "security-reviewer",
         "software-engineer",
-        "devops-engineer"
+        "devops-engineer",
+        "merge-request-discussion-creation"
       ],
       "source": "profiles-src/source-code/PROFILE.md",
       "template": null,
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "description": "Agent instructions for directories that contain automated tests.",
@@ -386,6 +387,58 @@
       ],
       "source": "skills-src/manage-jira-stories/SKILL.md",
       "version": "1.1.0"
+    },
+    {
+      "categories": [
+        "code-reviews",
+        "review-merge-requests"
+      ],
+      "description": "Review a GitLab merge request, keep a verified findings table, and create inline review discussions and follow-up issues only when requested.",
+      "domains": [
+        "devops-engineering",
+        "software-engineering"
+      ],
+      "files": [
+        {
+          "digest": "ca76875e4e260060c1f7821c20f832533e45e51a569a37b1394a1f4425bdeb10",
+          "source": "skills-src/merge-request-discussion-creation/SKILL.md",
+          "target": "SKILL.md"
+        }
+      ],
+      "name": "merge-request-discussion-creation",
+      "references": [
+        {
+          "categories": [
+            "code-reviews",
+            "coding-clean-code"
+          ],
+          "digest": "9096f379ec00e6dfd7395180a7a21e38171bf8b03e96391233951a4e93522ce4",
+          "name": "clean-code.md",
+          "source": "references-src/general/clean-code.md",
+          "target": "references/clean-code.md"
+        },
+        {
+          "categories": [
+            "code-reviews",
+            "coding-clean-code"
+          ],
+          "digest": "191d2d2d6b99a3019cbd7b85d3419b4978016411db9850a7f548b9d5b0102c1c",
+          "name": "code-smells.md",
+          "source": "references-src/code-smells.md",
+          "target": "references/code-smells.md"
+        },
+        {
+          "categories": [
+            "review-merge-requests"
+          ],
+          "digest": "5a16549ad6956c3f0d54c361b12a7c46348cfaa58b00378cfcc7543e6495e1f0",
+          "name": "merge-request-guidelines.md",
+          "source": "references-src/review/merge-request-guidelines.md",
+          "target": "references/merge-request-guidelines.md"
+        }
+      ],
+      "source": "skills-src/merge-request-discussion-creation/SKILL.md",
+      "version": "1.0.0"
     },
     {
       "categories": [
@@ -778,5 +831,5 @@
       "version": "1.1.0"
     }
   ],
-  "skillsetVersion": "1.4.0"
+  "skillsetVersion": "1.5.0"
 }

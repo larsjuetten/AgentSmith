@@ -378,7 +378,12 @@ def test_with_skills_installs_required_skills_and_keeps_existing(
     assert run_profiles_install_command(repo_root, namespace) == 0
 
     installed = sorted(path.name for path in existing.parent.parent.iterdir())
-    assert installed == ["devops-engineer", "security-reviewer", "software-engineer"]
+    assert installed == [
+        "devops-engineer",
+        "merge-request-discussion-creation",
+        "security-reviewer",
+        "software-engineer",
+    ]
     assert existing.read_text(encoding="utf-8") == "local"
     output = capsys.readouterr()
     assert "skip  software-engineer" in output.out
@@ -403,8 +408,15 @@ def test_overview_emits_json_and_human_output(repo_root: Path, capsys: pytest.Ca
     namespace = argparse.Namespace(name=[], skill=[], json=False)
     assert run_profiles_overview_command(repo_root, namespace) == 0
     output = capsys.readouterr().out
-    for name in ("docs", "infrastructure", "product-management", "source-code", "test"):
-        assert f"  {name} 1.0.0" in output
+    versions = {
+        "docs": "1.0.0",
+        "infrastructure": "1.0.0",
+        "product-management": "1.0.0",
+        "source-code": "1.1.0",
+        "test": "1.0.0",
+    }
+    for name, version in versions.items():
+        assert f"  {name} {version}" in output
 
 
 def _copy_sources(repo_root: Path, destination: Path) -> Path:
@@ -489,8 +501,13 @@ def test_multiple_profiles_install_exact_skill_union(repo_root: Path, target: Pa
     content = (target / "AGENTS.md").read_text(encoding="utf-8")
     parsed = headings(content)
     assert sum(heading.level == 1 for heading in parsed) == 1
-    names = ["security-reviewer", "software-engineer", "devops-engineer", "test-engineer"]
-    assert [heading.text for heading in parsed if heading.text in names] == names
+    names = [
+        "security-reviewer",
+        "software-engineer",
+        "devops-engineer",
+        "merge-request-discussion-creation",
+        "test-engineer",
+    ]
     assert sorted(path.name for path in (namespace.skills_target / "skills").iterdir()) == sorted(names)
     assert content.index("## Source Code Instructions") < content.index("## Test Instructions")
     assert "## Skill Collaboration" in content

@@ -22,9 +22,9 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     validate_lock(repo_root, repo_root / "skillset.lock")
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert lock.skillset_version == "1.4.0"
+    assert lock.skillset_version == "1.5.0"
     assert lock.lock_version == 3
-    assert len(lock.skills) == 12
+    assert len(lock.skills) == 13
     commit_series = next(skill for skill in lock.skills if skill.name == "commit-series")
     assert commit_series.version == "1.0.0"
     assert commit_series.categories == ("git-commits",)
@@ -38,6 +38,24 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     ]
     assert [skill.name for skill in lock.skills] == sorted(skill.name for skill in lock.skills)
     assert all(len(source.digest) == 64 for skill in lock.skills for source in (*skill.files, *skill.references))
+
+
+def test_mr_discussion_creation_skill_is_packaged_with_review_guidance(repo_root: Path) -> None:
+    """Expose the MR review workflow with its category-provided guidance."""
+    lock = load_lock(repo_root / "skillset.lock")
+    skill = next(skill for skill in lock.skills if skill.name == "merge-request-discussion-creation")
+
+    assert skill.version == "1.0.0"
+    assert skill.domains == ("devops-engineering", "software-engineering")
+    assert skill.categories == ("code-reviews", "review-merge-requests")
+    assert {source.target for source in skill.files} == {"SKILL.md"}
+    assert {reference.target for reference in skill.references} == {
+        "references/clean-code.md",
+        "references/code-smells.md",
+        "references/merge-request-guidelines.md",
+    }
+    source_code = next(profile for profile in lock.profiles if profile.name == "source-code")
+    assert "merge-request-discussion-creation" in source_code.skills
 
 
 def test_mr_discussion_resolution_skill_is_packaged_with_review_guidance(repo_root: Path) -> None:
