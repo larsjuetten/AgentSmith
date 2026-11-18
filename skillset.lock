@@ -389,6 +389,37 @@
     },
     {
       "categories": [
+        "review-merge-requests"
+      ],
+      "description": "Walk through GitLab MR discussions with a resolution table; implement accepted fixes and post replies only when requested after the user pushes.",
+      "domains": [
+        "devops-engineering",
+        "software-engineering"
+      ],
+      "files": [
+        {
+          "digest": "8f53ce2db2e0f3699c3e1f9aa9b6399866c4023842bc8d48d8d2c727188721f8",
+          "source": "skills-src/merge-request-discussion-resolution/SKILL.md",
+          "target": "SKILL.md"
+        }
+      ],
+      "name": "merge-request-discussion-resolution",
+      "references": [
+        {
+          "categories": [
+            "review-merge-requests"
+          ],
+          "digest": "5a16549ad6956c3f0d54c361b12a7c46348cfaa58b00378cfcc7543e6495e1f0",
+          "name": "merge-request-guidelines.md",
+          "source": "references-src/review/merge-request-guidelines.md",
+          "target": "references/merge-request-guidelines.md"
+        }
+      ],
+      "source": "skills-src/merge-request-discussion-resolution/SKILL.md",
+      "version": "1.0.0"
+    },
+    {
+      "categories": [
         "code-reviews",
         "git-commits",
         "write-markdown"
@@ -747,5 +778,5 @@
       "version": "1.1.0"
     }
   ],
-  "skillsetVersion": "1.3.0"
+  "skillsetVersion": "1.4.0"
 }
