@@ -68,7 +68,7 @@ def test_human_output_styles_and_streams(
     out, err = stdout.getvalue(), stderr.getvalue()
     plain_out, plain_err = Text.from_ansi(out).plain, Text.from_ansi(err).plain
     assert str(target) in plain_out
-    assert "Skill set: 1.3.0" in plain_out
+    assert "Skill set: 1.4.0" in plain_out
     assert "would install cli-developer" in plain_out
     assert "install cli-developer" in plain_out
     assert "skip  cli-developer" in plain_out
