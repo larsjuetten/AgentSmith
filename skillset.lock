@@ -599,6 +599,49 @@
     },
     {
       "categories": [
+        "git-commits",
+        "write-markdown"
+      ],
+      "description": "Turn lessons from a work session into verified, minimal improvements to the skills and references it used, and apply them through the skills repository's own maintenance procedure.",
+      "domains": [
+        "software-engineering",
+        "technical-documentation"
+      ],
+      "files": [
+        {
+          "digest": "c9729255dd9d7cadbb9330ce60bbaaa4f45a8cd3192c60e44322f07560bfe613",
+          "source": "skills-src/skill-enhancement-by-session-knowledge/SKILL.md",
+          "target": "SKILL.md"
+        }
+      ],
+      "name": "skill-enhancement-by-session-knowledge",
+      "references": [
+        {
+          "categories": [
+            "git-commits"
+          ],
+          "digest": "67eb8c1ce0401be22296612a9cbabe47c064bd5566d7bfbb6bce42360599c192",
+          "name": "conventional-commits.md",
+          "source": "references-src/general/conventional-commits.md",
+          "target": "references/conventional-commits.md"
+        },
+        {
+          "categories": [
+            "review-technical-documentation",
+            "write-markdown",
+            "write-technical-documentation"
+          ],
+          "digest": "62e6469683c103eb343397fbf7be9971ce66c4f2b5f23a716823f08810571f59",
+          "name": "markdown-style-guide.md",
+          "source": "references-src/general/markdown-style-guide.md",
+          "target": "references/markdown-style-guide.md"
+        }
+      ],
+      "source": "skills-src/skill-enhancement-by-session-knowledge/SKILL.md",
+      "version": "1.0.0"
+    },
+    {
+      "categories": [
         "code-reviews",
         "coding-clean-code",
         "coding-golang",
@@ -831,5 +874,5 @@
       "version": "1.2.0"
     }
   ],
-  "skillsetVersion": "1.5.1"
+  "skillsetVersion": "1.6.0"
 }

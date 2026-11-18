@@ -22,9 +22,9 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     validate_lock(repo_root, repo_root / "skillset.lock")
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert lock.skillset_version == "1.5.1"
+    assert lock.skillset_version == "1.6.0"
     assert lock.lock_version == 3
-    assert len(lock.skills) == 13
+    assert len(lock.skills) == 14
     commit_series = next(skill for skill in lock.skills if skill.name == "commit-series")
     assert commit_series.version == "1.0.0"
     assert commit_series.categories == ("git-commits",)
@@ -38,6 +38,22 @@ def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
     ]
     assert [skill.name for skill in lock.skills] == sorted(skill.name for skill in lock.skills)
     assert all(len(source.digest) == 64 for skill in lock.skills for source in (*skill.files, *skill.references))
+
+
+def test_skill_enhancement_skill_is_packaged_outside_profiles(repo_root: Path) -> None:
+    """Expose the maintenance skill with commit and Markdown guidance, in no profile."""
+    lock = load_lock(repo_root / "skillset.lock")
+    skill = next(skill for skill in lock.skills if skill.name == "skill-enhancement-by-session-knowledge")
+
+    assert skill.version == "1.0.0"
+    assert skill.domains == ("software-engineering", "technical-documentation")
+    assert skill.categories == ("git-commits", "write-markdown")
+    assert {source.target for source in skill.files} == {"SKILL.md"}
+    assert {reference.target for reference in skill.references} == {
+        "references/conventional-commits.md",
+        "references/markdown-style-guide.md",
+    }
+    assert all(skill.name not in profile.skills for profile in lock.profiles)
 
 
 def test_mr_discussion_creation_skill_is_packaged_with_review_guidance(repo_root: Path) -> None:
