@@ -13,6 +13,7 @@ hashes used by overview and installation commands.
 - [Categories And Domains](#categories-and-domains)
 - [Commit-Series Workflow](#commit-series-workflow)
 - [Jira Story Management](#jira-story-management)
+- [GitLab Merge Request Review](#gitlab-merge-request-review)
 - [Lock File](#lock-file)
 - [Overview](#overview)
 - [Terminal Output](#terminal-output)
@@ -134,6 +135,34 @@ identifies Q&A-only sources and reports partial or failed outcomes.
 ```bash
 support/bin/skillset overview skills --name '^manage-jira-stories$'
 support/bin/skillset install skills --name '^manage-jira-stories$'
+```
+
+## GitLab Merge Request Review
+
+Two skills cover both sides of a GitLab merge request review. The
+[merge-request-discussion-creation skill](skills-src/merge-request-discussion-creation/SKILL.md)
+is for the reviewer: it reviews a merge request, keeps a verified findings
+table, and creates inline discussions and follow-up issues when asked. The
+[merge-request-discussion-resolution skill](skills-src/merge-request-discussion-resolution/SKILL.md)
+is for the author: it walks through the discussions and implements accepted
+fixes. Both write to GitLab only on explicit request and never resolve threads.
+
+```text
+Review https://gitlab.example.com/group/project/-/merge_requests/17 and show
+the findings table.
+
+Make sure finding 1 is still valid, then comment on it as an inline discussion.
+
+File a follow-up issue for finding 8 and add a pointer comment to the merge
+request. Then update the table.
+```
+
+The creation skill bundles the code-review and merge request guidance and is
+required by the `source-code` profile.
+
+```bash
+support/bin/skillset overview skills --name '^merge-request-discussion-(creation|resolution)$'
+support/bin/skillset install skills --name '^merge-request-discussion-(creation|resolution)$'
 ```
 
 ## Lock File

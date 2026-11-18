@@ -79,7 +79,13 @@ def test_combination_is_order_independent_and_complete(repo_root: Path) -> None:
     tokens = MarkdownIt("commonmark").parse(document.content)
     assert sum(token.type == "heading_open" and token.tag == "h1" for token in tokens) == 1
     names = [skill.name for skill in document.skills]
-    assert names == ["security-reviewer", "software-engineer", "devops-engineer", "test-engineer"]
+    assert names == [
+        "security-reviewer",
+        "software-engineer",
+        "devops-engineer",
+        "merge-request-discussion-creation",
+        "test-engineer",
+    ]
     sections = [
         tokens[index + 1].content
         for index, token in enumerate(tokens)

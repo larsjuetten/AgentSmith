@@ -118,7 +118,7 @@ def test_lock_rejects_check_with_version(repo_root: Path) -> None:
 def test_validate_command(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Validate source metadata and report the locked skill count."""
     assert run(["validate"], repo_root) == 0
-    assert "Skill metadata and lock validation passed for 12 skill(s) and 5 profile(s)." in capsys.readouterr().out
+    assert "Skill metadata and lock validation passed for 13 skill(s) and 5 profile(s)." in capsys.readouterr().out
 
 
 def test_dispatches_all_read_only_commands(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -152,7 +152,7 @@ def test_overview_without_subcommand_shows_skills_and_profiles(
     value = json.loads(capsys.readouterr().out)
     assert value["status"] == "current"
     assert value["categories"]
-    assert len(value["skills"]) == 12
+    assert len(value["skills"]) == 13
     assert [profile["name"] for profile in value["profiles"]] == [
         "docs",
         "infrastructure",
