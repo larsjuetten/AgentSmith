@@ -2,7 +2,7 @@
 name: cli-developer
 description: Build command-line interfaces for agent skill deployment and platform tooling. Creates argument parsing, interactive prompts, progress indicators, and shell completion scripts. Use for agent CLI tools, deployment automation, interactive skill discovery, configuration management, and cross-platform terminal applications using Go (primary), Python, or shell.
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   domain:
     - software-engineering
   reference-categories:
@@ -10,9 +10,6 @@ metadata:
     - coding-golang
     - coding-python
     - coding-shell-scripts
-  triggers: CLI tool building, argument parsing, interactive prompts, shell completions, agent tooling, deployment automation
-  scope: tooling-implementation
-  output-format: code
   related-skills: software-engineer, devops-engineer, backlog-builder
 ---
 

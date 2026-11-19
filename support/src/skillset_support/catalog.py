@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 from .errors import SkillsetError
-from .frontmatter import parse_frontmatter
+from .frontmatter import Frontmatter, parse_frontmatter
 from .markdown_headings import promote_profile
 from .models import (
     Lock,
@@ -44,36 +44,14 @@ ALLOWED_DOMAINS = (
     "technical-documentation",
     "test-engineering",
 )
-ALLOWED_SCOPES = (
-    "backlog-implementation",
-    "infrastructure-implementation",
-    "requirements-engineering",
-    "review-assurance",
-    "review-implementation",
-    "review-integration",
-    "security-review",
-    "skill-implementation",
-    "software-engineering",
-    "strategy-and-design",
-    "technical-documentation",
-    "testing-implementation",
-    "tooling-implementation",
-)
-ALLOWED_OUTPUT_FORMATS = (
-    "architecture-documents",
-    "audit-report",
-    "code",
-    "code-and-review-report",
-    "explanatory-markdown",
-    "gitlab-discussion-comments",
-    "implementation-and-resolution-notes",
-    "manifests",
-    "manifests-and-configs",
-    "markdown-backlog-artifacts",
-    "requirements-specification",
-    "review-report",
-    "test-code-and-plans",
-)
+# Frontmatter keys each source document may use. Any other key fails validation, so a
+# misspelled or retired key cannot be ignored silently. The optional license,
+# compatibility and allowed-tools keys come from the Agent Skills specification.
+SKILL_KEYS = frozenset({"name", "description", "argument-hint", "license", "compatibility", "allowed-tools"})
+SKILL_METADATA_KEYS = frozenset({"version", "domain", "reference-categories", "related-skills"})
+REFERENCE_KEYS = frozenset({"description", "categories"})
+PROFILE_KEYS = frozenset({"name", "description"})
+PROFILE_METADATA_KEYS = frozenset({"version", "skills"})
 SKILLS_SOURCE_DIR = "skills-src"
 REFERENCES_SOURCE_DIR = "references-src"
 PROFILES_SOURCE_DIR = "profiles-src"
@@ -97,6 +75,15 @@ def _relative(path: Path, root: Path) -> str:
 def _validate_sorted_unique(label: str, values: tuple[str, ...]) -> None:
     if values != tuple(sorted(set(values))):
         raise SkillsetError(f"{label} must be sorted and contain no duplicates")
+
+
+def _validate_keys(
+    path: Path, metadata: Frontmatter, top: frozenset[str], nested: frozenset[str] = frozenset()
+) -> None:
+    unknown = sorted(metadata.keys() - top)
+    unknown += [f"metadata.{key}" for key in sorted(metadata.keys(metadata=True) - nested)]
+    if unknown:
+        raise SkillsetError(f"{path}: unsupported frontmatter key(s): {', '.join(unknown)}")
 
 
 def _validate_allowed(label: str, values: tuple[str, ...], allowed: tuple[str, ...]) -> None:
@@ -123,6 +110,7 @@ def discover_references(root: Path) -> tuple[Reference, ...]:
     seen_targets: dict[str, Path] = {}
     for path in sorted((root / REFERENCES_SOURCE_DIR).rglob("*.md")):
         metadata = parse_frontmatter(path)
+        _validate_keys(path, metadata, REFERENCE_KEYS)
         description = metadata.scalar("description")
         categories = metadata.items("categories")
         if not description:
@@ -158,12 +146,10 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
     seen_names: set[str] = set()
     for path in sorted(skills_root.glob("*/SKILL.md")):
         metadata = parse_frontmatter(path)
+        _validate_keys(path, metadata, SKILL_KEYS, SKILL_METADATA_KEYS)
         name = metadata.scalar("name")
         description = metadata.scalar("description")
         version = metadata.scalar("version", metadata=True)
-        triggers = metadata.scalar("triggers", metadata=True)
-        scope = metadata.scalar("scope", metadata=True)
-        output_format = metadata.scalar("output-format", metadata=True)
         related_skills = metadata.scalar("related-skills", metadata=True)
         categories = metadata.items("reference-categories", metadata=True)
         domains = metadata.items("domain", metadata=True)
@@ -180,12 +166,8 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
             raise SkillsetError(f"{path}: missing description")
         if not SEMANTIC_VERSION.fullmatch(version):
             raise SkillsetError(f"{path}: invalid semantic version '{version}'")
-        if not triggers or not related_skills:
-            raise SkillsetError(f"{path}: metadata.triggers and metadata.related-skills are required")
-        if scope not in ALLOWED_SCOPES:
-            raise SkillsetError(f"{path}: unsupported scope '{scope}'")
-        if output_format not in ALLOWED_OUTPUT_FORMATS:
-            raise SkillsetError(f"{path}: unsupported output format '{output_format}'")
+        if not related_skills:
+            raise SkillsetError(f"{path}: metadata.related-skills is required")
         if not categories:
             raise SkillsetError(f"{path}: metadata.reference-categories must be a non-empty list")
         if not domains:
@@ -247,6 +229,7 @@ def discover_profiles(root: Path, skill_names: frozenset[str]) -> tuple[Profile,
         ):
             raise SkillsetError(f"invalid profile entry: {_relative(entry, root)}")
         metadata = parse_frontmatter(path)
+        _validate_keys(path, metadata, PROFILE_KEYS, PROFILE_METADATA_KEYS)
         name = metadata.scalar("name")
         description = metadata.scalar("description")
         version = metadata.scalar("version", metadata=True)

@@ -1,6 +1,5 @@
 ---
 description: "Python 3.10+ engineering guidance for type-safe, maintainable production code and tests."
-applyTo: "**/*.py"
 categories:
   - coding-python
 ---

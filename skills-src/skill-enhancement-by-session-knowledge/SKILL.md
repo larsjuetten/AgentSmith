@@ -1,17 +1,14 @@
 ---
 name: skill-enhancement-by-session-knowledge
-description: "Turn lessons from a work session into verified, minimal improvements to the skills and references it used, and apply them through the skills repository's own maintenance procedure."
+description: "Turn lessons from a work session into verified, minimal improvements to the skills and references it used, and apply them through the skills repository's own maintenance procedure. Use when asked to improve skills or references from what a session taught, or to list the skills and references a session used."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   domain:
     - software-engineering
     - technical-documentation
   reference-categories:
     - git-commits
     - write-markdown
-  triggers: skill improvement, session lessons, skill maintenance, reference corrections, improve skills from experience, skills repository
-  scope: skill-implementation
-  output-format: implementation-and-resolution-notes
   related-skills: software-engineer, tech-writer, commit-series
 argument-hint: "Name the session (default: the current one) and the skills repository; optionally limit to some skills or references"
 ---
@@ -77,7 +74,7 @@ Sort what the session touched into three groups:
 
 - **Used:** skills loaded, references and instructions opened, prompts
   followed, and what each was used for.
-- **Matched but not loaded:** skills whose triggers fit a request but which
+- **Matched but not loaded:** skills whose descriptions fit a request but which
   were not loaded. Note the consequence: guidance skipped, a check skipped, or
   none.
 - **Bundled but not opened:** references that came with a loaded skill but were
@@ -108,7 +105,8 @@ Look for these types:
 - **Process lesson:** a step order, safety check, or tool habit that prevented
   or caused a problem.
 - **Loading failure:** a skill that matched but was not loaded. Improve its
-  triggers, its description, or the rule that tells agents to load it.
+  description, which is the only text an agent sees before loading, or the rule
+  that tells agents to load it.
 - **New skill:** a repeatable workflow that no existing skill covers.
 
 Record for each candidate the target file and location, the type, the evidence,

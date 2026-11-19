@@ -429,7 +429,8 @@ def _copy_sources(repo_root: Path, destination: Path) -> Path:
         ("name: test", "name: tests", "does not match directory"),
         ("name: test", "name: Test", "invalid profile name"),
         ('version: "1.0.0"', 'version: "latest"', "invalid semantic version"),
-        ("description: Agent", "summary: Agent", "missing description"),
+        ("description: Agent instructions for directories that contain automated tests.\n", "", "missing description"),
+        ("description: Agent", "summary: Agent", "unsupported frontmatter key\\(s\\): summary"),
         (
             "    - software-engineer\n    - test-engineer\n",
             "",

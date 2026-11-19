@@ -1,8 +1,8 @@
 ---
 name: test-engineer
-description: Design and implement comprehensive test suites for agent skills and platform code. Creates unit tests, integration tests, E2E tests, test architectures, mocking strategies, coverage analysis, and performance test plans. Use for test automation, quality gates, gap analysis, flaky test debugging, security testing, and shift-left testing practices.
+description: Design and implement comprehensive test suites for agent skills and platform code. Creates unit tests, integration tests, E2E tests, test architectures, mocking strategies, coverage analysis, and performance test plans. Use for test automation with pytest and Go test coverage, quality gates, gap analysis, flaky test debugging, security testing, and shift-left testing practices.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   domain:
     - devops-engineering
     - quality-assurance
@@ -11,9 +11,6 @@ metadata:
     - code-reviews
     - coding-golang
     - coding-python
-  triggers: Testing strategy, test automation, pytest, unit testing, integration testing, E2E testing, test coverage, Go test coverage, test architecture, flaky tests, security testing
-  scope: testing-implementation
-  output-format: test-code-and-plans
   related-skills: software-engineer, security-reviewer
 ---
 

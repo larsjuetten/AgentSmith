@@ -1,8 +1,8 @@
 ---
 name: tech-writer
-description: "Explain and review complex technical relationships, architectures, and systems in clear, perceivable prose. Supports write and review flows with explicit naming, wording, and diagram-to-text consistency checks."
+description: "Explain and review complex technical relationships, architectures, and systems in clear, perceivable prose. Supports write and review flows with explicit naming, wording, and diagram-to-text consistency checks. Use when asked to explain an architecture or data flow, write technical documentation, or review documentation for clarity and consistency."
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
   domain:
     - technical-documentation
   reference-categories:
@@ -11,9 +11,6 @@ metadata:
     - review-merge-requests
     - review-technical-documentation
     - write-markdown
-  triggers: architecture explanation, system design communication, data flow documentation, technical writing, concept translation, documentation review, consistency review
-  scope: technical-documentation
-  output-format: explanatory-markdown
   related-skills: requirement-engineer, software-engineer, cloud-architect
 argument-hint: "Describe what to write or review, and optionally: target audience and depth (overview/deep-dive)"
 ---

@@ -1,6 +1,5 @@
 ---
 description: "General clean-code principles for writing readable, maintainable code across all languages."
-applyTo: "**"
 categories:
   - code-reviews
   - coding-clean-code

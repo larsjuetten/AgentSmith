@@ -150,7 +150,6 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
     ("declaration", "error"),
     [
         ("  reference-categories:\n    - git-commits", None),
-        ("  categories:\n    - git-commits", "must be a non-empty list"),
         ("  reference-categories:", "must be a non-empty list"),
         ("  reference-categories:\n    - unknown", "unsupported value 'unknown'"),
         (
@@ -187,6 +186,38 @@ def test_skill_reference_categories(repo_root: Path, tmp_path: Path, declaration
     else:
         skills = discover_skills(tmp_path, frozenset())
         assert skills[0].categories == ("git-commits",)
+
+
+@pytest.mark.parametrize(
+    ("relative", "anchor", "insertion", "reported"),
+    [
+        ("skills-src/commit-series/SKILL.md", "---\n", "scope: review-assurance\n", "scope"),
+        ("skills-src/commit-series/SKILL.md", "metadata:\n", "  triggers: commits\n", "metadata.triggers"),
+        ("skills-src/commit-series/SKILL.md", "metadata:\n", "  scope: x\n", "metadata.scope"),
+        ("skills-src/commit-series/SKILL.md", "metadata:\n", "  output-format: code\n", "metadata.output-format"),
+        ("skills-src/commit-series/SKILL.md", "metadata:\n", "  versoin: '1'\n", "metadata.versoin"),
+        (
+            "skills-src/commit-series/SKILL.md",
+            "metadata:\n",
+            "  categories:\n    - git-commits\n",
+            "metadata.categories",
+        ),
+        ("references-src/languages/python.md", "---\n", 'applyTo: "**/*.py"\n', "applyTo"),
+        ("profiles-src/source-code/PROFILE.md", "---\n", "scope: x\n", "scope"),
+        ("profiles-src/source-code/PROFILE.md", "metadata:\n", "  triggers: x\n", "metadata.triggers"),
+    ],
+)
+def test_validation_rejects_unsupported_frontmatter_keys(
+    source_repo: Path, relative: str, anchor: str, insertion: str, reported: str
+) -> None:
+    """Fail on retired or misspelled frontmatter keys instead of ignoring them."""
+    path = source_repo / relative
+    content = path.read_text(encoding="utf-8")
+    assert anchor in content
+    path.write_text(content.replace(anchor, anchor + insertion, 1), encoding="utf-8")
+
+    with pytest.raises(SkillsetError, match=re.escape(f"unsupported frontmatter key(s): {reported}")):
+        build_lock(source_repo, "1.0.0")
 
 
 def test_readme_lock_example_uses_catalog_categories(repo_root: Path) -> None:
