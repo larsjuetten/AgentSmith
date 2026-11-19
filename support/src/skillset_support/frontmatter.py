@@ -100,6 +100,10 @@ def parse_frontmatter(path: Path) -> Frontmatter:
         list_values = metadata_lists if in_metadata else top_lists
         if key in scalar_values or key in list_values:
             raise SkillsetError(f"{path}:{number}: duplicate frontmatter key '{key}'")
+        if value == "[]":
+            list_values[key] = ()
+            index += 1
+            continue
         if value:
             if _BLOCK_SCALAR.fullmatch(value):
                 raise SkillsetError(

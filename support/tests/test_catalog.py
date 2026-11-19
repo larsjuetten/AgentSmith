@@ -150,7 +150,8 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
     ("declaration", "error"),
     [
         ("  reference-categories:\n    - git-commits", None),
-        ("  reference-categories:", "must be a non-empty list"),
+        ("  reference-categories:", "category reference links do not match metadata.reference-categories"),
+        ("  reference-categories: []", "category reference links do not match metadata.reference-categories"),
         ("  reference-categories:\n    - unknown", "unsupported value 'unknown'"),
         (
             "  reference-categories:\n    - git-commits\n    - git-commits",
@@ -186,6 +187,73 @@ def test_skill_reference_categories(repo_root: Path, tmp_path: Path, declaration
     else:
         skills = discover_skills(tmp_path, frozenset())
         assert skills[0].categories == ("git-commits",)
+
+
+@pytest.mark.parametrize(
+    "declarations",
+    [
+        "",
+        "  reference-categories: []\n  domain: []\n  related-skills: []\n",
+        "  reference-categories:\n  domain:\n  related-skills:\n",
+        "  related-skills:\n    - software-engineer\n    - test-engineer\n",
+        "  related-skills: software-engineer, test-engineer\n",
+    ],
+    ids=["omitted", "empty-sequences", "empty-blocks", "related-list", "legacy-related-scalar"],
+)
+@pytest.mark.parametrize(
+    "references",
+    ["", "<!-- BEGIN MANAGED CATEGORY REFERENCES -->\n<!-- END MANAGED CATEGORY REFERENCES -->\n"],
+    ids=["no-managed-block", "empty-managed-block"],
+)
+def test_skills_accept_optional_metadata_lists(tmp_path: Path, declarations: str, references: str) -> None:
+    """Accept unclassified skills without invented references or domains."""
+    path = tmp_path / "skills-src/example/SKILL.md"
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        "---\nname: example\ndescription: Example skill\nmetadata:\n"
+        f'  version: "1.0.0"\n{declarations}---\n\n# Example\n\n{references}',
+        encoding="utf-8",
+    )
+
+    (skill,) = discover_skills(tmp_path, frozenset())
+
+    assert skill.name == "example"
+    assert skill.categories == ()
+    assert skill.domains == ()
+
+
+@pytest.mark.parametrize("key", ["reference-categories", "domain"])
+@pytest.mark.parametrize("value", ["software-engineering", '"[]"', "null", "[git-commits]"])
+def test_optional_skill_lists_reject_scalar_values(tmp_path: Path, key: str, value: str) -> None:
+    """Reject malformed supplied lists rather than silently treating them as absent."""
+    path = tmp_path / "skills-src/example/SKILL.md"
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        "---\nname: example\ndescription: Example skill\nmetadata:\n"
+        f'  version: "1.0.0"\n  {key}: {value}\n---\n\n# Example\n',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(SkillsetError, match=rf"metadata\.{key} must be a list"):
+        discover_skills(tmp_path, frozenset())
+
+
+@pytest.mark.parametrize(
+    "references",
+    ["<!-- BEGIN MANAGED CATEGORY REFERENCES -->\n", "<!-- END MANAGED CATEGORY REFERENCES -->\n"],
+)
+def test_unclassified_skill_rejects_incomplete_category_block(tmp_path: Path, references: str) -> None:
+    """Omitting categories must not hide a partially authored managed block."""
+    path = tmp_path / "skills-src/example/SKILL.md"
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        "---\nname: example\ndescription: Example skill\nmetadata:\n"
+        f'  version: "1.0.0"\n---\n\n# Example\n\n{references}',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(SkillsetError, match="missing managed category references section"):
+        discover_skills(tmp_path, frozenset())
 
 
 @pytest.mark.parametrize(

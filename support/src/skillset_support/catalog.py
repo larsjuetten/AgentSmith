@@ -96,6 +96,8 @@ def _validate_category_links(path: Path, categories: tuple[str, ...]) -> None:
     content = path.read_text(encoding="utf-8")
     start = "<!-- BEGIN MANAGED CATEGORY REFERENCES -->"
     end = "<!-- END MANAGED CATEGORY REFERENCES -->"
+    if not categories and start not in content and end not in content:
+        return
     if start not in content or end not in content:
         raise SkillsetError(f"{path}: missing managed category references section")
     section = content.split(start, 1)[1].split(end, 1)[0]
@@ -150,7 +152,9 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
         name = metadata.scalar("name")
         description = metadata.scalar("description")
         version = metadata.scalar("version", metadata=True)
-        related_skills = metadata.scalar("related-skills", metadata=True)
+        for key in ("reference-categories", "domain"):
+            if key in metadata.metadata_scalars:
+                raise SkillsetError(f"{path}: metadata.{key} must be a list")
         categories = metadata.items("reference-categories", metadata=True)
         domains = metadata.items("domain", metadata=True)
 
@@ -166,12 +170,6 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
             raise SkillsetError(f"{path}: missing description")
         if not SEMANTIC_VERSION.fullmatch(version):
             raise SkillsetError(f"{path}: invalid semantic version '{version}'")
-        if not related_skills:
-            raise SkillsetError(f"{path}: metadata.related-skills is required")
-        if not categories:
-            raise SkillsetError(f"{path}: metadata.reference-categories must be a non-empty list")
-        if not domains:
-            raise SkillsetError(f"{path}: metadata.domain must be a non-empty list")
         _validate_sorted_unique(f"{path}: metadata.reference-categories", categories)
         _validate_sorted_unique(f"{path}: metadata.domain", domains)
         _validate_allowed(f"{path}: metadata.reference-categories", categories, ALLOWED_CATEGORIES)

@@ -87,12 +87,24 @@ Both may contain multiple values. The supported categories are:
 - `review-technical-documentation`, `write-markdown`,
   `write-technical-documentation`
 
-Skills declare sorted, list-valued `metadata.reference-categories` and
-`metadata.domain` fields. Reference files declare a
-`categories` list. A reference file is provisioned when at least one of its
-categories intersects the selected skill's reference categories. Installation
-copies it flat into `references/` of the skill, once, regardless of how many
-categories match.
+Skills may declare sorted, list-valued `metadata.reference-categories` and
+`metadata.domain` fields. Both are optional: omit them or use `[]` for no
+values. Non-empty values use YAML block lists and must remain sorted, unique,
+and supported. Reference files still require a non-empty `categories` list.
+A reference file is provisioned when at least one of its categories intersects
+the selected skill's reference categories. Installation copies it flat into
+`references/` of the skill, once, regardless of how many categories match.
+
+A skill without reference categories receives no shared references and may
+omit its managed category references section. If present, that section must
+contain no reference links. A skill without domains remains selectable by name
+and in unfiltered listings; only its declared categories can match a category
+filter.
+
+`metadata.related-skills` is also an optional list; omit it or use `[]` when
+there are no related skills. Existing comma-separated scalar values remain
+supported for compatibility. This field is informational and does not install
+dependencies. `metadata.version` is still required.
 
 The former skill field `metadata.categories` is no longer accepted; rename it
 to `metadata.reference-categories`. Lock files and overview JSON retain their
@@ -114,8 +126,10 @@ The retired skill keys `metadata.triggers`, `metadata.scope` and
 accepted. They were not read by the installer, the lock or the overview.
 Agents choose a skill from its `description` alone, so write that text as
 what the skill does followed by `Use when` and the requests it should handle.
-Frontmatter values must be plain or quoted scalars on one line. Block scalars
-such as `>` and `|` and duplicate keys fail validation.
+Frontmatter supports plain or quoted single-line scalars, YAML block lists,
+and explicit empty lists (`[]`). A list key with no items also represents an
+empty list. Non-empty inline lists are not supported. Block scalars such as
+`>` and `|` and duplicate keys fail validation.
 
 ## Commit-Series Workflow
 
