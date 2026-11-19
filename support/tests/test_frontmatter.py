@@ -1,5 +1,6 @@
 """Tests for constrained frontmatter parsing."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -9,10 +10,13 @@ from skillset_support.frontmatter import parse_frontmatter
 
 def test_parser_reads_only_first_frontmatter(repo_root: Path) -> None:
     """Ignore frontmatter examples in a skill body."""
-    metadata = parse_frontmatter(repo_root / "skills-src/software-engineer/SKILL.md")
+    path = repo_root / "skills-src/software-engineer/SKILL.md"
+    first_version = re.search(r'^  version: "([^"]+)"', path.read_text(encoding="utf-8"), re.MULTILINE)
+    assert first_version
+    metadata = parse_frontmatter(path)
 
     assert metadata.scalar("name") == "software-engineer"
-    assert metadata.scalar("version", metadata=True) == "1.0.1"
+    assert metadata.scalar("version", metadata=True) == first_version.group(1)
     assert metadata.items("reference-categories", metadata=True) == (
         "code-reviews",
         "coding-clean-code",

@@ -1,6 +1,7 @@
 """Behavior tests for template contracts, heading promotion, and locked assets."""
 
 import json
+from collections.abc import Callable
 from dataclasses import replace
 from importlib.resources import files
 from pathlib import Path
@@ -10,6 +11,7 @@ from markdown_it import MarkdownIt
 from skillset_support.catalog import DEFAULT_PROFILE_TEMPLATE, PROFILE_TEMPLATE_FILE, build_lock, digest
 from skillset_support.cli import run
 from skillset_support.errors import SkillsetError
+from skillset_support.frontmatter import Frontmatter
 from skillset_support.lockfile import load_lock, validate_lock, write_lock
 from skillset_support.markdown_headings import promote_profile
 from skillset_support.profile_rendering import render_profiles
@@ -70,7 +72,9 @@ def test_h6_overflow_reports_original_source_line() -> None:
         promote_profile("# Title", Path("PROFILE.md"))
 
 
-def test_combination_is_order_independent_and_complete(repo_root: Path) -> None:
+def test_combination_is_order_independent_and_complete(
+    repo_root: Path, profile_sources: dict[str, Frontmatter], skill_union: Callable[[list[str]], list[str]]
+) -> None:
     """Combine all selected bodies and include every required skill just once."""
     lock = load_lock(repo_root / "skillset.lock")
     selected = select_profiles(lock, ["^test$", "^source-code$", "^test$"], [])
@@ -79,13 +83,7 @@ def test_combination_is_order_independent_and_complete(repo_root: Path) -> None:
     tokens = MarkdownIt("commonmark").parse(document.content)
     assert sum(token.type == "heading_open" and token.tag == "h1" for token in tokens) == 1
     names = [skill.name for skill in document.skills]
-    assert names == [
-        "security-reviewer",
-        "software-engineer",
-        "devops-engineer",
-        "merge-request-discussion-creation",
-        "test-engineer",
-    ]
+    assert names == skill_union(["test", "source-code"])
     sections = [
         tokens[index + 1].content
         for index, token in enumerate(tokens)
@@ -95,7 +93,11 @@ def test_combination_is_order_independent_and_complete(repo_root: Path) -> None:
     for profile in selected:
         original = (repo_root / profile.source).read_text(encoding="utf-8")
         assert original.split("## Working Rules\n", 1)[1].strip() in document.content
-    assert "Applicable profiles: source-code, test." in document.content
+    shared = set(profile_sources["source-code"].items("skills", metadata=True)) & set(
+        profile_sources["test"].items("skills", metadata=True)
+    )
+    assert shared
+    assert document.content.count("Applicable profiles: source-code, test.") == len(shared)
     assert "## Skill Collaboration" not in document.content
     assert document.content.endswith("\n") and not document.content.endswith("\n\n")
 
