@@ -50,6 +50,9 @@ recommending a change.
 - **Sentinel and nullable-value misuse**: Special values such as `null`, `-1`,
   or an empty string ambiguously mean both valid data and missing or failed
   results.
+- **Overloaded field**: One field or column holds different kinds of values,
+  such as a file path in one case and a match pattern in another, and only the
+  surrounding context tells them apart.
 
 ## Control Flow and Behavior
 
@@ -66,6 +69,12 @@ recommending a change.
   failure from callers.
 - **Repeated or inconsistent error handling**: Similar operations apply
   different policies for reporting, propagating, or recovering from errors.
+- **Late precondition checks**: Required inputs or configuration are verified
+  inside individual steps after work has started, so a command can fail
+  part-way. Check them once, up front, before any side effect.
+- **Undefined outcome semantics**: A status or result value, such as
+  "differs" or "skipped", is reported without stating whether the caller
+  should treat it as success or failure.
 
 ## Dependencies and Boundaries
 
@@ -90,6 +99,8 @@ recommending a change.
   external systems in ways that make results unreliable.
 - **Unclear test intent**: Test names, setup, or assertions make it difficult
   to tell which behavior and outcome are being verified.
+- **Unasserted behavior**: Code can be removed or replaced by a no-op without
+  any test failing, so its behavior is not verified.
 
 ## Performance and Resource Use
 

@@ -2,7 +2,7 @@
 name: merge-request-discussion-resolution
 description: 'Walk through GitLab MR discussions with a resolution table; implement accepted fixes and post replies only when requested after the user pushes.'
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   domain:
     - devops-engineering
     - software-engineering

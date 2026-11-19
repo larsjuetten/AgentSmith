@@ -15,7 +15,11 @@ These guidelines are based on industry best practices for writing clean, maintai
 *   **Don't Repeat Yourself (DRY)**: Avoid duplication. Abstract common logic into reusable functions, classes, or modules.
 *   **Keep It Simple, Stupid (KISS)**: Simple code is easier to maintain, debug, and extend. Avoid over-engineering.
 *   **You Aren't Gonna Need It (YAGNI)**: Do not add functionality until it is actually needed. Focus on current requirements.
-*   **Integration Operation Segregation Principle**: Separate interface (queries) from commands (mutations). Keep side effects isolated from query logic.
+*   **Integration Operation Segregation Principle (IOSP)**: A function either integrates other functions, wiring them
+    together without logic of its own, or operates, containing the logic and calling no application functions. It
+    never does both.
+*   **Command-Query Separation**: Separate queries from commands (mutations). Keep side effects isolated from query
+    logic.
 *   **Same Level of Abstraction**: Keep code within a function or module at consistent abstraction levels. Don't mix high-level logic with low-level implementation details.
 *   **Inversion of Control**: Depend on abstractions, not concrete implementations. Inject dependencies rather than hardcoding them.
 *   **Composition over Inheritance**: Prefer polymorphic composition and delegation over deep class inheritance hierarchies.
@@ -38,6 +42,8 @@ These guidelines are based on industry best practices for writing clean, maintai
 *   **Use Exceptions/Explicit Errors**: Do not return error codes. Use language-native exception handling or explicit error return types (e.g., Rust's `Result` or Go's `error`).
 *   **Write Try-Catch-Finally First**: Define the boundaries of your transactions and operations clearly.
 *   **Don't Return or Pass Null/None**: Avoid returning null/none values that require constant null-checking. Use null-safe patterns or default objects.
+*   **Fail Fast**: Validate required inputs and configuration once, up front and before any side effect. Report every
+    missing or invalid part together, not one at a time part-way through the work.
 
 ## See Also
 

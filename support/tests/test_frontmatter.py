@@ -12,7 +12,7 @@ def test_parser_reads_only_first_frontmatter(repo_root: Path) -> None:
     metadata = parse_frontmatter(repo_root / "skills-src/software-engineer/SKILL.md")
 
     assert metadata.scalar("name") == "software-engineer"
-    assert metadata.scalar("version", metadata=True) == "1.0.0"
+    assert metadata.scalar("version", metadata=True) == "1.0.1"
     assert metadata.items("reference-categories", metadata=True) == (
         "code-reviews",
         "coding-clean-code",

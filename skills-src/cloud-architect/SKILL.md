@@ -2,7 +2,7 @@
 name: cloud-architect
 description: Design cloud architectures for agent platform deployment and multi-region strategy. Creates AWS/Azure/GCP infrastructure plans, cost optimization strategies, disaster recovery designs, and multi-cloud deployment patterns. Use for cloud architecture decisions, migration planning, cost analysis, security posture, scalability design, and multi-region resilience.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   domain:
     - infrastructure-provisioning
   reference-categories:

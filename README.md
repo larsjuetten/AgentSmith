@@ -14,6 +14,7 @@ hashes used by overview and installation commands.
 - [Commit-Series Workflow](#commit-series-workflow)
 - [Jira Story Management](#jira-story-management)
 - [GitLab Merge Request Review](#gitlab-merge-request-review)
+- [Skill Enhancement From Session Knowledge](#skill-enhancement-from-session-knowledge)
 - [Lock File](#lock-file)
 - [Overview](#overview)
 - [Terminal Output](#terminal-output)
@@ -163,6 +164,33 @@ required by the `source-code` profile.
 ```bash
 support/bin/skillset overview skills --name '^merge-request-discussion-(creation|resolution)$'
 support/bin/skillset install skills --name '^merge-request-discussion-(creation|resolution)$'
+```
+
+## Skill Enhancement From Session Knowledge
+
+The
+[skill-enhancement-by-session-knowledge skill](skills-src/skill-enhancement-by-session-knowledge/SKILL.md)
+maintains this repository from experience. It inventories the skills and
+references a work session used, compares installed copies with their sources,
+derives corrections and additions, verifies them against the source of truth,
+and applies the ones you select through the procedure in
+[manage-skillset.prompt.md](.github/prompts/manage-skillset.prompt.md). It
+changes sources, never installed copies, keeps the guidance free of
+session-specific facts, and commits only when asked.
+
+```text
+Analyze this session: list the skills and references we used, check them
+against the agents repository, and propose improvements.
+
+Apply bundles B1 and B3, bump versions per the README, and propose a commit
+series.
+```
+
+It is not part of any profile. Install it explicitly:
+
+```bash
+support/bin/skillset overview skills --name '^skill-enhancement-by-session-knowledge$'
+support/bin/skillset install skills --name '^skill-enhancement-by-session-knowledge$'
 ```
 
 ## Lock File

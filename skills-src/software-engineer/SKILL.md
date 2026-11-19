@@ -2,7 +2,7 @@
 name: software-engineer
 description: Build and review production software across supported languages. Use for feature implementation, debugging, refactoring, pull request review, code quality audits, architecture assessment, performance analysis, and testing strategy.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   domain:
     - quality-assurance
     - software-engineering
@@ -18,7 +18,7 @@ metadata:
   triggers: Software implementation, code review, PR review, refactoring, debugging, architecture review, code quality, language best practices
   scope: software-engineering
   output-format: code-and-review-report
-  related-skills: security-reviewer, test-engineer, cli-developer
+  related-skills: security-reviewer, test-engineer, cli-developer, merge-request-discussion-creation, merge-request-discussion-resolution
 ---
 
 # Software Engineer
@@ -117,6 +117,8 @@ patterns. When instructions conflict, use the most specific applicable guidance.
 When reviewing code, lead with actionable findings ordered by severity. Each
 finding must include the affected location, impact, evidence, and a concrete
 remediation. Distinguish confirmed defects from questions and residual risks.
+Reproduce or measure a suspected defect before reporting it, say what you could
+not verify, and correct an earlier claim openly when new evidence contradicts it.
 If no findings remain, state that clearly and identify any validation gaps.
 
 ## Constraints
@@ -143,3 +145,7 @@ If no findings remain, state that clearly and identify any validation gaps.
 
 - [Security Reviewer skill](../security-reviewer/SKILL.md)
 - [Test Engineer skill](../test-engineer/SKILL.md)
+- [Merge Request Discussion Creation skill](../merge-request-discussion-creation/SKILL.md)
+  for reviewing a GitLab merge request as the reviewer
+- [Merge Request Discussion Resolution skill](../merge-request-discussion-resolution/SKILL.md)
+  for working through review feedback as the author
