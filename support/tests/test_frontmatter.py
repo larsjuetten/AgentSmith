@@ -60,6 +60,22 @@ def test_parser_strips_matching_quotes(tmp_path: Path) -> None:
     assert metadata.items("categories") == ("development",)
 
 
+def test_parser_recognizes_explicit_empty_lists(tmp_path: Path) -> None:
+    """Keep empty sequences distinct from quoted scalar lookalikes."""
+    path = tmp_path / "document.md"
+    path.write_text(
+        "---\ncategories: []\nquoted: \"[]\"\nmetadata:\n  domain: []\n  quoted: '[]'\n---\n",
+        encoding="utf-8",
+    )
+
+    metadata = parse_frontmatter(path)
+
+    assert metadata.top_lists == {"categories": ()}
+    assert metadata.metadata_lists == {"domain": ()}
+    assert metadata.top_scalars == {"quoted": "[]"}
+    assert metadata.metadata_scalars == {"quoted": "[]"}
+
+
 @pytest.mark.parametrize("indicator", [">", "|", ">-", "|+", ">2", "|-1", ">+2"])
 def test_parser_rejects_block_scalars(tmp_path: Path, indicator: str) -> None:
     """Fail on a folded or literal scalar instead of reading its indicator as the value."""
@@ -108,6 +124,8 @@ def test_parser_rejects_lines_it_cannot_read(tmp_path: Path, block: str, line: i
         "name: first\nname:\n  - b\n",
         "metadata:\n  version: '1'\n  version: '2'\n",
         "metadata:\n  version: '1'\nmetadata:\n  other: value\n",
+        "categories: []\ncategories:\n  - a\n",
+        "metadata:\n  domain: []\n  domain: 'value'\n",
     ],
 )
 def test_parser_rejects_duplicate_keys(tmp_path: Path, block: str) -> None:

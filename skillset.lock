@@ -18,6 +18,17 @@
   },
   "profiles": [
     {
+      "description": "Agent instructions for session-scoped transparency logging.",
+      "digest": "2541ea5cd278401c70b1782e28e6be3b9b5ec7cf11fb324b73e4322d54877e19",
+      "name": "agent-transparency",
+      "skills": [
+        "agent-transparency-logging"
+      ],
+      "source": "profiles-src/agent-transparency/PROFILE.md",
+      "template": null,
+      "version": "1.1.0"
+    },
+    {
       "description": "Agent instructions for directories that contain technical documentation and requirements.",
       "digest": "6e343ad314dde709cfa744f61b3d31395aa9b51728abad38d17676349bcaaa6b",
       "name": "docs",
@@ -81,6 +92,37 @@
     }
   ],
   "skills": [
+    {
+      "categories": [],
+      "description": "Define and validate session-scoped agent transparency events. Use when instrumenting coding agents or hosts, reporting loaded skills and references, recording MCP calls or subagent delegation, or defining session JSONL logging contracts.",
+      "domains": [],
+      "files": [
+        {
+          "digest": "3da8766f3b1709373a958fd4d68ed0183580a643d035a0aed908330309cef0c5",
+          "source": "skills-src/agent-transparency-logging/SKILL.md",
+          "target": "SKILL.md"
+        },
+        {
+          "digest": "ca7c16d68ece9aeef469742136734df01ab74382905d4afbdfd4404a46b247de",
+          "source": "skills-src/agent-transparency-logging/contract/transparency-contract.md",
+          "target": "contract/transparency-contract.md"
+        },
+        {
+          "digest": "a687f3a810f703147e033234c9ad30057240845e6732db680148a576b5e8eae7",
+          "source": "skills-src/agent-transparency-logging/examples/session-events.jsonl",
+          "target": "examples/session-events.jsonl"
+        },
+        {
+          "digest": "c8bcddc2a323c7f4b66950d004059322e9adf5f6e6b833017f5df6c26d27da98",
+          "source": "skills-src/agent-transparency-logging/schema/session-event.schema.json",
+          "target": "schema/session-event.schema.json"
+        }
+      ],
+      "name": "agent-transparency-logging",
+      "references": [],
+      "source": "skills-src/agent-transparency-logging/SKILL.md",
+      "version": "1.1.0"
+    },
     {
       "categories": [
         "git-commits",
@@ -874,5 +916,5 @@
       "version": "1.2.1"
     }
   ],
-  "skillsetVersion": "2.0.0"
+  "skillsetVersion": "2.1.0"
 }
