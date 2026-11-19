@@ -3,11 +3,13 @@
 import argparse
 import json
 import shutil
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from skillset_support.catalog import DEFAULT_PROFILE_TEMPLATE, build_lock
 from skillset_support.errors import SkillsetError, UsageError
+from skillset_support.frontmatter import Frontmatter
 from skillset_support.lockfile import load_lock, write_lock
 from skillset_support.markdown_headings import headings
 from skillset_support.profile_rendering import render_profiles
@@ -44,7 +46,7 @@ def target(tmp_path: Path) -> Path:
     return path
 
 
-def test_select_profiles_allows_multiple_matches(repo_root: Path) -> None:
+def test_select_profiles_allows_multiple_matches(repo_root: Path, profile_sources: dict[str, Frontmatter]) -> None:
     """Accept multi-profile selections but reject empty or invalid filters."""
     lock = load_lock(repo_root / "skillset.lock")
 
@@ -52,10 +54,7 @@ def test_select_profiles_allows_multiple_matches(repo_root: Path) -> None:
     with pytest.raises(SkillsetError, match="no locked profiles match"):
         select_profiles(lock, ["^missing$"], [])
     assert [profile.name for profile in select_profiles(lock, ["e"], [])] == [
-        "infrastructure",
-        "product-management",
-        "source-code",
-        "test",
+        name for name in sorted(profile_sources) if "e" in name
     ]
     with pytest.raises(UsageError, match="invalid Python regular expression"):
         select_profiles(lock, ["["], [])
@@ -63,16 +62,23 @@ def test_select_profiles_allows_multiple_matches(repo_root: Path) -> None:
     assert infrastructure.name == "infrastructure"
 
 
-def test_select_profiles_filters_by_required_skill(repo_root: Path) -> None:
+def test_select_profiles_filters_by_required_skill(repo_root: Path, profile_sources: dict[str, Frontmatter]) -> None:
     """Combine repeated skill filters with OR and name filters with AND."""
     lock = load_lock(repo_root / "skillset.lock")
 
     def names(name: list[str], skill: list[str]) -> list[str]:
         return [profile.name for profile in select_profiles(lock, name, skill)]
 
-    assert names([], ["^software-engineer$"]) == ["source-code", "test"]
+    def requiring(*skills: str) -> list[str]:
+        return [
+            name
+            for name, metadata in sorted(profile_sources.items())
+            if set(skills) & set(metadata.items("skills", metadata=True))
+        ]
+
+    assert names([], ["^software-engineer$"]) == requiring("software-engineer")
     assert names(["^test$"], ["^software-engineer$"]) == ["test"]
-    assert names([], ["^tech-writer$", "^test-engineer$"]) == ["docs", "test"]
+    assert names([], ["^tech-writer$", "^test-engineer$"]) == requiring("tech-writer", "test-engineer")
     with pytest.raises(SkillsetError, match="no locked profiles match"):
         select_profiles(lock, ["^docs$"], ["^test-engineer$"])
     with pytest.raises(UsageError, match="invalid Python regular expression"):
@@ -113,7 +119,7 @@ def test_render_profile_rejects_source_drift(repo_root: Path, tmp_path: Path) ->
 
 
 def test_install_creates_agents_md_and_warns_about_missing_skills(
-    repo_root: Path, target: Path, capsys: pytest.CaptureFixture[str]
+    repo_root: Path, target: Path, capsys: pytest.CaptureFixture[str], profile_sources: dict[str, Frontmatter]
 ) -> None:
     """Create AGENTS.md and report required skills that are not installed."""
     lock = load_lock(repo_root / "skillset.lock")
@@ -125,7 +131,7 @@ def test_install_creates_agents_md_and_warns_about_missing_skills(
     assert (target / "AGENTS.md").stat().st_mode & 0o777 == 0o644
     output = capsys.readouterr()
     assert "create profiles source-code" in output.out
-    assert "security-reviewer, software-engineer" in output.err
+    assert ", ".join(profile_sources["source-code"].items("skills", metadata=True)) in output.err
     assert "--with-skills" in output.err
 
 
@@ -367,7 +373,7 @@ def test_dry_run_writes_nothing(repo_root: Path, target: Path, capsys: pytest.Ca
 
 
 def test_with_skills_installs_required_skills_and_keeps_existing(
-    repo_root: Path, target: Path, capsys: pytest.CaptureFixture[str]
+    repo_root: Path, target: Path, capsys: pytest.CaptureFixture[str], profile_sources: dict[str, Frontmatter]
 ) -> None:
     """Install only the profile's skills and skip already installed ones."""
     namespace = _namespace(target, with_skills=True)
@@ -378,19 +384,16 @@ def test_with_skills_installs_required_skills_and_keeps_existing(
     assert run_profiles_install_command(repo_root, namespace) == 0
 
     installed = sorted(path.name for path in existing.parent.parent.iterdir())
-    assert installed == [
-        "devops-engineer",
-        "merge-request-discussion-creation",
-        "security-reviewer",
-        "software-engineer",
-    ]
+    assert installed == sorted(profile_sources["source-code"].items("skills", metadata=True))
     assert existing.read_text(encoding="utf-8") == "local"
     output = capsys.readouterr()
     assert "skip  software-engineer" in output.out
     assert "warning" not in output.err
 
 
-def test_overview_emits_json_and_human_output(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_overview_emits_json_and_human_output(
+    repo_root: Path, capsys: pytest.CaptureFixture[str], profile_sources: dict[str, Frontmatter]
+) -> None:
     """Show filtered profiles with their required skills."""
     namespace = argparse.Namespace(name=["^test$"], skill=[], json=True)
     assert run_profiles_overview_command(repo_root, namespace) == 0
@@ -399,24 +402,17 @@ def test_overview_emits_json_and_human_output(repo_root: Path, capsys: pytest.Ca
     assert value["profiles"] == [
         {
             "name": "test",
-            "version": "1.0.0",
+            "version": profile_sources["test"].scalar("version", metadata=True),
             "description": value["profiles"][0]["description"],
-            "skills": ["software-engineer", "test-engineer"],
+            "skills": list(profile_sources["test"].items("skills", metadata=True)),
         }
     ]
 
     namespace = argparse.Namespace(name=[], skill=[], json=False)
     assert run_profiles_overview_command(repo_root, namespace) == 0
     output = capsys.readouterr().out
-    versions = {
-        "docs": "1.0.0",
-        "infrastructure": "1.0.0",
-        "product-management": "1.0.0",
-        "source-code": "1.1.0",
-        "test": "1.0.0",
-    }
-    for name, version in versions.items():
-        assert f"  {name} {version}" in output
+    for name, metadata in profile_sources.items():
+        assert f"  {name} {metadata.scalar('version', metadata=True)}" in output
 
 
 def _copy_sources(repo_root: Path, destination: Path) -> Path:
@@ -433,7 +429,8 @@ def _copy_sources(repo_root: Path, destination: Path) -> Path:
         ("name: test", "name: tests", "does not match directory"),
         ("name: test", "name: Test", "invalid profile name"),
         ('version: "1.0.0"', 'version: "latest"', "invalid semantic version"),
-        ("description: Agent", "summary: Agent", "missing description"),
+        ("description: Agent instructions for directories that contain automated tests.\n", "", "missing description"),
+        ("description: Agent", "summary: Agent", "unsupported frontmatter key\\(s\\): summary"),
         (
             "    - software-engineer\n    - test-engineer\n",
             "",
@@ -494,20 +491,17 @@ def test_missing_profiles_directory_yields_no_profiles(repo_root: Path, tmp_path
     assert build_lock(tmp_path, "1.0.0").profiles == ()
 
 
-def test_multiple_profiles_install_exact_skill_union(repo_root: Path, target: Path) -> None:
+def test_multiple_profiles_install_exact_skill_union(
+    repo_root: Path, target: Path, skill_union: Callable[[list[str]], list[str]]
+) -> None:
     """Install every required skill once and preserve canonical ordering."""
     namespace = _namespace(target, name=["^test$", "^source-code$"], with_skills=True, parallel_skills=True)
     assert run_profiles_install_command(repo_root, namespace) == 0
     content = (target / "AGENTS.md").read_text(encoding="utf-8")
     parsed = headings(content)
     assert sum(heading.level == 1 for heading in parsed) == 1
-    names = [
-        "security-reviewer",
-        "software-engineer",
-        "devops-engineer",
-        "merge-request-discussion-creation",
-        "test-engineer",
-    ]
+    names = skill_union(["test", "source-code"])
+    assert [heading.text for heading in parsed if heading.text in names] == names
     assert sorted(path.name for path in (namespace.skills_target / "skills").iterdir()) == sorted(names)
     assert content.index("## Source Code Instructions") < content.index("## Test Instructions")
     assert "## Skill Collaboration" in content

@@ -2,7 +2,7 @@
 name: software-engineer
 description: Build and review production software across supported languages. Use for feature implementation, debugging, refactoring, pull request review, code quality audits, architecture assessment, performance analysis, and testing strategy.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   domain:
     - quality-assurance
     - software-engineering
@@ -15,9 +15,6 @@ metadata:
     - coding-shell-scripts
     - git-commits
     - write-markdown
-  triggers: Software implementation, code review, PR review, refactoring, debugging, architecture review, code quality, language best practices
-  scope: software-engineering
-  output-format: code-and-review-report
   related-skills: security-reviewer, test-engineer, cli-developer, merge-request-discussion-creation, merge-request-discussion-resolution
 ---
 

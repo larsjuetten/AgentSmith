@@ -1,17 +1,14 @@
 ---
 name: merge-request-discussion-creation
-description: 'Review a GitLab merge request, keep a verified findings table, and create inline review discussions and follow-up issues only when requested.'
+description: 'Review a GitLab merge request, keep a verified findings table, and create inline review discussions and follow-up issues only when requested. Use when asked to review a GitLab merge request, list review findings, or comment on an MR.'
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   domain:
     - devops-engineering
     - software-engineering
   reference-categories:
     - code-reviews
     - review-merge-requests
-  triggers: GitLab MR review, review findings table, create review discussions, inline review comments, follow-up issues from review
-  scope: review-assurance
-  output-format: gitlab-discussion-comments
   related-skills: merge-request-discussion-resolution, software-engineer, test-engineer
 argument-hint: "Provide a GitLab merge request URL; optionally name the findings to verify, comment on, or file as issues"
 ---

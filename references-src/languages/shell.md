@@ -1,6 +1,5 @@
 ---
 description: "Shell scripting guidelines for robust, secure, predictable Bash and shell scripts."
-applyTo: "**/*.sh,**/*.bash"
 categories:
   - coding-shell-scripts
 ---

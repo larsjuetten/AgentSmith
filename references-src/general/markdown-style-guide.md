@@ -1,6 +1,5 @@
 ---
 description: "Markdown authoring conventions for consistent, readable, maintainable documentation."
-applyTo: "**/*.md"
 categories:
   - review-technical-documentation
   - write-markdown

@@ -13,6 +13,7 @@ from rich.console import Console
 from skillset_support.catalog import DEFAULT_PROFILE_TEMPLATE
 from skillset_support.cli import main, run
 from skillset_support.errors import UsageError
+from skillset_support.frontmatter import Frontmatter
 from skillset_support.lockfile import load_lock
 
 
@@ -115,13 +116,21 @@ def test_lock_rejects_check_with_version(repo_root: Path) -> None:
         run(["lock", "--check", "--version", "4.0.0"], repo_root)
 
 
-def test_validate_command(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_validate_command(
+    repo_root: Path,
+    capsys: pytest.CaptureFixture[str],
+    skill_sources: dict[str, Frontmatter],
+    profile_sources: dict[str, Frontmatter],
+) -> None:
     """Validate source metadata and report the locked skill count."""
     assert run(["validate"], repo_root) == 0
-    assert "Skill metadata and lock validation passed for 14 skill(s) and 5 profile(s)." in capsys.readouterr().out
+    expected = f"passed for {len(skill_sources)} skill(s) and {len(profile_sources)} profile(s)."
+    assert expected in capsys.readouterr().out
 
 
-def test_dispatches_all_read_only_commands(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_dispatches_all_read_only_commands(
+    repo_root: Path, capsys: pytest.CaptureFixture[str], profile_sources: dict[str, Frontmatter]
+) -> None:
     """Dispatch lock, overview, install preview, and link validation."""
     assert run(["lock", "--check"], repo_root) == 0
     assert run(["overview", "skills", "--name", "^cli-developer$"], repo_root) == 0
@@ -133,11 +142,14 @@ def test_dispatches_all_read_only_commands(repo_root: Path, capsys: pytest.Captu
     assert "skillset.lock is valid and current" in output
     assert "cli-developer" in output
     assert "Markdown link validation passed" in output
-    assert "docs 1.0.0" in output
+    assert f"docs {profile_sources['docs'].scalar('version', metadata=True)}" in output
 
 
 def test_overview_without_subcommand_shows_skills_and_profiles(
-    repo_root: Path, capsys: pytest.CaptureFixture[str]
+    repo_root: Path,
+    capsys: pytest.CaptureFixture[str],
+    skill_sources: dict[str, Frontmatter],
+    profile_sources: dict[str, Frontmatter],
 ) -> None:
     """Show the whole catalog once, as text or as one JSON document."""
     assert run(["overview"], repo_root) == 0
@@ -146,28 +158,27 @@ def test_overview_without_subcommand_shows_skills_and_profiles(
     assert "Skills:" in output
     assert "Profiles:" in output
     assert "test-engineer" in output
-    assert "  docs 1.0.0" in output
+    assert f"  docs {profile_sources['docs'].scalar('version', metadata=True)}" in output
 
     assert run(["overview", "--json"], repo_root) == 0
     value = json.loads(capsys.readouterr().out)
     assert value["status"] == "current"
     assert value["categories"]
-    assert len(value["skills"]) == 14
-    assert [profile["name"] for profile in value["profiles"]] == [
-        "docs",
-        "infrastructure",
-        "product-management",
-        "source-code",
-        "test",
-    ]
+    assert len(value["skills"]) == len(skill_sources)
+    assert [profile["name"] for profile in value["profiles"]] == sorted(profile_sources)
 
 
-def test_overview_subcommands_filter_and_emit_json(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_overview_subcommands_filter_and_emit_json(
+    repo_root: Path, capsys: pytest.CaptureFixture[str], profile_sources: dict[str, Frontmatter]
+) -> None:
     """Limit the overview to one kind and honor --json at either level."""
     arguments = ["overview", "profiles", "--skill", "^test-engineer$", "--json"]
     assert run(arguments, repo_root) == 0
     value = json.loads(capsys.readouterr().out)
-    assert [profile["name"] for profile in value["profiles"]] == ["test"]
+    expected = [
+        name for name, meta in sorted(profile_sources.items()) if "test-engineer" in meta.items("skills", metadata=True)
+    ]
+    assert [profile["name"] for profile in value["profiles"]] == expected
     assert "skills" not in value
 
     arguments = ["overview", "--json", "skills", "--category", "^coding-python$"]
@@ -179,7 +190,10 @@ def test_overview_subcommands_filter_and_emit_json(repo_root: Path, capsys: pyte
 
 @pytest.mark.parametrize("arguments", [["overview"], ["overview", "profiles"]])
 def test_profile_overview_uses_terminal_colors(
-    repo_root: Path, monkeypatch: pytest.MonkeyPatch, arguments: list[str]
+    repo_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    arguments: list[str],
+    profile_sources: dict[str, Frontmatter],
 ) -> None:
     """Color profile headers, names, versions, and skill labels in both views."""
     output = StringIO()
@@ -190,7 +204,8 @@ def test_profile_overview_uses_terminal_colors(
     assert run(arguments, repo_root) == 0
     text = output.getvalue()
     assert "\x1b[1;34mProfiles\x1b[0m" in text
-    assert "\x1b[1;32mdocs\x1b[0m \x1b[36m1.0.0\x1b[0m" in text
+    docs_version = profile_sources["docs"].scalar("version", metadata=True)
+    assert f"\x1b[1;32mdocs\x1b[0m \x1b[36m{docs_version}\x1b[0m" in text
     assert "\x1b[1;35mskills\x1b[0m" in text
     if arguments == ["overview", "profiles"]:
         assert "\x1b[1;34mSkill set\x1b[0m" in text

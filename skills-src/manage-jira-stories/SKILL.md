@@ -2,14 +2,11 @@
 name: manage-jira-stories
 description: 'Create or update Jira user stories from filesystem files, GitLab issues, or interactive question-and-answer elicitation. Use when creating Jira stories on demand, importing GitLab issues into Jira, synchronizing story changes from a source or prompt, checking for duplicates, or linking source counterparts. Require explicit Jira project, epic choice, and labels per request; review updates before writing and report outcomes in a linked results table.'
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   domain:
     - product-management
   reference-categories:
     - write-markdown
-  triggers: Jira stories, create Jira issues, update Jira stories, GitLab to Jira, story synchronization, interactive user stories
-  scope: backlog-implementation
-  output-format: explanatory-markdown
   related-skills: backlog-builder, requirement-engineer
 argument-hint: 'Create or update Stories; specify source, Jira project, epic or no epic, and labels'
 ---

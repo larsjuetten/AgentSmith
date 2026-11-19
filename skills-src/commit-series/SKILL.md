@@ -1,17 +1,14 @@
 ---
 name: commit-series
-description: 'Plan or create reviewable Conventional Commit series from completed work.'
+description: 'Plan or create reviewable Conventional Commit series from completed work. Use when the user asks to commit, split changes into commits, or plan a commit history.'
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   domain:
     - devops-engineering
     - software-engineering
 
   reference-categories:
     - git-commits
-  triggers: commits, commit series, split changes into commits, commit completed work
-  scope: software-engineering
-  output-format: implementation-and-resolution-notes
   related-skills: software-engineer, devops-engineer
 ---
 

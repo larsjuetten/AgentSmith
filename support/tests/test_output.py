@@ -9,6 +9,7 @@ import pytest
 from rich.console import Console
 from rich.text import Text
 from skillset_support.cli import build_parser, main, run
+from skillset_support.lockfile import load_lock
 
 
 @pytest.mark.parametrize("mode", ["terminal", "pipe", "no-color"])
@@ -36,6 +37,7 @@ def test_human_output_styles_and_streams(
     streams = {False: stdout, True: stderr}
     monkeypatch.setattr("skillset_support.output.Console", console)
     monkeypatch.setattr("skillset_support.cli.repository_root", lambda: source_repo)
+    version = load_lock(source_repo / "skillset.lock").skillset_version
     target = tmp_path / "[bold]literal[/bold]"
     target.mkdir(parents=True)
     skills = ["install", "skills", "--name", "^cli-developer$", "--target", str(target)]
@@ -68,7 +70,7 @@ def test_human_output_styles_and_streams(
     out, err = stdout.getvalue(), stderr.getvalue()
     plain_out, plain_err = Text.from_ansi(out).plain, Text.from_ansi(err).plain
     assert str(target) in plain_out
-    assert "Skill set: 1.6.0" in plain_out
+    assert f"Skill set: {version}" in plain_out
     assert "would install cli-developer" in plain_out
     assert "install cli-developer" in plain_out
     assert "skip  cli-developer" in plain_out

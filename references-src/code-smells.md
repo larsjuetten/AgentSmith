@@ -1,6 +1,5 @@
 ---
 description: "Language-neutral code smells for writing and reviewing code."
-applyTo: "**"
 categories:
   - code-reviews
   - coding-clean-code

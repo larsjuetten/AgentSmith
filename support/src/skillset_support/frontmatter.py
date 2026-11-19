@@ -8,6 +8,9 @@ from pathlib import Path
 
 from .errors import SkillsetError
 
+_KEY = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
+_BLOCK_SCALAR = re.compile(r"[>|](?:[+-][1-9]?|[1-9][+-]?)?")
+
 
 @dataclass(frozen=True)
 class Frontmatter:
@@ -27,6 +30,12 @@ class Frontmatter:
         """Return a list value or an empty tuple when absent."""
         values = self.metadata_lists if metadata else self.top_lists
         return values.get(key, ())
+
+    def keys(self, *, metadata: bool = False) -> frozenset[str]:
+        """Return every scalar and list key of the top level or the metadata block."""
+        scalars = self.metadata_scalars if metadata else self.top_scalars
+        lists = self.metadata_lists if metadata else self.top_lists
+        return frozenset(scalars) | frozenset(lists)
 
 
 def _strip_quotes(value: str) -> str:
@@ -63,34 +72,44 @@ def parse_frontmatter(path: Path) -> Frontmatter:
     lines = _frontmatter_lines(path)
     index = 0
     in_metadata = False
+    metadata_seen = False
 
     while index < len(lines):
         line = lines[index]
-        if line == "metadata:":
-            in_metadata = True
+        number = index + 2
+        if not line.strip():
             index += 1
             continue
-        if in_metadata and line and not line.startswith(" "):
+        if in_metadata and not line.startswith(" "):
             in_metadata = False
 
         indent = "  " if in_metadata else ""
-        list_indent = "    - " if in_metadata else "  - "
-        if not line.startswith(indent) or ":" not in line[len(indent) :]:
+        key, separator, value = line[len(indent) :].partition(":")
+        if not line.startswith(indent) or not separator or not _KEY.fullmatch(key) or value[:1] not in ("", " "):
+            raise SkillsetError(f"{path}:{number}: unsupported frontmatter line: {line.strip()[:60]!r}")
+        value = value.strip()
+
+        if not in_metadata and key == "metadata":
+            if value or metadata_seen:
+                raise SkillsetError(f"{path}:{number}: metadata must appear once as a mapping")
+            in_metadata = metadata_seen = True
             index += 1
             continue
 
-        key, value = line[len(indent) :].split(":", 1)
-        if not key or " " in key:
-            index += 1
-            continue
-        value = value.lstrip()
         scalar_values = metadata_scalars if in_metadata else top_scalars
         list_values = metadata_lists if in_metadata else top_lists
+        if key in scalar_values or key in list_values:
+            raise SkillsetError(f"{path}:{number}: duplicate frontmatter key '{key}'")
         if value:
+            if _BLOCK_SCALAR.fullmatch(value):
+                raise SkillsetError(
+                    f"{path}:{number}: block scalars are not supported for '{key}'; use a single-line quoted string"
+                )
             scalar_values[key] = _strip_quotes(value)
             index += 1
             continue
 
+        list_indent = "    - " if in_metadata else "  - "
         items: list[str] = []
         index += 1
         while index < len(lines) and lines[index].startswith(list_indent):

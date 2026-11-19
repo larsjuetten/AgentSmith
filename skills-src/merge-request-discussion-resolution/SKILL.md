@@ -1,16 +1,13 @@
 ---
 name: merge-request-discussion-resolution
-description: 'Walk through GitLab MR discussions with a resolution table; implement accepted fixes and post replies only when requested after the user pushes.'
+description: 'Walk through GitLab MR discussions with a resolution table; implement accepted fixes and post replies only when requested after the user pushes. Use when asked to work through, resolve, or answer review discussions on a GitLab merge request.'
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   domain:
     - devops-engineering
     - software-engineering
   reference-categories:
     - review-merge-requests
-  triggers: GitLab MR discussions, resolution table, review feedback, MR comments, discussion fixes
-  scope: review-implementation
-  output-format: implementation-and-resolution-notes
   related-skills: software-engineer, test-engineer
 argument-hint: "Provide a GitLab merge request URL and optionally identify discussions to handle"
 ---

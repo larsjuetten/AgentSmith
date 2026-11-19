@@ -6,8 +6,15 @@ import shutil
 from pathlib import Path
 
 import pytest
-from skillset_support.catalog import DEFAULT_PROFILE_TEMPLATE, build_lock, discover_skills, validate_sources
+from skillset_support.catalog import (
+    DEFAULT_PROFILE_TEMPLATE,
+    SEMANTIC_VERSION,
+    build_lock,
+    discover_skills,
+    validate_sources,
+)
 from skillset_support.errors import SkillsetError, UsageError
+from skillset_support.frontmatter import Frontmatter
 from skillset_support.lockfile import (
     bump_version,
     load_lock,
@@ -17,35 +24,33 @@ from skillset_support.lockfile import (
 )
 
 
-def test_committed_lock_matches_source_catalog(repo_root: Path) -> None:
+def test_committed_lock_matches_source_catalog(
+    repo_root: Path, skill_sources: dict[str, Frontmatter], profile_sources: dict[str, Frontmatter]
+) -> None:
     """Require generated content to match the committed lock exactly."""
     validate_lock(repo_root, repo_root / "skillset.lock")
     lock = load_lock(repo_root / "skillset.lock")
 
-    assert lock.skillset_version == "1.6.0"
+    assert SEMANTIC_VERSION.fullmatch(lock.skillset_version)
     assert lock.lock_version == 3
-    assert len(lock.skills) == 14
+    assert [skill.name for skill in lock.skills] == sorted(skill_sources)
     commit_series = next(skill for skill in lock.skills if skill.name == "commit-series")
-    assert commit_series.version == "1.0.0"
+    assert commit_series.version == skill_sources["commit-series"].scalar("version", metadata=True)
     assert commit_series.categories == ("git-commits",)
     assert {reference.name for reference in commit_series.references} == {"conventional-commits.md"}
-    assert [profile.name for profile in lock.profiles] == [
-        "docs",
-        "infrastructure",
-        "product-management",
-        "source-code",
-        "test",
-    ]
+    assert [profile.name for profile in lock.profiles] == sorted(profile_sources)
     assert [skill.name for skill in lock.skills] == sorted(skill.name for skill in lock.skills)
     assert all(len(source.digest) == 64 for skill in lock.skills for source in (*skill.files, *skill.references))
 
 
-def test_skill_enhancement_skill_is_packaged_outside_profiles(repo_root: Path) -> None:
+def test_skill_enhancement_skill_is_packaged_outside_profiles(
+    repo_root: Path, skill_sources: dict[str, Frontmatter]
+) -> None:
     """Expose the maintenance skill with commit and Markdown guidance, in no profile."""
     lock = load_lock(repo_root / "skillset.lock")
     skill = next(skill for skill in lock.skills if skill.name == "skill-enhancement-by-session-knowledge")
 
-    assert skill.version == "1.0.0"
+    assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
     assert skill.domains == ("software-engineering", "technical-documentation")
     assert skill.categories == ("git-commits", "write-markdown")
     assert {source.target for source in skill.files} == {"SKILL.md"}
@@ -56,12 +61,14 @@ def test_skill_enhancement_skill_is_packaged_outside_profiles(repo_root: Path) -
     assert all(skill.name not in profile.skills for profile in lock.profiles)
 
 
-def test_mr_discussion_creation_skill_is_packaged_with_review_guidance(repo_root: Path) -> None:
+def test_mr_discussion_creation_skill_is_packaged_with_review_guidance(
+    repo_root: Path, skill_sources: dict[str, Frontmatter]
+) -> None:
     """Expose the MR review workflow with its category-provided guidance."""
     lock = load_lock(repo_root / "skillset.lock")
     skill = next(skill for skill in lock.skills if skill.name == "merge-request-discussion-creation")
 
-    assert skill.version == "1.0.1"
+    assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
     assert skill.domains == ("devops-engineering", "software-engineering")
     assert skill.categories == ("code-reviews", "review-merge-requests")
     assert {source.target for source in skill.files} == {"SKILL.md"}
@@ -74,24 +81,28 @@ def test_mr_discussion_creation_skill_is_packaged_with_review_guidance(repo_root
     assert "merge-request-discussion-creation" in source_code.skills
 
 
-def test_mr_discussion_resolution_skill_is_packaged_with_review_guidance(repo_root: Path) -> None:
+def test_mr_discussion_resolution_skill_is_packaged_with_review_guidance(
+    repo_root: Path, skill_sources: dict[str, Frontmatter]
+) -> None:
     """Expose the MR discussion workflow with its category-provided guidance."""
     lock = load_lock(repo_root / "skillset.lock")
     skill = next(skill for skill in lock.skills if skill.name == "merge-request-discussion-resolution")
 
-    assert skill.version == "1.0.1"
+    assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
     assert skill.domains == ("devops-engineering", "software-engineering")
     assert skill.categories == ("review-merge-requests",)
     assert {source.target for source in skill.files} == {"SKILL.md"}
     assert {reference.target for reference in skill.references} == {"references/merge-request-guidelines.md"}
 
 
-def test_jira_story_skill_is_packaged_with_markdown_guidance(repo_root: Path) -> None:
+def test_jira_story_skill_is_packaged_with_markdown_guidance(
+    repo_root: Path, skill_sources: dict[str, Frontmatter]
+) -> None:
     """Expose the Jira workflow with its category-provided reference bundle."""
     lock = load_lock(repo_root / "skillset.lock")
     skill = next(skill for skill in lock.skills if skill.name == "manage-jira-stories")
 
-    assert skill.version == "1.1.1"
+    assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
     assert skill.domains == ("product-management",)
     assert skill.categories == ("write-markdown",)
     assert {source.target for source in skill.files} == {"SKILL.md"}
@@ -139,7 +150,6 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
     ("declaration", "error"),
     [
         ("  reference-categories:\n    - git-commits", None),
-        ("  categories:\n    - git-commits", "must be a non-empty list"),
         ("  reference-categories:", "must be a non-empty list"),
         ("  reference-categories:\n    - unknown", "unsupported value 'unknown'"),
         (
@@ -176,6 +186,38 @@ def test_skill_reference_categories(repo_root: Path, tmp_path: Path, declaration
     else:
         skills = discover_skills(tmp_path, frozenset())
         assert skills[0].categories == ("git-commits",)
+
+
+@pytest.mark.parametrize(
+    ("relative", "anchor", "insertion", "reported"),
+    [
+        ("skills-src/commit-series/SKILL.md", "---\n", "scope: review-assurance\n", "scope"),
+        ("skills-src/commit-series/SKILL.md", "metadata:\n", "  triggers: commits\n", "metadata.triggers"),
+        ("skills-src/commit-series/SKILL.md", "metadata:\n", "  scope: x\n", "metadata.scope"),
+        ("skills-src/commit-series/SKILL.md", "metadata:\n", "  output-format: code\n", "metadata.output-format"),
+        ("skills-src/commit-series/SKILL.md", "metadata:\n", "  versoin: '1'\n", "metadata.versoin"),
+        (
+            "skills-src/commit-series/SKILL.md",
+            "metadata:\n",
+            "  categories:\n    - git-commits\n",
+            "metadata.categories",
+        ),
+        ("references-src/languages/python.md", "---\n", 'applyTo: "**/*.py"\n', "applyTo"),
+        ("profiles-src/source-code/PROFILE.md", "---\n", "scope: x\n", "scope"),
+        ("profiles-src/source-code/PROFILE.md", "metadata:\n", "  triggers: x\n", "metadata.triggers"),
+    ],
+)
+def test_validation_rejects_unsupported_frontmatter_keys(
+    source_repo: Path, relative: str, anchor: str, insertion: str, reported: str
+) -> None:
+    """Fail on retired or misspelled frontmatter keys instead of ignoring them."""
+    path = source_repo / relative
+    content = path.read_text(encoding="utf-8")
+    assert anchor in content
+    path.write_text(content.replace(anchor, anchor + insertion, 1), encoding="utf-8")
+
+    with pytest.raises(SkillsetError, match=re.escape(f"unsupported frontmatter key(s): {reported}")):
+        build_lock(source_repo, "1.0.0")
 
 
 def test_readme_lock_example_uses_catalog_categories(repo_root: Path) -> None:

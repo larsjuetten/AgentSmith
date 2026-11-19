@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from skillset_support.errors import SkillsetError, UsageError
+from skillset_support.frontmatter import Frontmatter
 from skillset_support.installer import (
     run_install_command,
     run_overview_command,
@@ -45,23 +46,19 @@ def test_filter_semantics(repo_root: Path) -> None:
     assert [skill.name for skill in selected] == ["devops-engineer"]
 
 
-def test_category_filter_matches_skill_domains(repo_root: Path) -> None:
+def test_category_filter_matches_skill_domains(repo_root: Path, skill_sources: dict[str, Frontmatter]) -> None:
     """Select skills by a matching domain when discovering their categories."""
     lock = load_lock(repo_root / "skillset.lock")
 
     selected = select_skills(lock, [], ["engin"])
 
-    assert [skill.name for skill in selected] == [
-        "cli-developer",
-        "commit-series",
-        "devops-engineer",
-        "merge-request-discussion-creation",
-        "merge-request-discussion-resolution",
-        "security-reviewer",
-        "skill-enhancement-by-session-knowledge",
-        "software-engineer",
-        "test-engineer",
+    expected = [
+        name
+        for name, metadata in sorted(skill_sources.items())
+        if any("engin" in domain for domain in metadata.items("domain", metadata=True))
     ]
+    assert expected
+    assert [skill.name for skill in selected] == expected
 
 
 def test_filters_report_no_match_and_invalid_regex(repo_root: Path) -> None:
@@ -93,13 +90,16 @@ def test_overview_emits_filtered_json(repo_root: Path, capsys: pytest.CaptureFix
     assert output["categories"][0]["name"] == "coding-clean-code"
 
 
-def test_overview_emits_human_output(repo_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_overview_emits_human_output(
+    repo_root: Path, capsys: pytest.CaptureFixture[str], skill_sources: dict[str, Frontmatter]
+) -> None:
     """Render the skill set version, categories, and skill details."""
     run_overview_command(repo_root, _namespace(name=["^software-engineer$"], category=[]))
 
     output = capsys.readouterr().out
-    assert "Skill set: 1.6.0 (current)" in output
-    assert "software-engineer 1.0.1" in output
+    version = skill_sources["software-engineer"].scalar("version", metadata=True)
+    assert f"Skill set: {load_lock(repo_root / 'skillset.lock').skillset_version} (current)" in output
+    assert f"software-engineer {version}" in output
 
 
 def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -> None:
@@ -220,7 +220,7 @@ def test_dry_run_prints_header_before_actions(
 
     lines = capsys.readouterr().out.splitlines()
     assert lines[:4] == [
-        "Skill set: 1.6.0",
+        f"Skill set: {load_lock(repo_root / 'skillset.lock').skillset_version}",
         f"Target:    {target}",
         "Mode:      dry-run",
         f"would install software-engineer -> {target / 'skills/software-engineer'}",

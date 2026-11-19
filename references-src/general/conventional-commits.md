@@ -1,6 +1,5 @@
 ---
 description: "Conventional Commits specification for all commit messages to enable consistent history and automated changelogs."
-applyTo: "**"
 categories:
   - git-commits
 ---

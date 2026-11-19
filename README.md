@@ -98,6 +98,25 @@ The former skill field `metadata.categories` is no longer accepted; rename it
 to `metadata.reference-categories`. Lock files and overview JSON retain their
 `categories` fields, and CLI category filters are unchanged.
 
+### Frontmatter Keys
+
+Validation accepts only the keys below and rejects all others, so a misspelled
+or retired key cannot be ignored silently.
+
+| Document | Top-level keys | `metadata` keys |
+| --- | --- | --- |
+| Skill | `name`, `description`, `argument-hint`, `license`, `compatibility`, `allowed-tools` | `version`, `domain`, `reference-categories`, `related-skills` |
+| Reference | `description`, `categories` | none |
+| Profile | `name`, `description` | `version`, `skills` |
+
+The retired skill keys `metadata.triggers`, `metadata.scope` and
+`metadata.output-format`, and the reference key `applyTo`, are no longer
+accepted. They were not read by the installer, the lock or the overview.
+Agents choose a skill from its `description` alone, so write that text as
+what the skill does followed by `Use when` and the requests it should handle.
+Frontmatter values must be plain or quoted scalars on one line. Block scalars
+such as `>` and `|` and duplicate keys fail validation.
+
 ## Commit-Series Workflow
 
 The [commit-series skill](skills-src/commit-series/SKILL.md) packages completed
@@ -677,9 +696,18 @@ support/bin/skillset overview --json
 support/bin/skillset validate-links
 ```
 
-GitLab CI runs the same checks. The repository keeps prompt sources for future
-migration, but converting them to skills and supporting additional agent
-backends are outside the current scope.
+GitLab CI runs the same checks. It also runs `markdownlint` as a non-blocking
+job with the rules in `.markdownlint.yaml`. The Markdown sources currently have
+246 findings in 15 of 29 files, so the job reports them and does not fail the
+pipeline. To reproduce it locally, install `markdownlint-cli` and run:
+
+```bash
+markdownlint skills-src references-src profiles-src README.md .github
+```
+
+The repository keeps prompt sources for future migration, but converting them
+to skills and supporting additional agent backends are outside the current
+scope.
 
 ## Contributing
 
