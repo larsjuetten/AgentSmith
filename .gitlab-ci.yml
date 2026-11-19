@@ -24,3 +24,16 @@ skillset_tests:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "main"'
+
+# Reports existing findings without blocking the pipeline until they are fixed.
+markdown_lint:
+  stage: test
+  image: node:22-slim
+  before_script:
+    - npm install --global markdownlint-cli@0.47.0
+  script:
+    - markdownlint skills-src references-src profiles-src README.md .github
+  allow_failure: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'

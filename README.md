@@ -696,9 +696,18 @@ support/bin/skillset overview --json
 support/bin/skillset validate-links
 ```
 
-GitLab CI runs the same checks. The repository keeps prompt sources for future
-migration, but converting them to skills and supporting additional agent
-backends are outside the current scope.
+GitLab CI runs the same checks. It also runs `markdownlint` as a non-blocking
+job with the rules in `.markdownlint.yaml`. The Markdown sources currently have
+246 findings in 15 of 29 files, so the job reports them and does not fail the
+pipeline. To reproduce it locally, install `markdownlint-cli` and run:
+
+```bash
+markdownlint skills-src references-src profiles-src README.md .github
+```
+
+The repository keeps prompt sources for future migration, but converting them
+to skills and supporting additional agent backends are outside the current
+scope.
 
 ## Contributing
 
