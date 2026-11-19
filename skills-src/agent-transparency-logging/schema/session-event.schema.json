@@ -26,6 +26,11 @@
       "minLength": 1,
       "description": "Stable, opaque ID assigned by the host to the logical session."
     },
+    "agent_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional host-assigned ID of the subagent that performed the action. Omit for the main agent."
+    },
     "event": {
       "type": "string",
       "enum": [
@@ -34,6 +39,8 @@
         "skill.references_loaded",
         "model.changed",
         "mcp.tool_invoked",
+        "subagent.started",
+        "subagent.ended",
         "session.ended"
       ]
     },
@@ -133,6 +140,44 @@
         "properties": {
           "details": {
             "$ref": "#/$defs/mcpToolInvoked"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "subagent.started"
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "then": {
+        "properties": {
+          "details": {
+            "$ref": "#/$defs/subagentStarted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "subagent.ended"
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "then": {
+        "properties": {
+          "details": {
+            "$ref": "#/$defs/subagentEnded"
           }
         }
       }
@@ -268,6 +313,72 @@
         "purpose": {
           "type": "string",
           "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "subagentStarted": {
+      "type": "object",
+      "required": [
+        "agent_id",
+        "parent_agent_id",
+        "agent_type",
+        "model",
+        "purpose"
+      ],
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque ID the host assigns to the subagent, unique within the session."
+        },
+        "parent_agent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "agent_id of the delegating subagent, or null when the main agent delegates."
+        },
+        "agent_type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Host-defined subagent kind or name, for example explore."
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Model identifier of the subagent, or null if unavailable."
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Brief, non-sensitive reason for the delegation. Never the delegated prompt."
+        }
+      },
+      "additionalProperties": false
+    },
+    "subagentEnded": {
+      "type": "object",
+      "required": [
+        "agent_id",
+        "outcome"
+      ],
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "interrupted",
+            "failed"
+          ]
         }
       },
       "additionalProperties": false

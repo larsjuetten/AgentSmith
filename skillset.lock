@@ -19,14 +19,14 @@
   "profiles": [
     {
       "description": "Agent instructions for session-scoped transparency logging.",
-      "digest": "d81d6ddd5059622d4cce74bb17c8693200f75c1dc8d1e05f9f129215f8cf4e95",
+      "digest": "2541ea5cd278401c70b1782e28e6be3b9b5ec7cf11fb324b73e4322d54877e19",
       "name": "agent-transparency",
       "skills": [
         "agent-transparency-logging"
       ],
       "source": "profiles-src/agent-transparency/PROFILE.md",
       "template": null,
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "description": "Agent instructions for directories that contain technical documentation and requirements.",
@@ -94,26 +94,26 @@
   "skills": [
     {
       "categories": [],
-      "description": "Define and validate session-scoped agent transparency events. Use when instrumenting coding agents or hosts, reporting loaded skills and references, recording MCP calls, or defining session JSONL logging contracts.",
+      "description": "Define and validate session-scoped agent transparency events. Use when instrumenting coding agents or hosts, reporting loaded skills and references, recording MCP calls or subagent delegation, or defining session JSONL logging contracts.",
       "domains": [],
       "files": [
         {
-          "digest": "cf7e84bd394b8b6cfbab307153e32f93a05ac9e00ac757ada8d405d31c246158",
+          "digest": "3da8766f3b1709373a958fd4d68ed0183580a643d035a0aed908330309cef0c5",
           "source": "skills-src/agent-transparency-logging/SKILL.md",
           "target": "SKILL.md"
         },
         {
-          "digest": "9fedc29a4c914b05af458fe62493228d4dbf301790ba6f11e823e13abcc2b525",
+          "digest": "ca7c16d68ece9aeef469742136734df01ab74382905d4afbdfd4404a46b247de",
           "source": "skills-src/agent-transparency-logging/contract/transparency-contract.md",
           "target": "contract/transparency-contract.md"
         },
         {
-          "digest": "75f927d66efe260f0fec24b2eafef4f688aece6982f1903eabf2367adfaf6e8b",
+          "digest": "a687f3a810f703147e033234c9ad30057240845e6732db680148a576b5e8eae7",
           "source": "skills-src/agent-transparency-logging/examples/session-events.jsonl",
           "target": "examples/session-events.jsonl"
         },
         {
-          "digest": "0ddb0cbafc32943e1f60adc3f197e7fbc167d26d728ffb2ffe40ac9821dbb6c4",
+          "digest": "c8bcddc2a323c7f4b66950d004059322e9adf5f6e6b833017f5df6c26d27da98",
           "source": "skills-src/agent-transparency-logging/schema/session-event.schema.json",
           "target": "schema/session-event.schema.json"
         }
@@ -121,7 +121,7 @@
       "name": "agent-transparency-logging",
       "references": [],
       "source": "skills-src/agent-transparency-logging/SKILL.md",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "categories": [

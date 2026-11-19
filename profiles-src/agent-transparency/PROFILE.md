@@ -2,7 +2,7 @@
 name: agent-transparency
 description: Agent instructions for session-scoped transparency logging.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   skills:
     - agent-transparency-logging
 ---
@@ -26,6 +26,10 @@ Load the matching skill before you start a task in this directory:
   `session.started`, `model.changed`, and `session.ended` events. Preserve the
   ID across model changes and context compaction; do not invent host-only
   events or claim visibility into them.
+- The host owns `subagent.started` and `subagent.ended` and assigns each
+  subagent's `agent_id`. When you act as a subagent, attribute your records to
+  the `agent_id` the host provides. Never log a delegated prompt or a
+  subagent's result.
 - Report each observed MCP invocation by server, tool, and purpose. Never
   record tool arguments, credentials, secrets, or sensitive outputs.
 - Prefer the host's dedicated logging stream. Use the documented JSONL

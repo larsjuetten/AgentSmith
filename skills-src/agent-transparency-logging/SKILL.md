@@ -1,8 +1,8 @@
 ---
 name: agent-transparency-logging
-description: Define and validate session-scoped agent transparency events. Use when instrumenting coding agents or hosts, reporting loaded skills and references, recording MCP calls, or defining session JSONL logging contracts.
+description: Define and validate session-scoped agent transparency events. Use when instrumenting coding agents or hosts, reporting loaded skills and references, recording MCP calls or subagent delegation, or defining session JSONL logging contracts.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   domain: []
   reference-categories: []
   related-skills: []
@@ -27,6 +27,10 @@ event and transport details are in
 - An agent reports a skill or reference only when it actually observed that
   skill being activated or that file being loaded. Do not report the available
   skill catalog as loaded context.
+- The host emits `subagent.started` and `subagent.ended` for each delegated
+  subagent, assigns it an opaque `agent_id` within the same `session_id`, and
+  records the delegating agent as `parent_agent_id`. Actions a subagent
+  performs carry its `agent_id`; records without one belong to the main agent.
 - Report each observed MCP invocation with its server, tool, and purpose.
   Never record tool arguments, credentials, secrets, or sensitive output.
 - Emit one event for each actual action and do not duplicate records.
@@ -59,5 +63,7 @@ event and transport details are in
 - Do not ask the agent to assert host-controlled model or session events it
   cannot observe.
 - Do not put MCP arguments or other sensitive values in `details`.
+- Do not log a subagent's delegated prompt, instructions, or returned result,
+  and do not start a new session for a subagent.
 - Do not write transparency logs into the workspace or repository. The host,
   not the agent, resolves the log path.

@@ -231,7 +231,7 @@ support/bin/skillset install skills --name '^skill-enhancement-by-session-knowle
 
 The [agent-transparency-logging skill](skills-src/agent-transparency-logging/SKILL.md)
 defines a host-aware JSONL contract for skill and reference loading, model
-changes, MCP invocations, and session lifecycle events. It bundles a
+changes, MCP invocations, subagent delegation, and session lifecycle events. It bundles a
 Draft 2020-12 schema, valid examples, and transport and privacy guidance.
 The [agent-transparency profile](profiles-src/agent-transparency/PROFILE.md)
 integrates the agent-side rules into installed `AGENTS.md` instructions without

@@ -2,9 +2,10 @@
 
 ## Purpose
 
-This contract defines six event types for recording agent activity as JSONL.
-Every record is a JSON object with `schema_version`, `timestamp`, `session_id`,
-`event`, and `details`. Validate each object independently against
+This contract defines eight event types for recording agent activity,
+including delegated subagents, as JSONL. Every record is a JSON object with
+`schema_version`, `timestamp`, `session_id`, `event`, and `details`, and an
+optional `agent_id`. Validate each object independently against
 [`../schema/session-event.schema.json`](../schema/session-event.schema.json).
 See [`../examples/session-events.jsonl`](../examples/session-events.jsonl) for
 one valid record of every event type.
@@ -16,11 +17,12 @@ one valid record of every event type.
 | `schema_version` | Required; `1.0` | Version of this event contract. |
 | `timestamp` | Required; ISO 8601 UTC | Time the action occurred. |
 | `session_id` | Required; non-empty string | Opaque logical-session ID assigned by the host. |
-| `event` | Required; one of the six defined values | Event type. |
+| `agent_id` | Optional; non-empty string | Subagent that performed the action. Omit it for the main agent. |
+| `event` | Required; one of the eight defined values | Event type. |
 | `details` | Required; event-specific object | Event payload defined below. |
 
-All common fields are required. No optional event-specific fields are defined
-in version 1.0. A schema field that permits `null` uses it only when the
+All common fields except `agent_id` are required. No optional event-specific
+fields are defined in version 1.0. A schema field that permits `null` uses it only when the
 corresponding metadata is genuinely unavailable. Do not guess or fabricate
 values. Unknown fields are rejected.
 
@@ -33,6 +35,8 @@ values. Unknown fields are rejected.
 | `skill.references_loaded` | `skill`, `references` | Emit for the reference files actually loaded for that skill. The list is non-empty and contains paths or identifiers, not merely available references. |
 | `model.changed` | `old_model`, `new_model` | Host emits only for an actual model change. Values are identifiers or `null` when the host verifies the change but cannot expose one of the identifiers. |
 | `mcp.tool_invoked` | `server`, `tool`, `purpose` | Emit once for each actual MCP invocation, including its server and tool identity and a brief purpose. Never include arguments or sensitive output. |
+| `subagent.started` | `agent_id`, `parent_agent_id`, `agent_type`, `model`, `purpose` | Host emits once when it starts a delegated subagent. `parent_agent_id` is the delegating subagent or `null` for the main agent; `model` is `null` if unavailable. `purpose` is a brief summary, never the delegated prompt. |
+| `subagent.ended` | `agent_id`, `outcome` | Host emits once when that subagent finishes; outcome is `completed`, `interrupted`, or `failed`. Never include the subagent's result. |
 | `session.ended` | `outcome` | Host emits once when the logical session ends; outcome is `completed`, `interrupted`, or `failed`. |
 
 ## Session Identity And Host Responsibilities
@@ -52,6 +56,32 @@ The agent reports only visible, actual skill activation, reference loading,
 and MCP invocations. It must not infer skill or reference loading from bundle
 availability. Emit events when actions occur, with no duplicate record for one
 action. A logging failure must not disrupt agent operation.
+
+## Subagents
+
+A subagent is a delegated agent run inside the same logical session. It shares
+the parent's `session_id`; it does not start a new session, and its lifecycle
+does not emit `session.started` or `session.ended`.
+
+The host assigns each subagent an opaque `agent_id` that is unique within the
+session and is not derived from the delegated prompt or other sensitive data.
+The host is authoritative for `subagent.started` and `subagent.ended`, because
+it performs the delegation and observes completion. Emit `subagent.started`
+before any event attributed to that subagent, and `subagent.ended` exactly once
+after its last attributed event. A delegating agent must not emit these events
+itself unless the host provides verified metadata.
+
+Records of actions a subagent performs, such as `skill.loaded`,
+`skill.references_loaded`, and `mcp.tool_invoked`, carry that subagent's
+`agent_id` as a top-level field. Records without `agent_id` belong to the main
+agent. Nested delegation is expressed through `parent_agent_id`, so the
+delegation tree can be reconstructed from the log. Session-wide host events
+(`session.started`, `model.changed`, and `session.ended`) omit `agent_id`; a
+subagent's model is reported in its `subagent.started` record.
+
+Subagent records go to the same per-session stream as all other events. Never
+log the delegated prompt, the subagent's instructions, its intermediate
+reasoning, or its returned result.
 
 ## Transport And Privacy
 
@@ -112,5 +142,5 @@ dedicated stream, the agent uses the conversation fallback and does not write
 log files itself.
 
 Log only the metadata required by the schema and a concise, non-sensitive
-purpose. Never log MCP arguments, credentials, secrets, private tool output,
+purpose. Never log MCP arguments, delegated subagent prompts or results, credentials, secrets, private tool output,
 or other sensitive data. Do not copy conversation contents into event details.
