@@ -1,0 +1,6 @@
+{"schema_version":"1.0","timestamp":"2026-01-15T10:00:00Z","session_id":"example-session-001","event":"session.started","details":{"model":"example-model"}}
+{"schema_version":"1.0","timestamp":"2026-01-15T10:00:01Z","session_id":"example-session-001","event":"skill.loaded","details":{"name":"agent-transparency-logging","source":"skills/agent-transparency-logging/SKILL.md","purpose":"Define the session logging contract."}}
+{"schema_version":"1.0","timestamp":"2026-01-15T10:00:02Z","session_id":"example-session-001","event":"skill.references_loaded","details":{"skill":"agent-transparency-logging","references":["contract/transparency-contract.md"]}}
+{"schema_version":"1.0","timestamp":"2026-01-15T10:00:03Z","session_id":"example-session-001","event":"mcp.tool_invoked","details":{"server":"gitlab","tool":"get_work_item","purpose":"Read the requested work item."}}
+{"schema_version":"1.0","timestamp":"2026-01-15T10:00:04Z","session_id":"example-session-001","event":"model.changed","details":{"old_model":"example-model","new_model":"example-model-v2"}}
+{"schema_version":"1.0","timestamp":"2026-01-15T10:00:05Z","session_id":"example-session-001","event":"session.ended","details":{"outcome":"completed"}}

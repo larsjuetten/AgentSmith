@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/agent-session-event-1.0.0.json",
+  "title": "Agent Session Transparency Event",
+  "description": "A single JSONL event emitted during one logical agent session.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "timestamp",
+    "session_id",
+    "event",
+    "details"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+      "description": "ISO 8601 timestamp in UTC."
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable, opaque ID assigned by the host to the logical session."
+    },
+    "event": {
+      "type": "string",
+      "enum": [
+        "session.started",
+        "skill.loaded",
+        "skill.references_loaded",
+        "model.changed",
+        "mcp.tool_invoked",
+        "session.ended"
+      ]
+    },
+    "details": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "session.started"
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "then": {
+        "properties": {
+          "details": {
+            "$ref": "#/$defs/sessionStarted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "skill.loaded"
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "then": {
+        "properties": {
+          "details": {
+            "$ref": "#/$defs/skillLoaded"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "skill.references_loaded"
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "then": {
+        "properties": {
+          "details": {
+            "$ref": "#/$defs/skillReferencesLoaded"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "model.changed"
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "then": {
+        "properties": {
+          "details": {
+            "$ref": "#/$defs/modelChanged"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "mcp.tool_invoked"
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "then": {
+        "properties": {
+          "details": {
+            "$ref": "#/$defs/mcpToolInvoked"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "session.ended"
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "then": {
+        "properties": {
+          "details": {
+            "$ref": "#/$defs/sessionEnded"
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "sessionStarted": {
+      "type": "object",
+      "required": [
+        "model"
+      ],
+      "properties": {
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Active model identifier, or null if the host cannot determine it."
+        }
+      },
+      "additionalProperties": false
+    },
+    "skillLoaded": {
+      "type": "object",
+      "required": [
+        "name",
+        "source",
+        "purpose"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Origin path or identifier for the activated skill."
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Brief reason the skill was activated."
+        }
+      },
+      "additionalProperties": false
+    },
+    "skillReferencesLoaded": {
+      "type": "object",
+      "required": [
+        "skill",
+        "references"
+      ],
+      "properties": {
+        "skill": {
+          "type": "string",
+          "minLength": 1
+        },
+        "references": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Only reference files actually loaded for this skill."
+        }
+      },
+      "additionalProperties": false
+    },
+    "modelChanged": {
+      "type": "object",
+      "required": [
+        "old_model",
+        "new_model"
+      ],
+      "properties": {
+        "old_model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "new_model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "mcpToolInvoked": {
+      "type": "object",
+      "required": [
+        "server",
+        "tool",
+        "purpose"
+      ],
+      "properties": {
+        "server": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "sessionEnded": {
+      "type": "object",
+      "required": [
+        "outcome"
+      ],
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "interrupted",
+            "failed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

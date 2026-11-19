@@ -9,6 +9,7 @@ import pytest
 from skillset_support.errors import SkillsetError, UsageError
 from skillset_support.frontmatter import Frontmatter
 from skillset_support.installer import (
+    overview,
     run_install_command,
     run_overview_command,
     select_skills,
@@ -59,6 +60,33 @@ def test_category_filter_matches_skill_domains(repo_root: Path, skill_sources: d
     ]
     assert expected
     assert [skill.name for skill in selected] == expected
+
+
+def test_unclassified_skill_is_selectable_and_has_empty_overview_lists(repo_root: Path) -> None:
+    """Do not invent classifications for name selection, filtering, or overview JSON."""
+    lock = load_lock(repo_root / "skillset.lock")
+    name = "^agent-transparency-logging$"
+    selected = select_skills(lock, [name], [])
+
+    assert selected[0] in select_skills(lock, [], [])
+    assert overview(lock, selected) == {
+        "lockVersion": lock.lock_version,
+        "skillsetVersion": lock.skillset_version,
+        "status": "current",
+        "categories": [],
+        "skills": [
+            {
+                "name": selected[0].name,
+                "version": selected[0].version,
+                "description": selected[0].description,
+                "domains": [],
+                "categories": [],
+                "references": [],
+            }
+        ],
+    }
+    with pytest.raises(SkillsetError, match="no locked skills match"):
+        select_skills(lock, [name], [".*"])
 
 
 def test_filters_report_no_match_and_invalid_regex(repo_root: Path) -> None:

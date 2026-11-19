@@ -61,6 +61,24 @@ def test_skill_enhancement_skill_is_packaged_outside_profiles(
     assert all(skill.name not in profile.skills for profile in lock.profiles)
 
 
+def test_transparency_skill_is_packaged_without_optional_metadata(repo_root: Path) -> None:
+    """Lock the unclassified skill's local assets and its profile without shared references."""
+    lock = load_lock(repo_root / "skillset.lock")
+    skill = next(skill for skill in lock.skills if skill.name == "agent-transparency-logging")
+    profile = next(profile for profile in lock.profiles if profile.name == "agent-transparency")
+
+    assert skill.categories == ()
+    assert skill.domains == ()
+    assert skill.references == ()
+    assert {source.target for source in skill.files} == {
+        "SKILL.md",
+        "contract/transparency-contract.md",
+        "examples/session-events.jsonl",
+        "schema/session-event.schema.json",
+    }
+    assert profile.skills == (skill.name,)
+
+
 def test_mr_discussion_creation_skill_is_packaged_with_review_guidance(
     repo_root: Path, skill_sources: dict[str, Frontmatter]
 ) -> None:
@@ -415,10 +433,11 @@ def test_load_lock_rejects_unsafe_entry_paths(
 ) -> None:
     """Reject absolute and parent-traversing paths in lock file entries."""
     data = json.loads((repo_root / "skillset.lock").read_text(encoding="utf-8"))
-    data["skills"][0][entry][0][field] = value
+    index = next(index for index, skill in enumerate(data["skills"]) if skill[entry])
+    data["skills"][index][entry][0][field] = value
     path = tmp_path / "skillset.lock"
     path.write_text(json.dumps(data), encoding="utf-8")
 
-    with pytest.raises(SkillsetError, match=rf"skills\[0\]\.{entry}\.{field}") as info:
+    with pytest.raises(SkillsetError, match=rf"skills\[{index}\]\.{entry}\.{field}") as info:
         load_lock(path)
     assert value in str(info.value)

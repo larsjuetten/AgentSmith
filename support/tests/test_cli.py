@@ -215,14 +215,18 @@ def test_profile_overview_uses_terminal_colors(
 
 @pytest.mark.parametrize("arguments", [["overview", "--json"], ["overview", "profiles", "--json"]])
 def test_profile_json_has_no_terminal_formatting(
-    repo_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], arguments: list[str]
+    repo_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    arguments: list[str],
+    profile_sources: dict[str, Frontmatter],
 ) -> None:
     """Keep machine-readable output clean even when terminal colors are forced."""
     monkeypatch.setenv("FORCE_COLOR", "1")
     assert run(arguments, repo_root) == 0
     output = capsys.readouterr().out
     assert "\x1b" not in output
-    assert json.loads(output)["profiles"][0]["name"] == "docs"
+    assert [profile["name"] for profile in json.loads(output)["profiles"]] == sorted(profile_sources)
 
 
 def test_dispatches_profiles_install(repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
