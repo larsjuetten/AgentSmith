@@ -2,7 +2,7 @@
 name: tech-writer
 description: "Explain and review complex technical relationships, architectures, and systems in clear, perceivable prose. Supports write and review flows with explicit naming, wording, and diagram-to-text consistency checks. Use when asked to explain an architecture or data flow, write technical documentation, or review documentation for clarity and consistency."
 metadata:
-  version: "1.2.2"
+  version: "1.2.3"
   domain:
     - technical-documentation
   reference-categories:

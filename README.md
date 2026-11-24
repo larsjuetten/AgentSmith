@@ -17,6 +17,7 @@ hashes used by overview and installation commands.
 - [GitLab Merge Request Review](#gitlab-merge-request-review)
 - [Skill Enhancement From Session Knowledge](#skill-enhancement-from-session-knowledge)
 - [Agent Session Transparency](#agent-session-transparency)
+- [Terse Communication](#terse-communication)
 - [Lock File](#lock-file)
 - [Overview](#overview)
 - [Terminal Output](#terminal-output)
@@ -270,6 +271,64 @@ support/bin/skillset install profiles --name '^agent-transparency$' \
   --target "$TARGET" --with-skills --skills-target "$TARGET/.agents"
 ```
 
+## Terse Communication
+
+The [terse-communication skill](skills-src/terse-communication/SKILL.md)
+is an opt-in language mode for existing skills and profiles, not a separate
+review workflow. Once activated, it shortens replies, review comments, commit
+messages, merge request text, documentation, and other task prose.
+
+`lite` removes filler while keeping full sentences; `full` also permits
+fragments where the task's format allows them. Existing severity scales,
+required tables and fields, evidence, links, approvals, and verification
+steps remain unchanged. Code, commands, identifiers, error strings, and
+machine-readable records stay exact. Security warnings, irreversible-action
+confirmations, and wording that would otherwise become ambiguous use full
+sentences.
+
+Installing the skill alone does not activate it. Enable it on request, or
+combine the [terse profile](profiles-src/terse/PROFILE.md) with other profiles
+to make it the session default in the installed `AGENTS.md`. The active level
+applies across skill changes and is passed to delegated workers. Say
+"normal mode" or "stop terse" to disable it until explicitly re-enabled or
+the session ends. Without active terse mode, existing language rules apply.
+
+The skill adapts the communication and review wording guidance from the
+MIT-licensed [caveman project](https://github.com/JuliusBrussee/caveman) and
+bundles its attribution notice.
+
+```text
+Use terse lite for this session, including reviews and documentation.
+
+Review this diff using the usual review skill and format.
+
+Normal mode.
+```
+
+```bash
+support/bin/skillset overview skills --name '^terse-communication$'
+support/bin/skillset install skills --name '^terse-communication$'
+```
+
+Preview combining terse mode with source-code and documentation profiles:
+
+```bash
+support/bin/skillset install profiles --name '^(source-code|docs|terse)$' \
+  --target "$TARGET" --with-skills --skills-target "$TARGET/.agents" \
+  --dry-run --content
+```
+
+After reviewing the preview, omit `--dry-run --content` to install. For an
+existing `AGENTS.md`, follow the
+[profile merge and overwrite guidance](#merge-overwrite-and-skill-installation).
+Select all profiles you want to keep; selecting `terse` alone includes only
+its language instructions and required skill.
+
+```bash
+support/bin/skillset install profiles --name '^(source-code|docs|terse)$' \
+  --target "$TARGET" --with-skills --skills-target "$TARGET/.agents"
+```
+
 ## Lock File
 
 `skillset.lock` is generated JSON and must be committed. Do not edit it
@@ -517,8 +576,9 @@ Exit statuses are:
 A **profile** is an authored set of directory instructions and required
 skills. A **template** composes those instructions into the installed
 `AGENTS.md` document. Profiles cover source code, tests, documentation,
-infrastructure, and product management; the locked names are `docs`,
-`infrastructure`, `product-management`, `source-code`, and `test`.
+infrastructure, product management, session transparency, and terse replies;
+the locked names are `agent-transparency`, `docs`, `infrastructure`,
+`product-management`, `source-code`, `terse`, and `test`.
 
 For example, combine production-code and testing guidance in one directory:
 

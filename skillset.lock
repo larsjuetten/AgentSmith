@@ -79,6 +79,17 @@
       "version": "1.1.0"
     },
     {
+      "description": "Agent instructions that enable terse language across existing skills and profiles without changing their required content or formats.",
+      "digest": "23a873f1fea1a28e150564937891a2b7746d840b9f3125a48c47459156b5b83f",
+      "name": "terse",
+      "skills": [
+        "terse-communication"
+      ],
+      "source": "profiles-src/terse/PROFILE.md",
+      "template": null,
+      "version": "1.0.0"
+    },
+    {
       "description": "Agent instructions for directories that contain automated tests.",
       "digest": "98c4f9022e0a9c302e7215aa59eb188e98aba3f145d96b7e6a78986c0458971c",
       "name": "test",
@@ -135,7 +146,7 @@
       ],
       "files": [
         {
-          "digest": "972c0f50688c948908e3654ecaf100a247ada9d6db4bc4ede2b36013cc4c4cdb",
+          "digest": "343530a0614f2dedcefaffde879e8bfb32f660f5447c907568c8ebcddea66e7a",
           "source": "skills-src/backlog-builder/SKILL.md",
           "target": "SKILL.md"
         }
@@ -146,7 +157,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "5ff7fb1838ad724b24fa93d752055153808b6b5ab34eae5b8038cab707a50503",
+          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -164,7 +175,7 @@
         }
       ],
       "source": "skills-src/backlog-builder/SKILL.md",
-      "version": "1.1.2"
+      "version": "1.1.3"
     },
     {
       "categories": [
@@ -313,7 +324,7 @@
       ],
       "files": [
         {
-          "digest": "012ed9f6c79cbc33b6edcff3a5263bb94790fce6a3f89b54faa38d0df93bee5b",
+          "digest": "2fd9f4d2566c43a47651e057c676db272951cb96a757184c973a32384bcae6c0",
           "source": "skills-src/commit-series/SKILL.md",
           "target": "SKILL.md"
         }
@@ -324,14 +335,14 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "5ff7fb1838ad724b24fa93d752055153808b6b5ab34eae5b8038cab707a50503",
+          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         }
       ],
       "source": "skills-src/commit-series/SKILL.md",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "categories": [
@@ -352,7 +363,7 @@
       ],
       "files": [
         {
-          "digest": "f0b8173595409d9f67a0edb88bda8830562f1a9836561dd78eb5fc2187e8f0b0",
+          "digest": "de95707b1a52e1f1774324b0fa23f44da98f89a155992a7a96c4f8dcad61590a",
           "source": "skills-src/devops-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -383,7 +394,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "5ff7fb1838ad724b24fa93d752055153808b6b5ab34eae5b8038cab707a50503",
+          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -428,7 +439,7 @@
         }
       ],
       "source": "skills-src/devops-engineer/SKILL.md",
-      "version": "1.2.2"
+      "version": "1.2.3"
     },
     {
       "categories": [
@@ -557,7 +568,7 @@
       ],
       "files": [
         {
-          "digest": "a075df0ae84f5ff068e5b87637e16a758fc328674d76efed38f32c1c3aa80a2d",
+          "digest": "674c630dc390c8a04bc686acdf507ddf2a3d5bf4531d390f8178443cb226685e",
           "source": "skills-src/requirement-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -588,7 +599,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "5ff7fb1838ad724b24fa93d752055153808b6b5ab34eae5b8038cab707a50503",
+          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -606,7 +617,7 @@
         }
       ],
       "source": "skills-src/requirement-engineer/SKILL.md",
-      "version": "1.1.2"
+      "version": "1.1.3"
     },
     {
       "categories": [
@@ -620,7 +631,7 @@
       ],
       "files": [
         {
-          "digest": "bc08e4e650544070f28b25975a0a64f1b7696bbd220e13e86ef5d6ad5414a77d",
+          "digest": "30bdb052a9f961ca8e049c7f1fd80daaeee1de1fb493d76db8c92b8e74e6510c",
           "source": "skills-src/security-reviewer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -651,7 +662,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "5ff7fb1838ad724b24fa93d752055153808b6b5ab34eae5b8038cab707a50503",
+          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -669,7 +680,7 @@
         }
       ],
       "source": "skills-src/security-reviewer/SKILL.md",
-      "version": "1.1.3"
+      "version": "1.1.4"
     },
     {
       "categories": [
@@ -683,7 +694,7 @@
       ],
       "files": [
         {
-          "digest": "ddcee513e839da178e0f60c6774e40a196bd46df552dff0318e21bc3a17b7519",
+          "digest": "840dc1fe3e47184087d205b86850a837179da7798f743e9ff34b3e423559e8bb",
           "source": "skills-src/skill-enhancement-by-session-knowledge/SKILL.md",
           "target": "SKILL.md"
         }
@@ -694,7 +705,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "5ff7fb1838ad724b24fa93d752055153808b6b5ab34eae5b8038cab707a50503",
+          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -712,7 +723,7 @@
         }
       ],
       "source": "skills-src/skill-enhancement-by-session-knowledge/SKILL.md",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "categories": [
@@ -732,7 +743,7 @@
       ],
       "files": [
         {
-          "digest": "358e0b386e163e477fb91373d41645f490029f0524e7dc87b62f9dffd59a67f9",
+          "digest": "2b0f361ecda1d6af371b11d6180fd1eaa6198e52966d342cfa19df522f6f667c",
           "source": "skills-src/software-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -763,7 +774,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "5ff7fb1838ad724b24fa93d752055153808b6b5ab34eae5b8038cab707a50503",
+          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -808,7 +819,7 @@
         }
       ],
       "source": "skills-src/software-engineer/SKILL.md",
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "categories": [
@@ -824,7 +835,7 @@
       ],
       "files": [
         {
-          "digest": "ffd0550b5927cc0af1b6d56e9fec522a54e2fd3b93d2df779ef2437f3a6df9f3",
+          "digest": "9ac19e65309eae6d88102856de7cdef3defe4fc51797cc3014b599d6a1bd05d6",
           "source": "skills-src/tech-writer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -855,7 +866,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "5ff7fb1838ad724b24fa93d752055153808b6b5ab34eae5b8038cab707a50503",
+          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -882,7 +893,28 @@
         }
       ],
       "source": "skills-src/tech-writer/SKILL.md",
-      "version": "1.2.2"
+      "version": "1.2.3"
+    },
+    {
+      "categories": [],
+      "description": "Apply opt-in terse language across existing skills and profiles, including reviews, commits, and documentation, at a lite or full level without changing required content or formats. Use when the user asks for terse, brief, or caveman-style output, fewer tokens, or less filler, changes the terse level, or enables a terse profile.",
+      "domains": [],
+      "files": [
+        {
+          "digest": "d2ac9431f3d7ea4c8e2c00cf992179f693d1e016c55f43703c9dee1b1f539ce7",
+          "source": "skills-src/terse-communication/ATTRIBUTION.md",
+          "target": "ATTRIBUTION.md"
+        },
+        {
+          "digest": "f737c84b3002fa47541392059b7502452096414ccb9938a0bde6bbbb1aa97214",
+          "source": "skills-src/terse-communication/SKILL.md",
+          "target": "SKILL.md"
+        }
+      ],
+      "name": "terse-communication",
+      "references": [],
+      "source": "skills-src/terse-communication/SKILL.md",
+      "version": "1.0.0"
     },
     {
       "categories": [
@@ -948,5 +980,5 @@
       "version": "1.2.1"
     }
   ],
-  "skillsetVersion": "2.2.0"
+  "skillsetVersion": "2.3.0"
 }

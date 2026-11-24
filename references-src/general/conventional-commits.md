@@ -44,3 +44,21 @@ Every commit message must follow this structure:
 *   **No Period**: Do not end the description line with a period.
 *   **Length**: Keep the subject line (first line) under 50 characters if possible, and definitely under 72 characters.
 *   **Breaking Changes**: Must be indicated by an exclamation mark `!` after the type/scope (e.g., `feat(api)!: break backward compatibility`) or as `BREAKING CHANGE:` in the footer.
+
+## 4. Message Content
+
+* **Why Over What**: The diff shows what changed. Use the body to explain why
+  when the subject does not make it obvious.
+* **Body Only When Needed**: Omit the body when the subject is
+  self-explanatory. Always include it for breaking changes, security fixes,
+  data migrations, and reverts.
+* **Body Format**: Wrap the body at 72 characters, use `-` for bullets, and
+  put issue references such as `Closes #42` or `Refs #17` at the end.
+* **Leave Out**: Phrases such as "this commit", "I", "we", "now", or
+  "currently"; a file name the scope already names; and emoji unless the
+  project requires them.
+* **Credit In Trailers**: Credit people and tools with trailers such as
+  `Co-authored-by:`, not in the subject or body text.
+
+Message-content rules adapted from the `caveman-commit` skill by Julius Brussee
+(<https://github.com/JuliusBrussee/caveman>), MIT License.
