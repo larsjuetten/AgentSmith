@@ -7,3 +7,4 @@
 .worktrees/
 *.egg-info/
 __pycache__/
+**/AGENTS.md

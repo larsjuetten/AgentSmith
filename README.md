@@ -12,6 +12,7 @@ hashes used by overview and installation commands.
 - [Repository Layout](#repository-layout)
 - [Categories And Domains](#categories-and-domains)
 - [Commit-Series Workflow](#commit-series-workflow)
+- [Skill Assimilation](#skill-assimilation)
 - [Jira Story Management](#jira-story-management)
 - [GitLab Merge Request Review](#gitlab-merge-request-review)
 - [Skill Enhancement From Session Knowledge](#skill-enhancement-from-session-knowledge)
@@ -141,6 +142,24 @@ under `git-commits` and can be discovered and installed like any other skill:
 ```bash
 support/bin/skillset overview skills --name '^commit-series$'
 support/bin/skillset install skills --name '^commit-series$'
+```
+
+## Skill Assimilation
+
+The [borg-assimilate skill](skills-src/borg-assimilate/SKILL.md) analyzes a
+skill at a local path and proposes reference categories and integration
+targets. The user confirms the categories, chooses whether to enhance existing
+skills or create new ones, and approves a change plan before any edits.
+Source files remain unchanged, and reuse is subject to applicable permissions
+and attribution requirements.
+
+```text
+Assimilate ./external-skill into the skill framework at ./agents.
+```
+
+```bash
+support/bin/skillset overview skills --name '^borg-assimilate$'
+support/bin/skillset install skills --name '^borg-assimilate$'
 ```
 
 ## Jira Story Management

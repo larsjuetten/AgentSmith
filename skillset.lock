@@ -168,6 +168,38 @@
     },
     {
       "categories": [
+        "write-markdown"
+      ],
+      "description": "Analyze a skill supplied by filesystem path and integrate its useful guidance into an existing skill or one or more new skills. Use when asked to assimilate, import, adapt, merge, or split an external or local skill into this skill framework.",
+      "domains": [
+        "software-engineering"
+      ],
+      "files": [
+        {
+          "digest": "5e1479c1ec52e3c8de24327a32ac605d4da6983fb9170cb453535e57bcd0ca24",
+          "source": "skills-src/borg-assimilate/SKILL.md",
+          "target": "SKILL.md"
+        }
+      ],
+      "name": "borg-assimilate",
+      "references": [
+        {
+          "categories": [
+            "review-technical-documentation",
+            "write-markdown",
+            "write-technical-documentation"
+          ],
+          "digest": "bd5d3d592fe9d3fac940dfb069ed653eb2420810a57b243f93f97a218dd77e76",
+          "name": "markdown-style-guide.md",
+          "source": "references-src/general/markdown-style-guide.md",
+          "target": "references/markdown-style-guide.md"
+        }
+      ],
+      "source": "skills-src/borg-assimilate/SKILL.md",
+      "version": "1.0.0"
+    },
+    {
+      "categories": [
         "coding-clean-code",
         "coding-golang",
         "coding-python",
@@ -916,5 +948,5 @@
       "version": "1.2.1"
     }
   ],
-  "skillsetVersion": "2.1.0"
+  "skillsetVersion": "2.2.0"
 }
