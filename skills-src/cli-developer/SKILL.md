@@ -2,7 +2,7 @@
 name: cli-developer
 description: Build command-line interfaces for agent skill deployment and platform tooling. Creates argument parsing, interactive prompts, progress indicators, and shell completion scripts. Use for agent CLI tools, deployment automation, interactive skill discovery, configuration management, and cross-platform terminal applications using Go (primary), Python, or shell.
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
   domain:
     - software-engineering
   reference-categories:
@@ -67,6 +67,7 @@ See: [devops-engineer](../devops-engineer/SKILL.md) for platform automation cont
 - Fail fast with actionable error messages
 - Generate shell completions for bash, zsh, fish
 - Support environment variable overrides for configuration
+- Document each supported environment variable in the help text with its default and whether it is required
 - Log errors to stderr, results to stdout
 - Document command examples in help text
 
