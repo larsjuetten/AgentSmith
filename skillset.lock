@@ -222,7 +222,7 @@
       ],
       "files": [
         {
-          "digest": "75ed354285d44ba59e02ea892c1fe24714b94e43cec773cc38e032f12288e881",
+          "digest": "bd4a7361aed86c7a23d90f6ecf3ef8744f58aef760950ef0dc9406aba41ffa7c",
           "source": "skills-src/cli-developer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -271,14 +271,14 @@
           "categories": [
             "coding-shell-scripts"
           ],
-          "digest": "ff7d5abbe87b04d8cdaa436e1b83083106a0a97aaeabda7306abf3897f95ed40",
+          "digest": "8c95acd2647460adff9742eb5c309561072179b8544fa5dd30a001715c3e8e74",
           "name": "shell.md",
           "source": "references-src/languages/shell.md",
           "target": "references/shell.md"
         }
       ],
       "source": "skills-src/cli-developer/SKILL.md",
-      "version": "1.1.3"
+      "version": "1.1.4"
     },
     {
       "categories": [
@@ -363,7 +363,7 @@
       ],
       "files": [
         {
-          "digest": "de95707b1a52e1f1774324b0fa23f44da98f89a155992a7a96c4f8dcad61590a",
+          "digest": "bcdc2beb717803c673d62183ecf20e6a08acf1b0b43175749c3ecad79dacff12",
           "source": "skills-src/devops-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -432,14 +432,14 @@
           "categories": [
             "coding-shell-scripts"
           ],
-          "digest": "ff7d5abbe87b04d8cdaa436e1b83083106a0a97aaeabda7306abf3897f95ed40",
+          "digest": "8c95acd2647460adff9742eb5c309561072179b8544fa5dd30a001715c3e8e74",
           "name": "shell.md",
           "source": "references-src/languages/shell.md",
           "target": "references/shell.md"
         }
       ],
       "source": "skills-src/devops-engineer/SKILL.md",
-      "version": "1.2.3"
+      "version": "1.2.4"
     },
     {
       "categories": [
@@ -743,7 +743,7 @@
       ],
       "files": [
         {
-          "digest": "2b0f361ecda1d6af371b11d6180fd1eaa6198e52966d342cfa19df522f6f667c",
+          "digest": "13934e2b91bb95ceca45b80386b8c8fd5a5f978a9accf5a46064226d0137a690",
           "source": "skills-src/software-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -812,14 +812,14 @@
           "categories": [
             "coding-shell-scripts"
           ],
-          "digest": "ff7d5abbe87b04d8cdaa436e1b83083106a0a97aaeabda7306abf3897f95ed40",
+          "digest": "8c95acd2647460adff9742eb5c309561072179b8544fa5dd30a001715c3e8e74",
           "name": "shell.md",
           "source": "references-src/languages/shell.md",
           "target": "references/shell.md"
         }
       ],
       "source": "skills-src/software-engineer/SKILL.md",
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "categories": [
@@ -980,5 +980,5 @@
       "version": "1.2.1"
     }
   ],
-  "skillsetVersion": "2.3.0"
+  "skillsetVersion": "2.3.1"
 }
