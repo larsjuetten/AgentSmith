@@ -69,7 +69,6 @@ def test_engineering_domain_combines_specialties(repo_root: Path) -> None:
     selected = select_skills(lock, [], ["^engineering$"])
 
     assert [skill.name for skill in selected] == [
-        "agent-transparency-logging",
         "borg-assimilate",
         "cli-developer",
         "commit-series",
@@ -87,7 +86,7 @@ def test_engineering_domain_combines_specialties(repo_root: Path) -> None:
 def test_skill_without_categories_has_empty_overview_lists(repo_root: Path) -> None:
     """Do not invent categories or references for name selection or overview JSON."""
     lock = load_lock(repo_root / "skillset.lock")
-    name = "^agent-transparency-logging$"
+    name = "^context-usage$"
     selected = select_skills(lock, [name], [])
 
     assert selected[0] in select_skills(lock, [], [])

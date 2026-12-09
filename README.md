@@ -16,7 +16,6 @@ hashes used by overview and installation commands.
 - [Jira Story Management](#jira-story-management)
 - [GitLab Merge Request Review](#gitlab-merge-request-review)
 - [Skill Enhancement From Session Knowledge](#skill-enhancement-from-session-knowledge)
-- [Agent Session Transparency](#agent-session-transparency)
 - [Terse Communication](#terse-communication)
 - [Lock File](#lock-file)
 - [Overview](#overview)
@@ -262,30 +261,6 @@ It is not part of any profile. Install it explicitly:
 ```bash
 support/bin/skillset overview skills --name '^skill-enhancement-by-session-knowledge$'
 support/bin/skillset install skills --name '^skill-enhancement-by-session-knowledge$'
-```
-
-## Agent Session Transparency
-
-The [agent-transparency-logging skill](skills-src/agent-transparency-logging/SKILL.md)
-defines a host-aware JSONL contract for skill and reference loading, model
-changes, MCP invocations, subagent delegation, and session lifecycle events. It bundles a
-Draft 2020-12 schema, valid examples, and transport and privacy guidance.
-The [agent-transparency profile](profiles-src/agent-transparency/PROFILE.md)
-integrates the agent-side rules into installed `AGENTS.md` instructions without
-claiming visibility into host-only events.
-
-Install the skill directly:
-
-```bash
-support/bin/skillset overview skills --name '^agent-transparency-logging$'
-support/bin/skillset install skills --name '^agent-transparency-logging$'
-```
-
-Install the profile and its required skill:
-
-```bash
-support/bin/skillset install profiles --name '^agent-transparency$' \
-  --target "$TARGET" --with-skills --skills-target "$TARGET/.agents"
 ```
 
 ## Context Usage
@@ -661,9 +636,9 @@ the release tag.
 A **profile** is an authored set of directory instructions and required
 skills. A **template** composes those instructions into the installed
 `AGENTS.md` document. Profiles cover source code, tests, documentation,
-infrastructure, product management, session transparency, and terse replies;
-the locked names are `agent-transparency`, `docs`, `infrastructure`,
-`product-management`, `source-code`, `terse`, and `test`.
+infrastructure, product management, and terse replies; the locked names are
+`docs`, `infrastructure`, `product-management`, `source-code`, `terse`, and
+`test`.
 
 For example, combine production-code and testing guidance in one directory:
 

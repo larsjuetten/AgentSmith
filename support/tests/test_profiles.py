@@ -149,27 +149,6 @@ def test_product_management_installs_jira_profile_and_skill(repo_root: Path, tar
     assert installed.read_bytes() == (repo_root / "skills-src/manage-jira-stories/SKILL.md").read_bytes()
 
 
-def test_install_transparency_profile_with_unclassified_skill(repo_root: Path, target: Path) -> None:
-    """Install a profile and all local skill assets without optional classifications."""
-    namespace = _namespace(target, name=["^agent-transparency$"], with_skills=True)
-
-    assert run_profiles_install_command(repo_root, namespace) == 0
-
-    content = (target / "AGENTS.md").read_text(encoding="utf-8")
-    assert "- [agent-transparency-logging](#agent-transparency-logging)" in content
-    assert "## agent-transparency-logging" in content
-    installed = namespace.skills_target / "skills/agent-transparency-logging"
-    for relative in (
-        "SKILL.md",
-        "contract/transparency-contract.md",
-        "examples/session-events.jsonl",
-        "schema/session-event.schema.json",
-    ):
-        source = repo_root / "skills-src/agent-transparency-logging" / relative
-        assert (installed / relative).read_bytes() == source.read_bytes()
-    assert not (installed / "references").exists()
-
-
 def test_install_reports_collision_without_mode(repo_root: Path, target: Path) -> None:
     """Stop on an existing AGENTS.md and require an explicit collision mode."""
     existing = target / "AGENTS.md"
