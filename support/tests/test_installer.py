@@ -63,7 +63,7 @@ def test_category_filter_matches_skill_domains(repo_root: Path, skill_sources: d
 
 
 def test_engineering_domain_combines_specialties(repo_root: Path) -> None:
-    """Select the engineering package members without architecture or product skills."""
+    """Select engineering skills without including other domains."""
     lock = load_lock(repo_root / "skillset.lock")
 
     selected = select_skills(lock, [], ["^engineering$"])
@@ -75,8 +75,6 @@ def test_engineering_domain_combines_specialties(repo_root: Path) -> None:
         "commit-series",
         "context-usage",
         "devops-engineer",
-        "merge-request-discussion-creation",
-        "merge-request-discussion-resolution",
         "security-reviewer",
         "skill-enhancement-by-session-knowledge",
         "software-engineer",

@@ -87,7 +87,7 @@ def test_mr_discussion_creation_skill_is_packaged_with_review_guidance(
     skill = next(skill for skill in lock.skills if skill.name == "merge-request-discussion-creation")
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
-    assert skill.domains == ("engineering",)
+    assert skill.domains == ("workflow-gitlab",)
     assert skill.categories == ("code-reviews", "review-merge-requests")
     assert {source.target for source in skill.files} == {"SKILL.md"}
     assert {reference.target for reference in skill.references} == {
@@ -107,7 +107,7 @@ def test_mr_discussion_resolution_skill_is_packaged_with_review_guidance(
     skill = next(skill for skill in lock.skills if skill.name == "merge-request-discussion-resolution")
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
-    assert skill.domains == ("engineering",)
+    assert skill.domains == ("workflow-gitlab",)
     assert skill.categories == ("review-merge-requests",)
     assert {source.target for source in skill.files} == {"SKILL.md"}
     assert {reference.target for reference in skill.references} == {"references/merge-request-guidelines.md"}
@@ -121,7 +121,7 @@ def test_jira_story_skill_is_packaged_with_markdown_guidance(
     skill = next(skill for skill in lock.skills if skill.name == "manage-jira-stories")
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
-    assert skill.domains == ("product-management",)
+    assert skill.domains == ("product-management", "workflow-jira")
     assert skill.categories == ("write-markdown",)
     assert {source.target for source in skill.files} == {"SKILL.md"}
     assert {reference.target for reference in skill.references} == {"references/markdown-style-guide.md"}

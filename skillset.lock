@@ -473,11 +473,12 @@
       ],
       "description": "Create or update Jira user stories from filesystem files, GitLab issues, or interactive question-and-answer elicitation. Use when creating Jira stories on demand, importing GitLab issues into Jira, synchronizing story changes from a source or prompt, checking for duplicates, or linking source counterparts. Require explicit Jira project, epic choice, and labels per request; review updates before writing and report outcomes in a linked results table.",
       "domains": [
-        "product-management"
+        "product-management",
+        "workflow-jira"
       ],
       "files": [
         {
-          "digest": "39244616c869a2288832223d9fc6835fad0943b757a2d53796f9d50a76a3d703",
+          "digest": "229c3db6167fbc7dd78f46ae7552e28dc9ed87f03ea4bf04cf699a2cc6c8ae13",
           "source": "skills-src/manage-jira-stories/SKILL.md",
           "target": "SKILL.md"
         }
@@ -497,7 +498,7 @@
         }
       ],
       "source": "skills-src/manage-jira-stories/SKILL.md",
-      "version": "1.1.2"
+      "version": "1.1.3"
     },
     {
       "categories": [
@@ -506,11 +507,11 @@
       ],
       "description": "Review a GitLab merge request, keep a verified findings table, and create inline review discussions and follow-up issues only when requested. Use when asked to review a GitLab merge request, list review findings, or comment on an MR.",
       "domains": [
-        "engineering"
+        "workflow-gitlab"
       ],
       "files": [
         {
-          "digest": "60cd34549551ad50365319ef6542ff49dbbb03b997183c7030ec575df52836a1",
+          "digest": "e597d90c65e3b7328401e8aeb647ef52a185bf06e86d600e34962ae0351cfb59",
           "source": "skills-src/merge-request-discussion-creation/SKILL.md",
           "target": "SKILL.md"
         }
@@ -548,7 +549,7 @@
         }
       ],
       "source": "skills-src/merge-request-discussion-creation/SKILL.md",
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "categories": [
@@ -556,11 +557,11 @@
       ],
       "description": "Walk through GitLab MR discussions with a resolution table; implement accepted fixes and post replies only when requested after the user pushes. Use when asked to work through, resolve, or answer review discussions on a GitLab merge request.",
       "domains": [
-        "engineering"
+        "workflow-gitlab"
       ],
       "files": [
         {
-          "digest": "4eef90291782760e7028f36e95cba165199e4d5265680241381be500d3b39c16",
+          "digest": "b09f150afc6019a706f94ceed46ac9d125a1bb743d9f6c3c663384ff377a0e16",
           "source": "skills-src/merge-request-discussion-resolution/SKILL.md",
           "target": "SKILL.md"
         }
@@ -578,7 +579,7 @@
         }
       ],
       "source": "skills-src/merge-request-discussion-resolution/SKILL.md",
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "categories": [
@@ -1002,5 +1003,5 @@
       "version": "1.2.2"
     }
   ],
-  "skillsetVersion": "3.0.0"
+  "skillsetVersion": "4.0.0"
 }

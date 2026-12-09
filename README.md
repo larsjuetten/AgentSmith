@@ -84,14 +84,19 @@ The skill set uses two classifications:
   select reference categories to include that guidance.
 - A **domain** names the subject area a skill works in. Only skills declare
   domains. The supported domains are `architecture`, `documentation`,
-  `engineering`, and `product-management`.
+  `engineering`, `product-management`, `workflow-gitlab`, and `workflow-jira`.
 
 Engineering combines software, DevOps, security, testing, and
 quality-engineering. These specialties are not separate domain values.
 Cloud architecture belongs to `architecture`, while infrastructure
 implementation belongs to `engineering`.
 
-Both may contain multiple values. The supported categories are:
+The GitLab merge request discussion skills belong to `workflow-gitlab`.
+The Jira story management skill belongs to both `workflow-jira` and
+`product-management`.
+
+Skills may declare multiple categories and domains. The supported categories
+are:
 
 - `coding-clean-code`, `coding-golang`, `coding-python`, `coding-shell-scripts`
 - `code-reviews`, `git-commits`, `review-merge-requests`
@@ -228,8 +233,8 @@ The creation skill bundles the code-review and merge request guidance and is
 required by the `source-code` profile.
 
 ```bash
-support/bin/skillset overview skills --name '^merge-request-discussion-(creation|resolution)$'
-support/bin/skillset install skills --name '^merge-request-discussion-(creation|resolution)$'
+support/bin/skillset overview skills --category '^workflow-gitlab$'
+support/bin/skillset install skills --category '^workflow-gitlab$'
 ```
 
 ## Skill Enhancement From Session Knowledge
@@ -620,7 +625,9 @@ dist/plugins/
 │       └── ...locked files and bundled references...
 ├── documentation/
 ├── engineering/
-└── product-management/
+├── product-management/
+├── workflow-gitlab/
+└── workflow-jira/
 ```
 
 Each `plugin.json` uses the domain as plugin name and the skill set version
