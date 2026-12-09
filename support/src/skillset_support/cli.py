@@ -115,6 +115,26 @@ Examples:
 {_EXIT_STATUS}
 """
 
+_RENDER_PLUGINS_EPILOG = f"""\
+Renders one Agent Plugins 1.0 package per domain to <output>/<domain>/, each
+with plugin.json and skills/<name>/. A skill with several domains is included
+in each matching package. Links to skills outside a package become plain text.
+Every locked skill must declare a domain.
+
+The output directory is replaced as a whole. A non-empty directory is only
+replaced if a previous render created it.
+Output: --output, else <repository>/dist/plugins.
+
+--domain filters are Python regular expressions matched with re.search
+(unanchored). Repeated filters combine with OR.
+
+Examples:
+  skillset render plugins
+  skillset render plugins --domain '^engineering$' --output /tmp/plugins
+
+{_EXIT_STATUS}
+"""
+
 _MISSING_COMMAND = "the following arguments are required: command"
 
 
@@ -181,6 +201,7 @@ def build_parser() -> ArgumentParser:
 
     _add_overview_parser(subparsers, formatter)
     _add_install_parser(subparsers, formatter)
+    _add_render_parser(subparsers, formatter)
     subparsers.add_parser("validate", help="Validate source metadata and the lock.")
     subparsers.add_parser("validate-links", help="Validate local Markdown links.")
     return parser
@@ -368,6 +389,33 @@ def _add_install_parser(
     _add_dry_run(profiles_parser)
 
 
+def _add_render_parser(
+    subparsers: argparse._SubParsersAction[ArgumentParser],
+    formatter: type[argparse.HelpFormatter],
+) -> None:
+    render_parser = subparsers.add_parser(
+        "render",
+        help="Render locked skills into distributable packages.",
+        description="Render locked skills into distributable packages.",
+        formatter_class=formatter,
+    )
+    render_commands = render_parser.add_subparsers(dest="render_command", metavar="command", required=True)
+    plugins_parser = render_commands.add_parser(
+        "plugins",
+        help="Render one Agent Plugins package per domain.",
+        description="Render one Agent Plugins package per domain.",
+        epilog=_RENDER_PLUGINS_EPILOG,
+        formatter_class=formatter,
+    )
+    _add_filter(plugins_parser, "--domain", "Select domains whose name matches REGEX. Repeatable.")
+    plugins_parser.add_argument(
+        "--output",
+        type=_target_path,
+        metavar="DIR",
+        help="Output directory (default: <repository>/dist/plugins).",
+    )
+
+
 def run(arguments: Sequence[str], repo_root: Path | None = None) -> int:
     """Run the CLI and return its process exit status."""
     namespace = build_parser().parse_args(arguments)
@@ -396,6 +444,10 @@ def run(arguments: Sequence[str], repo_root: Path | None = None) -> int:
         if namespace.install_command == "skills":
             return run_install_command(root, namespace)
         return run_profiles_install_command(root, namespace)
+    if namespace.command == "render":
+        from .plugins import run_render_command
+
+        return run_render_command(root, namespace)
     if namespace.command == "validate":
         from .catalog import run_validate_command
 

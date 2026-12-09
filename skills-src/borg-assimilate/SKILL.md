@@ -2,9 +2,9 @@
 name: borg-assimilate
 description: "Analyze a skill supplied by filesystem path and integrate its useful guidance into an existing skill or one or more new skills. Use when asked to assimilate, import, adapt, merge, or split an external or local skill into this skill framework."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   domain:
-    - software-engineering
+    - engineering
   reference-categories:
     - write-markdown
   related-skills: skill-enhancement-by-session-knowledge, tech-writer

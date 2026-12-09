@@ -62,8 +62,32 @@ def test_category_filter_matches_skill_domains(repo_root: Path, skill_sources: d
     assert [skill.name for skill in selected] == expected
 
 
-def test_unclassified_skill_is_selectable_and_has_empty_overview_lists(repo_root: Path) -> None:
-    """Do not invent classifications for name selection, filtering, or overview JSON."""
+def test_engineering_domain_combines_specialties(repo_root: Path) -> None:
+    """Select the engineering package members without architecture or product skills."""
+    lock = load_lock(repo_root / "skillset.lock")
+
+    selected = select_skills(lock, [], ["^engineering$"])
+
+    assert [skill.name for skill in selected] == [
+        "agent-transparency-logging",
+        "borg-assimilate",
+        "cli-developer",
+        "commit-series",
+        "context-usage",
+        "devops-engineer",
+        "merge-request-discussion-creation",
+        "merge-request-discussion-resolution",
+        "security-reviewer",
+        "skill-enhancement-by-session-knowledge",
+        "software-engineer",
+        "test-engineer",
+    ]
+    with pytest.raises(SkillsetError, match="no locked skills match"):
+        select_skills(lock, [], ["^quality-assurance$"])
+
+
+def test_skill_without_categories_has_empty_overview_lists(repo_root: Path) -> None:
+    """Do not invent categories or references for name selection or overview JSON."""
     lock = load_lock(repo_root / "skillset.lock")
     name = "^agent-transparency-logging$"
     selected = select_skills(lock, [name], [])
@@ -79,14 +103,14 @@ def test_unclassified_skill_is_selectable_and_has_empty_overview_lists(repo_root
                 "name": selected[0].name,
                 "version": selected[0].version,
                 "description": selected[0].description,
-                "domains": [],
+                "domains": ["engineering"],
                 "categories": [],
                 "references": [],
             }
         ],
     }
     with pytest.raises(SkillsetError, match="no locked skills match"):
-        select_skills(lock, [name], [".*"])
+        select_skills(lock, [name], ["^architecture$"])
 
 
 def test_filters_report_no_match_and_invalid_regex(repo_root: Path) -> None:

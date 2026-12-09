@@ -22,6 +22,7 @@ hashes used by overview and installation commands.
 - [Overview](#overview)
 - [Terminal Output](#terminal-output)
 - [Installation](#installation)
+- [Plugin Packages](#plugin-packages)
 - [Profiles](#profiles)
 - [Maintaining The Skill Set](#maintaining-the-skill-set)
 - [Development And Validation](#development-and-validation)
@@ -50,6 +51,7 @@ support/src/skillset_support/templates/AGENTS.md.j2 Shared document template
 support/tests/                Pytest behavior and unit tests
 skillset.lock                 Committed release snapshot
 skills-src/<name>/SKILL.md    Source skill definitions
+dist/plugins/                 Rendered domain plugin packages; not committed
 ```
 
 Installed skills use this layout:
@@ -81,7 +83,13 @@ The skill set uses two classifications:
 - A **category** names the kind of guidance a reference file covers. Skills
   select reference categories to include that guidance.
 - A **domain** names the subject area a skill works in. Only skills declare
-  domains.
+  domains. The supported domains are `architecture`, `documentation`,
+  `engineering`, and `product-management`.
+
+Engineering combines software, DevOps, security, testing, and
+quality-engineering. These specialties are not separate domain values.
+Cloud architecture belongs to `architecture`, while infrastructure
+implementation belongs to `engineering`.
 
 Both may contain multiple values. The supported categories are:
 
@@ -100,9 +108,10 @@ the selected skill's reference categories. Installation copies it flat into
 
 A skill without reference categories receives no shared references and may
 omit its managed category references section. If present, that section must
-contain no reference links. A skill without domains remains selectable by name
-and in unfiltered listings; only its declared categories can match a category
-filter.
+contain no reference links. Every skill should declare at least one domain:
+`render plugins` refuses to build packages while any locked skill has none,
+so no skill is silently left out of the distribution. Such a skill remains
+selectable by name and in unfiltered listings for installation.
 
 `metadata.related-skills` is also an optional list; omit it or use `[]` when
 there are no related skills. Existing comma-separated scalar values remain
@@ -112,6 +121,9 @@ dependencies. `metadata.version` is still required.
 The former skill field `metadata.categories` is no longer accepted; rename it
 to `metadata.reference-categories`. Lock files and overview JSON retain their
 `categories` fields, and CLI category filters are unchanged.
+
+Domains are also the boundaries of the distributable plugin packages; see
+[Plugin Packages](#plugin-packages).
 
 ### Frontmatter Keys
 
@@ -375,7 +387,7 @@ manually. Its schema is:
       "version": "1.0.0",
       "description": "...",
       "source": "skills-src/software-engineer/SKILL.md",
-      "domains": ["quality-assurance", "software-engineering", "test-engineering"],
+      "domains": ["engineering"],
       "categories": [
         "code-reviews",
         "coding-clean-code",
@@ -489,6 +501,7 @@ discovers engineering-related skills and their guidance categories:
 ```bash
 support/bin/skillset overview skills --name '^software-engineer$' --category '^code-reviews$'
 support/bin/skillset overview skills --category 'coding-(python|golang)'
+support/bin/skillset overview skills --category '^engineering$'
 ```
 
 `overview profiles` filters by profile name or by required skill. A `--skill`
@@ -585,6 +598,56 @@ Exit statuses are:
 - `0`: success.
 - `1`: validation or installation failure, including no matching skills.
 - `2`: invalid arguments or regular expressions.
+
+## Plugin Packages
+
+`render plugins` builds one [Agent Plugins 1.0](https://agent-plugins.org/specification)
+package per domain from the committed lock:
+
+```bash
+support/bin/skillset render plugins
+support/bin/skillset render plugins --domain '^engineering$' --output /tmp/plugins
+```
+
+The default output is `dist/plugins/`, which is ignored by Git:
+
+```text
+dist/plugins/
+├── architecture/
+│   ├── plugin.json
+│   └── skills/<skill-name>/
+│       ├── SKILL.md
+│       └── ...locked files and bundled references...
+├── documentation/
+├── engineering/
+└── product-management/
+```
+
+Each `plugin.json` uses the domain as plugin name and the skill set version
+from `skillset.lock` as version. A skill with several domains is included in
+each matching package, so every package works on its own.
+
+The rendered copies differ from the sources in two ways; sources and
+`install skills` are unchanged:
+
+- `SKILL.md` frontmatter is converted to the
+  [Agent Skills](https://agentskills.io/specification) format. List-valued
+  metadata becomes comma-separated strings, and the client-specific
+  `argument-hint` moves to `metadata.argument-hint`.
+- A link to a skill outside the package is replaced by its link text, because
+  the other package may not be installed.
+
+The renderer verifies the lock and every source digest first. It then rejects
+non-portable names or descriptions, skills without a domain, and local links
+that are missing or leave the plugin root. Output is written to a staging
+directory and replaces the output directory only after every package
+succeeds. A non-empty output directory that `render plugins` did not create
+is never replaced.
+
+To publish, commit the rendered tree to the root of a GitHub repository and
+run `gh skill publish --dry-run` and then `gh skill publish --tag vX.Y.Z`
+there. A release covers the whole repository, so all domain packages share
+the release tag.
 
 ## Profiles
 
@@ -827,9 +890,11 @@ mypy --strict support/src
 pytest
 support/bin/skillset overview --json
 support/bin/skillset validate-links
+support/bin/skillset render plugins
 ```
 
-GitLab CI runs the same checks. It also runs `markdownlint` as a non-blocking
+GitLab CI runs the same checks and keeps the rendered `dist/plugins/` as a
+job artifact. It also runs `markdownlint` as a non-blocking
 job with the rules in `.markdownlint.yaml`. The Markdown sources currently have
 246 findings in 15 of 29 files, so the job reports them and does not fail the
 pipeline. To reproduce it locally, install `markdownlint-cli` and run:

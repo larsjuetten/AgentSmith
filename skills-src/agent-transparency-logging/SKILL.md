@@ -2,8 +2,9 @@
 name: agent-transparency-logging
 description: Define and validate session-scoped agent transparency events. Use when instrumenting coding agents or hosts, reporting loaded skills and references, recording MCP calls or subagent delegation, or defining session JSONL logging contracts.
 metadata:
-  version: "1.1.0"
-  domain: []
+  version: "1.1.1"
+  domain:
+    - engineering
   reference-categories: []
   related-skills: []
 ---

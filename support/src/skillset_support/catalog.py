@@ -35,14 +35,10 @@ ALLOWED_CATEGORIES = (
     "write-technical-documentation",
 )
 ALLOWED_DOMAINS = (
-    "infrastructure-provisioning",
+    "architecture",
+    "documentation",
+    "engineering",
     "product-management",
-    "quality-assurance",
-    "security-engineering",
-    "software-engineering",
-    "devops-engineering",
-    "technical-documentation",
-    "test-engineering",
 )
 # Frontmatter keys each source document may use. Any other key fails validation, so a
 # misspelled or retired key cannot be ignored silently. The optional license,

@@ -2,12 +2,9 @@
 name: devops-engineer
 description: Design and implement CI/CD pipelines, containerization, Kubernetes workloads, and infrastructure for agent deployment. Creates Dockerfiles, CI workflows, Helm charts, secure Kubernetes manifests, and Terraform configurations. Use for GitHub Actions and GitLab CI, deployment automation, GitOps, RBAC, NetworkPolicies, Ingress, Pod Security Standards, kubectl troubleshooting, incident response, multi-cluster operations, and platform engineering.
 metadata:
-  version: "1.2.4"
+  version: "1.2.5"
   domain:
-    - devops-engineering
-    - infrastructure-provisioning
-    - quality-assurance
-    - software-engineering
+    - engineering
   reference-categories:
     - code-reviews
     - coding-clean-code

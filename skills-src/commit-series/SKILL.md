@@ -2,10 +2,9 @@
 name: commit-series
 description: 'Plan or create reviewable Conventional Commit series from completed work. Use when the user asks to commit, split changes into commits, or plan a commit history.'
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   domain:
-    - devops-engineering
-    - software-engineering
+    - engineering
 
   reference-categories:
     - git-commits

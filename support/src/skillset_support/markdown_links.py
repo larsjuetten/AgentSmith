@@ -13,7 +13,7 @@ LINK = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 EXTERNAL_SCHEMES = ("http://", "https://", "mailto:", "tel:")
 
 
-def _normalize_target(raw_target: str) -> str:
+def normalize_target(raw_target: str) -> str:
     target = raw_target
     if target.startswith("<") and target.endswith(">"):
         target = target[1:-1]
@@ -46,7 +46,7 @@ def broken_links(root: Path) -> tuple[str, ...]:
             if in_code:
                 continue
             for match in LINK.finditer(line):
-                target = _normalize_target(match.group(1))
+                target = normalize_target(match.group(1))
                 if not target or target.startswith("#") or target.startswith(EXTERNAL_SCHEMES):
                     continue
                 link_path = target.split("#", 1)[0]

@@ -2,10 +2,10 @@
 name: skill-enhancement-by-session-knowledge
 description: "Turn lessons from a work session into verified, minimal improvements to the skills and references it used, and apply them through the skills repository's own maintenance procedure. Use when asked to improve skills or references from what a session taught, or to list the skills and references a session used."
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   domain:
-    - software-engineering
-    - technical-documentation
+    - documentation
+    - engineering
   reference-categories:
     - git-commits
     - write-markdown

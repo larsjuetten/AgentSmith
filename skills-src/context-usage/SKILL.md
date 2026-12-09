@@ -3,8 +3,9 @@ name: context-usage
 description: "Show the current session context dashboard. Use when asked to inspect context usage, skill loads, prompt tokens, or tool calls."
 argument-hint: "Optionally provide a session log path"
 metadata:
-  version: "1.0.0"
-  domain: []
+  version: "1.0.1"
+  domain:
+    - engineering
   reference-categories: []
   related-skills: []
 ---

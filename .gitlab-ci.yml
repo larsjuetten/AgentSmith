@@ -10,6 +10,11 @@ skillset_validation:
     - mypy --strict support/src
     - support/bin/skillset overview --json
     - support/bin/skillset validate-links
+    - support/bin/skillset render plugins
+  artifacts:
+    paths:
+      - dist/plugins/
+    expire_in: 1 week
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "main"'

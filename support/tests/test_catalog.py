@@ -51,7 +51,7 @@ def test_skill_enhancement_skill_is_packaged_outside_profiles(
     skill = next(skill for skill in lock.skills if skill.name == "skill-enhancement-by-session-knowledge")
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
-    assert skill.domains == ("software-engineering", "technical-documentation")
+    assert skill.domains == ("documentation", "engineering")
     assert skill.categories == ("git-commits", "write-markdown")
     assert {source.target for source in skill.files} == {"SKILL.md"}
     assert {reference.target for reference in skill.references} == {
@@ -62,13 +62,13 @@ def test_skill_enhancement_skill_is_packaged_outside_profiles(
 
 
 def test_transparency_skill_is_packaged_without_optional_metadata(repo_root: Path) -> None:
-    """Lock the unclassified skill's local assets and its profile without shared references."""
+    """Lock the engineering skill's local assets and its profile without shared references."""
     lock = load_lock(repo_root / "skillset.lock")
     skill = next(skill for skill in lock.skills if skill.name == "agent-transparency-logging")
     profile = next(profile for profile in lock.profiles if profile.name == "agent-transparency")
 
     assert skill.categories == ()
-    assert skill.domains == ()
+    assert skill.domains == ("engineering",)
     assert skill.references == ()
     assert {source.target for source in skill.files} == {
         "SKILL.md",
@@ -87,7 +87,7 @@ def test_mr_discussion_creation_skill_is_packaged_with_review_guidance(
     skill = next(skill for skill in lock.skills if skill.name == "merge-request-discussion-creation")
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
-    assert skill.domains == ("devops-engineering", "software-engineering")
+    assert skill.domains == ("engineering",)
     assert skill.categories == ("code-reviews", "review-merge-requests")
     assert {source.target for source in skill.files} == {"SKILL.md"}
     assert {reference.target for reference in skill.references} == {
@@ -107,7 +107,7 @@ def test_mr_discussion_resolution_skill_is_packaged_with_review_guidance(
     skill = next(skill for skill in lock.skills if skill.name == "merge-request-discussion-resolution")
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
-    assert skill.domains == ("devops-engineering", "software-engineering")
+    assert skill.domains == ("engineering",)
     assert skill.categories == ("review-merge-requests",)
     assert {source.target for source in skill.files} == {"SKILL.md"}
     assert {reference.target for reference in skill.references} == {"references/merge-request-guidelines.md"}
@@ -142,11 +142,7 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
         "git-commits",
         "write-markdown",
     )
-    assert software_engineer.domains == (
-        "quality-assurance",
-        "software-engineering",
-        "test-engineering",
-    )
+    assert software_engineer.domains == ("engineering",)
     assert "clean-code.md" in references
     assert "code-smells.md" in references
     assert "golang.md" in references
@@ -240,8 +236,45 @@ def test_skills_accept_optional_metadata_lists(tmp_path: Path, declarations: str
     assert skill.domains == ()
 
 
+@pytest.mark.parametrize(
+    ("domains", "valid"),
+    [
+        (("architecture",), True),
+        (("documentation",), True),
+        (("engineering",), True),
+        (("product-management",), True),
+        (("documentation", "engineering"), True),
+        (("devops-engineering",), False),
+        (("infrastructure-provisioning",), False),
+        (("quality-assurance",), False),
+        (("quality-engineering",), False),
+        (("security-engineering",), False),
+        (("software-engineering",), False),
+        (("technical-documentation",), False),
+        (("test-engineering",), False),
+    ],
+)
+def test_skill_domains_use_distribution_taxonomy(tmp_path: Path, domains: tuple[str, ...], valid: bool) -> None:
+    """Accept package domains and reject retired specialties as domain values."""
+    path = tmp_path / "skills-src/example/SKILL.md"
+    path.parent.mkdir(parents=True)
+    declarations = "".join(f"    - {domain}\n" for domain in domains)
+    path.write_text(
+        "---\nname: example\ndescription: Example skill\nmetadata:\n"
+        f'  version: "1.0.0"\n  domain:\n{declarations}---\n\n# Example\n',
+        encoding="utf-8",
+    )
+
+    if valid:
+        (skill,) = discover_skills(tmp_path, frozenset())
+        assert skill.domains == domains
+    else:
+        with pytest.raises(SkillsetError, match=re.escape(f"metadata.domain: unsupported value '{domains[0]}'")):
+            discover_skills(tmp_path, frozenset())
+
+
 @pytest.mark.parametrize("key", ["reference-categories", "domain"])
-@pytest.mark.parametrize("value", ["software-engineering", '"[]"', "null", "[git-commits]"])
+@pytest.mark.parametrize("value", ["engineering", '"[]"', "null", "[git-commits]"])
 def test_optional_skill_lists_reject_scalar_values(tmp_path: Path, key: str, value: str) -> None:
     """Reject malformed supplied lists rather than silently treating them as absent."""
     path = tmp_path / "skills-src/example/SKILL.md"

@@ -3,8 +3,9 @@ name: terse-communication
 description: "Apply opt-in terse language across existing skills and profiles, including reviews, commits, and documentation, at a lite or full level without changing required content or formats. Use when the user asks for terse, brief, or caveman-style output, fewer tokens, or less filler, changes the terse level, or enables a terse profile."
 license: MIT
 metadata:
-  version: "1.0.0"
-  domain: []
+  version: "1.0.1"
+  domain:
+    - documentation
   reference-categories: []
   related-skills: tech-writer
 argument-hint: "Optional level: lite or full (default); say normal mode to stop"
