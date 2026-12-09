@@ -271,6 +271,21 @@ support/bin/skillset install profiles --name '^agent-transparency$' \
   --target "$TARGET" --with-skills --skills-target "$TARGET/.agents"
 ```
 
+## Context Usage
+
+The [context-usage skill](skills-src/context-usage/SKILL.md) renders a compact
+dashboard from observed session events, including skill loads, prompt snapshots,
+tool calls, and identifiable MCP invocations. It requires Node.js and the
+current session log; use the host's `troubleshoot` skill when available, or
+provide the log path.
+
+Discover and install the skill:
+
+```bash
+support/bin/skillset overview skills --name '^context-usage$'
+support/bin/skillset install skills --name '^context-usage$'
+```
+
 ## Terse Communication
 
 The [terse-communication skill](skills-src/terse-communication/SKILL.md)

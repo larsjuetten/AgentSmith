@@ -345,6 +345,32 @@
       "version": "1.0.2"
     },
     {
+      "categories": [],
+      "description": "Show the current session context dashboard. Use when asked to inspect context usage, skill loads, prompt tokens, or tool calls.",
+      "domains": [],
+      "files": [
+        {
+          "digest": "f722734df5abeff778c4b91be4eeb4584d159d7bc5ace87bb785c8341fe7cbcd",
+          "source": "skills-src/context-usage/SKILL.md",
+          "target": "SKILL.md"
+        },
+        {
+          "digest": "99d03b1657a785cd4afec9bb096a2203e4c409603fabb04ef0d720f87d4905d4",
+          "source": "skills-src/context-usage/scripts/dashboard.js",
+          "target": "scripts/dashboard.js"
+        },
+        {
+          "digest": "fd024488cd5e65ec75387c3f117c5ed5d4bbaae98f5a5d7db50f77fe99004490",
+          "source": "skills-src/context-usage/scripts/dashboard.test.js",
+          "target": "scripts/dashboard.test.js"
+        }
+      ],
+      "name": "context-usage",
+      "references": [],
+      "source": "skills-src/context-usage/SKILL.md",
+      "version": "1.0.0"
+    },
+    {
       "categories": [
         "code-reviews",
         "coding-clean-code",
@@ -980,5 +1006,5 @@
       "version": "1.2.1"
     }
   ],
-  "skillsetVersion": "2.3.1"
+  "skillsetVersion": "2.4.0"
 }
