@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "workflow-gitlab",
+  "version": "5.0.0",
+  "description": "Agent skills for the workflow gitlab domain.",
+  "keywords": [
+    "agent-skills",
+    "workflow-gitlab"
+  ]
+}
