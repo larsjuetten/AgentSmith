@@ -29,6 +29,15 @@ def _tree(root: Path) -> dict[str, bytes]:
     return {path.relative_to(root).as_posix(): path.read_bytes() for path in sorted(root.rglob("*")) if path.is_file()}
 
 
+def test_render_defaults_to_repository_skills_directory(source_repo: Path) -> None:
+    """Render packages under skills/ when no output path is supplied."""
+    assert run(["render", "plugins"], repo_root=source_repo) == 0
+
+    assert (source_repo / "skills/engineering/plugin.json").is_file()
+    assert (source_repo / "skills/engineering/skills/software-engineer/SKILL.md").is_file()
+    assert not (source_repo / "dist").exists()
+
+
 def test_renders_one_package_per_domain_with_every_skill(repo_root: Path, tmp_path: Path) -> None:
     """Package each skill into every domain it declares, with a valid manifest per domain."""
     lock = load_lock(repo_root / "skillset.lock")

@@ -24,7 +24,7 @@ from .output import message
 PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 PLUGIN_NAME = re.compile(r"(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?")
 PORTABLE_SKILL_NAME = re.compile(r"(?!.*--)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?")
-DEFAULT_OUTPUT = Path("dist") / "plugins"
+DEFAULT_OUTPUT = Path("skills")
 RENDER_MARKER = ".skillset-render"
 _PORTABLE_TOP_KEYS = ("license", "compatibility", "allowed-tools")
 _PORTABLE_METADATA_KEYS = ("version", "domain", "reference-categories", "related-skills")

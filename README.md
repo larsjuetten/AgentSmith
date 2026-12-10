@@ -50,7 +50,7 @@ support/src/skillset_support/templates/AGENTS.md.j2 Shared document template
 support/tests/                Pytest behavior and unit tests
 skillset.lock                 Committed release snapshot
 skills-src/<name>/SKILL.md    Source skill definitions
-dist/plugins/                 Rendered domain plugin packages; not committed
+skills/                       Rendered domain plugin packages; not committed
 ```
 
 Installed skills use this layout:
@@ -589,10 +589,10 @@ support/bin/skillset render plugins
 support/bin/skillset render plugins --domain '^engineering$' --output /tmp/plugins
 ```
 
-The default output is `dist/plugins/`, which is ignored by Git:
+The default output is `skills/`, which is ignored by Git:
 
 ```text
-dist/plugins/
+skills/
 ├── architecture/
 │   ├── plugin.json
 │   └── skills/<skill-name>/
@@ -626,10 +626,10 @@ directory and replaces the output directory only after every package
 succeeds. A non-empty output directory that `render plugins` did not create
 is never replaced.
 
-To publish, commit the rendered tree to the root of a GitHub repository and
-run `gh skill publish --dry-run` and then `gh skill publish --tag vX.Y.Z`
-there. A release covers the whole repository, so all domain packages share
-the release tag.
+To publish, commit the contents of `skills/` to the root of a GitHub
+repository and run `gh skill publish --dry-run` and then
+`gh skill publish --tag vX.Y.Z` there. A release covers the whole repository,
+so all domain packages share the release tag.
 
 ## Profiles
 
@@ -875,7 +875,7 @@ support/bin/skillset validate-links
 support/bin/skillset render plugins
 ```
 
-GitLab CI runs the same checks and keeps the rendered `dist/plugins/` as a
+GitLab CI runs the same checks and keeps the rendered `skills/` as a
 job artifact. It also runs `markdownlint` as a non-blocking
 job with the rules in `.markdownlint.yaml`. The Markdown sources currently have
 246 findings in 15 of 29 files, so the job reports them and does not fail the

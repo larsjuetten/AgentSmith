@@ -123,7 +123,7 @@ Every locked skill must declare a domain.
 
 The output directory is replaced as a whole. A non-empty directory is only
 replaced if a previous render created it.
-Output: --output, else <repository>/dist/plugins.
+Output: --output, else <repository>/skills.
 
 --domain filters are Python regular expressions matched with re.search
 (unanchored). Repeated filters combine with OR.
@@ -412,7 +412,7 @@ def _add_render_parser(
         "--output",
         type=_target_path,
         metavar="DIR",
-        help="Output directory (default: <repository>/dist/plugins).",
+        help="Output directory (default: <repository>/skills).",
     )
 
 
