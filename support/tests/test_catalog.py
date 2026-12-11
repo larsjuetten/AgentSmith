@@ -36,6 +36,7 @@ def test_committed_lock_matches_source_catalog(
     assert [skill.name for skill in lock.skills] == sorted(skill_sources)
     commit_series = next(skill for skill in lock.skills if skill.name == "commit-series")
     assert commit_series.version == skill_sources["commit-series"].scalar("version", metadata=True)
+    assert commit_series.domains == ("engineering", "workflow")
     assert commit_series.categories == ("git-commits",)
     assert {reference.name for reference in commit_series.references} == {"conventional-commits.md"}
     assert [profile.name for profile in lock.profiles] == sorted(profile_sources)
@@ -61,15 +62,15 @@ def test_skill_enhancement_skill_is_packaged_outside_profiles(
     assert all(skill.name not in profile.skills for profile in lock.profiles)
 
 
-def test_mr_discussion_creation_skill_is_packaged_with_review_guidance(
+def test_create_gitlab_mr_discussion_skill_is_packaged_with_review_guidance(
     repo_root: Path, skill_sources: dict[str, Frontmatter]
 ) -> None:
     """Expose the MR review workflow with its category-provided guidance."""
     lock = load_lock(repo_root / "skillset.lock")
-    skill = next(skill for skill in lock.skills if skill.name == "merge-request-discussion-creation")
+    skill = next(skill for skill in lock.skills if skill.name == "create-gitlab-merge-request-discussion")
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
-    assert skill.domains == ("workflow-gitlab",)
+    assert skill.domains == ("workflow",)
     assert skill.categories == ("code-reviews", "review-merge-requests")
     assert {source.target for source in skill.files} == {"SKILL.md"}
     assert {reference.target for reference in skill.references} == {
@@ -78,18 +79,18 @@ def test_mr_discussion_creation_skill_is_packaged_with_review_guidance(
         "references/merge-request-guidelines.md",
     }
     source_code = next(profile for profile in lock.profiles if profile.name == "source-code")
-    assert "merge-request-discussion-creation" in source_code.skills
+    assert "create-gitlab-merge-request-discussion" in source_code.skills
 
 
-def test_mr_discussion_resolution_skill_is_packaged_with_review_guidance(
+def test_resolve_gitlab_mr_discussion_skill_is_packaged_with_review_guidance(
     repo_root: Path, skill_sources: dict[str, Frontmatter]
 ) -> None:
     """Expose the MR discussion workflow with its category-provided guidance."""
     lock = load_lock(repo_root / "skillset.lock")
-    skill = next(skill for skill in lock.skills if skill.name == "merge-request-discussion-resolution")
+    skill = next(skill for skill in lock.skills if skill.name == "resolve-gitlab-merge-request-discussion")
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
-    assert skill.domains == ("workflow-gitlab",)
+    assert skill.domains == ("workflow",)
     assert skill.categories == ("review-merge-requests",)
     assert {source.target for source in skill.files} == {"SKILL.md"}
     assert {reference.target for reference in skill.references} == {"references/merge-request-guidelines.md"}
@@ -103,7 +104,7 @@ def test_jira_story_skill_is_packaged_with_markdown_guidance(
     skill = next(skill for skill in lock.skills if skill.name == "manage-jira-stories")
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
-    assert skill.domains == ("product-management", "workflow-jira")
+    assert skill.domains == ("product-management", "workflow")
     assert skill.categories == ("write-markdown",)
     assert {source.target for source in skill.files} == {"SKILL.md"}
     assert {reference.target for reference in skill.references} == {"references/markdown-style-guide.md"}
@@ -225,7 +226,10 @@ def test_skills_accept_optional_metadata_lists(tmp_path: Path, declarations: str
         (("documentation",), True),
         (("engineering",), True),
         (("product-management",), True),
+        (("workflow",), True),
         (("documentation", "engineering"), True),
+        (("workflow-gitlab",), False),
+        (("workflow-jira",), False),
         (("devops-engineering",), False),
         (("infrastructure-provisioning",), False),
         (("quality-assurance",), False),

@@ -2,7 +2,7 @@
 name: test-engineer
 description: Design and implement comprehensive test suites for agent skills and platform code. Creates unit tests, integration tests, E2E tests, test architectures, mocking strategies, coverage analysis, and performance test plans. Use for test automation with pytest and Go test coverage, quality gates, gap analysis, flaky test debugging, security testing, and shift-left testing practices.
 metadata:
-  version: "1.2.2"
+  version: "1.2.3"
   domain:
     - engineering
   reference-categories:
@@ -51,6 +51,7 @@ Testing specialist focused on designing comprehensive test suites for agent skil
 ## Agent Testing Context
 
 This skill tests:
+
 - Skill implementations (SKILL.md content, code examples)
 - Agent executor logic (skill discovery, invocation, error handling)
 - Platform components (CLI tools, controllers, webhooks)
@@ -281,7 +282,7 @@ reviewing tests.
 ## Test Coverage Goals
 
 | Component | Target | Threshold |
-|-----------|--------|-----------|
+| --- | --- | --- |
 | Skill logic | 90% | 80% minimum |
 | Executor core | 85% | 75% minimum |
 | CLI commands | 80% | 70% minimum |
@@ -322,6 +323,7 @@ pytest tests/ --profile-memory --profile-threshold=10MB
 ## Debugging Flaky Tests
 
 **Common Causes:**
+
 1. **Timing issues** — Race conditions, timing assumptions
    - Fix: Add explicit waits, synchronization primitives
 
@@ -335,6 +337,7 @@ pytest tests/ --profile-memory --profile-threshold=10MB
    - Fix: Randomize test order, ensure isolation
 
 **Debugging Pattern:**
+
 ```bash
 # Run failing test in isolation multiple times
 pytest -k test_name --count=10 -v

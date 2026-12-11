@@ -2,12 +2,12 @@
 name: source-code
 description: Agent instructions for directories that contain production source code.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   skills:
     - security-reviewer
     - software-engineer
     - devops-engineer
-    - merge-request-discussion-creation
+    - create-gitlab-merge-request-discussion
 ---
 
 # Source Code Instructions
@@ -29,7 +29,7 @@ Load the matching skill before you start a task in this directory:
   Kubernetes manifests, Helm charts, or Terraform code.
 - Also load `security-reviewer` when a change touches authentication,
   authorization, input parsing, cryptography, secrets, or dependencies.
-- Also load `merge-request-discussion-creation` before reviewing a GitLab merge
+- Also load `create-gitlab-merge-request-discussion` before reviewing a GitLab merge
   request or writing review discussions for it.
 - Follow the conventions of the surrounding code before introducing new
   patterns.

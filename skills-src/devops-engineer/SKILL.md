@@ -2,7 +2,7 @@
 name: devops-engineer
 description: Design and implement CI/CD pipelines, containerization, Kubernetes workloads, and infrastructure for agent deployment. Creates Dockerfiles, CI workflows, Helm charts, secure Kubernetes manifests, and Terraform configurations. Use for GitHub Actions and GitLab CI, deployment automation, GitOps, RBAC, NetworkPolicies, Ingress, Pod Security Standards, kubectl troubleshooting, incident response, multi-cluster operations, and platform engineering.
 metadata:
-  version: "1.2.5"
+  version: "1.2.6"
   domain:
     - engineering
   reference-categories:
@@ -69,6 +69,7 @@ operations, security hardening, and reliable agent workload orchestration.
 ## Agent Platform Context
 
 This skill assumes:
+
 - Agents are deployed as containerized microservices or standalone executables
 - Skills are version-controlled in `./.agents/skills/`
 - CI/CD validates skill YAML, runs tests, and packages artifacts
@@ -315,7 +316,8 @@ agent-helm-chart/
 ## References
 
 - [Cloud Architect skill](../cloud-architect/SKILL.md) — Multi-cloud strategy and architecture
-- [Kubernetes security documentation](https://kubernetes.io/docs/concepts/security/) — RBAC, Pod Security Standards, and NetworkPolicies
+- [Kubernetes security documentation](https://kubernetes.io/docs/concepts/security/) — RBAC, Pod Security Standards,
+  and NetworkPolicies
 - [Helm best practices](https://helm.sh/docs/chart_best_practices/) — Packaging and templating patterns
 - **review** workflow instructions — Integration with review process
 - Agent skills directory — skill structure and patterns

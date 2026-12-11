@@ -85,18 +85,17 @@ The skill set uses two classifications:
   select reference categories to include that guidance.
 - A **domain** names the subject area a skill works in. Only skills declare
   domains. The supported domains are `architecture`, `documentation`,
-  `engineering`, `product-management`, `workflow`, `workflow-gitlab`, and
-  `workflow-jira`.
+  `engineering`, `product-management`, and `workflow`.
 
 Engineering combines software, DevOps, security, testing, and
 quality-engineering. These specialties are not separate domain values.
 Cloud architecture belongs to `architecture`, while infrastructure
 implementation belongs to `engineering`.
 
-The GitHub pull request creation skill belongs to `workflow`.
-The GitLab merge request discussion skills belong to `workflow-gitlab`.
-The Jira story management skill belongs to both `workflow-jira` and
-`product-management`.
+Workflow skills include GitHub pull request creation, Jira story management,
+GitLab merge request discussions, and commit-series management. Jira story
+management also belongs to `product-management`; commit-series also belongs to
+`engineering`.
 
 Skills may declare multiple categories and domains. The supported categories
 are:
@@ -158,7 +157,8 @@ empty list. Non-empty inline lists are not supported. Block scalars such as
 
 The [commit-series skill](skills-src/commit-series/SKILL.md) packages completed
 work into reviewable, dependency-ordered Conventional Commits. It is cataloged
-under `git-commits` and can be discovered and installed like any other skill:
+under the `engineering` and `workflow` domains and the `git-commits` reference
+category, and can be discovered and installed like any other skill:
 
 ```bash
 support/bin/skillset overview skills --name '^commit-series$'
@@ -241,10 +241,10 @@ previously generated contents of `skills/`.
 ## GitLab Merge Request Review
 
 Two skills cover both sides of a GitLab merge request review. The
-[merge-request-discussion-creation skill](skills-src/merge-request-discussion-creation/SKILL.md)
+[create-gitlab-merge-request-discussion skill](skills-src/create-gitlab-merge-request-discussion/SKILL.md)
 is for the reviewer: it reviews a merge request, keeps a verified findings
 table, and creates inline discussions and follow-up issues when asked. The
-[merge-request-discussion-resolution skill](skills-src/merge-request-discussion-resolution/SKILL.md)
+[resolve-gitlab-merge-request-discussion skill](skills-src/resolve-gitlab-merge-request-discussion/SKILL.md)
 is for the author: it walks through the discussions and implements accepted
 fixes. Both write to GitLab only on explicit request and never resolve threads.
 
@@ -262,8 +262,8 @@ The creation skill bundles the code-review and merge request guidance and is
 required by the `source-code` profile.
 
 ```bash
-support/bin/skillset overview skills --category '^workflow-gitlab$'
-support/bin/skillset install skills --category '^workflow-gitlab$'
+support/bin/skillset overview skills --category '^workflow$'
+support/bin/skillset install skills --category '^workflow$'
 ```
 
 ## Skill Enhancement From Session Knowledge
@@ -631,9 +631,7 @@ skills/
 ├── documentation/
 ├── engineering/
 ├── product-management/
-├── workflow/
-├── workflow-gitlab/
-└── workflow-jira/
+└── workflow/
 ```
 
 Each `plugin.json` uses the domain as plugin name and the skill set version
@@ -782,7 +780,7 @@ used. No template is copied into the target project.
 Templates receive this context:
 
 | Field | Value |
-|-------|-------|
+| --- | --- |
 | `document_title` | `Agent Instructions` |
 | `skillset_version` | Locked release version |
 | `profiles` | Ordered dictionaries with `name`, `version`, `title`, and prepared `body` |

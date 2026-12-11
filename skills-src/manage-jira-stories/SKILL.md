@@ -2,10 +2,10 @@
 name: manage-jira-stories
 description: 'Create or update Jira user stories from filesystem files, GitLab issues, or interactive question-and-answer elicitation. Use when creating Jira stories on demand, importing GitLab issues into Jira, synchronizing story changes from a source or prompt, checking for duplicates, or linking source counterparts. Require explicit Jira project, epic choice, and labels per request; review updates before writing and report outcomes in a linked results table.'
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
   domain:
     - product-management
-    - workflow-jira
+    - workflow
   reference-categories:
     - write-markdown
   related-skills: backlog-builder, requirement-engineer
@@ -91,7 +91,7 @@ within this request only. If repository identity is missing, conflicting or
 ambiguous, ask rather than guessing. For multiple repositories, confirm the
 mapping and prefix choice for each repository instead of using one globally.
 
-Apply the approved `[identifier] ` prefix exactly once to every agreed Story
+Apply the approved `[identifier]` prefix followed by one space exactly once to every agreed Story
 title. Preserve an already matching prefix. If a source or existing Story has
 a different prefix, show the proposed title and resolve the conflict before
 writing. On updates, include any prefix addition, replacement or removal in the

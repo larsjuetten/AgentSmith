@@ -1,17 +1,17 @@
 ---
-name: merge-request-discussion-resolution
+name: resolve-gitlab-merge-request-discussion
 description: 'Walk through GitLab MR discussions with a resolution table; implement accepted fixes and post replies only when requested after the user pushes. Use when asked to work through, resolve, or answer review discussions on a GitLab merge request.'
 metadata:
-  version: "1.0.4"
+  version: "1.0.6"
   domain:
-    - workflow-gitlab
+    - workflow
   reference-categories:
     - review-merge-requests
   related-skills: software-engineer, test-engineer
 argument-hint: "Provide a GitLab merge request URL and optionally identify discussions to handle"
 ---
 
-# Merge Request Discussion Resolution
+# Resolve GitLab Merge Request Discussion
 
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
