@@ -45,6 +45,7 @@ hashes used by overview and installation commands.
 profiles-src/<name>/PROFILE.md Installable AGENTS.md profiles
 profiles-src/<name>/AGENTS.md.j2 Optional profile template override
 references-src/               Shared guidance classified by category
+scripts-src/<category>/       Shared scripts classified by script category
 prompts/                      Retained source prompts; not installed
 support/bin/skillset          Executable repository CLI
 support/src/skillset_support/ Shared catalog, lock, and installation logic
@@ -62,6 +63,8 @@ Installed skills use this layout:
 └── skills/
     └── <name>/
         ├── SKILL.md
+        ├── scripts/
+        │   └── <locked-shared-script>
         └── references/
             └── <locked-reference>.md
 ```
@@ -71,6 +74,14 @@ installed flat under `references/` (not grouped by category). A skill's
 `SKILL.md` links to that shared `references/` directory once per declared
 category.
 
+Scripts in `scripts-src/<category>/` are bundled into each skill declaring
+that script category, flat under `scripts/`, alongside skill-specific files.
+Only regular files are supported; unknown categories, symlinks, nested
+directories and conflicting script targets are rejected. The lock records
+each source, target and digest; installation and plugin rendering verify and
+copy the same locked content to each selected skill. A local improvement in
+one installed copy does not update other copies.
+
 The `references/` directory is generated under
 `<target>/skills/<name>/references/` during installation and is not
 committed. The managed category links in a source `SKILL.md` therefore
@@ -79,10 +90,11 @@ section.
 
 ## Categories And Domains
 
-The skill set uses two classifications:
+The skill set uses three classifications:
 
-- A **category** names the kind of guidance a reference file covers. Skills
-  select reference categories to include that guidance.
+- A **reference category** names the kind of guidance a reference file covers.
+  Skills select reference categories to include that guidance.
+- A **script category** selects scripts independently of reference categories.
 - A **domain** names the subject area a skill works in. Only skills declare
   domains. The supported domains are `architecture`, `documentation`,
   `engineering`, `product-management`, and `workflow`.
@@ -99,7 +111,7 @@ discussions, and commit-series management. Jira story management belongs to
 Skills may declare multiple reference categories. The supported categories are:
 
 - `coding-clean-code`, `coding-golang`, `coding-python`, `coding-shell-scripts`
-- `code-reviews`, `git-commits`, `review-merge-requests`
+- `code-reviews`, `git-commits`, `gitlab-cli`, `review-merge-requests`
 - `review-technical-documentation`, `write-markdown`,
   `write-technical-documentation`
 
@@ -110,6 +122,12 @@ and supported. Reference files still require a non-empty `categories` list.
 A reference file is provisioned when at least one of its categories intersects
 the selected skill's reference categories. Installation copies it flat into
 `references/` of the skill, once, regardless of how many categories match.
+
+Skills may also declare sorted, unique `metadata.script-categories` values
+using YAML block lists. This field is optional and may be omitted or empty.
+The supported script category is `gitlab-cli`. A matching category bundles
+all regular files in its `scripts-src/<category>/` directory. Reference and
+script categories are independent, even when they share the same name.
 
 A skill without reference categories receives no shared references and may
 omit its managed category references section. If present, that section must
@@ -125,7 +143,8 @@ dependencies. `metadata.version` is still required.
 
 The former skill field `metadata.categories` is no longer accepted; rename it
 to `metadata.reference-categories`. Lock files and overview JSON retain their
-`categories` fields, and CLI category filters are unchanged.
+`categories` fields for references; script selections are reported separately
+as `scriptCategories`.
 
 Domains are also the boundaries of the distributable plugin packages; see
 [Plugin Packages](#plugin-packages).
@@ -137,7 +156,7 @@ or retired key cannot be ignored silently.
 
 | Document | Top-level keys | `metadata` keys |
 | --- | --- | --- |
-| Skill | `name`, `description`, `argument-hint`, `license`, `compatibility`, `allowed-tools` | `version`, `domain`, `reference-categories`, `related-skills` |
+| Skill | `name`, `description`, `argument-hint`, `license`, `compatibility`, `allowed-tools` | `version`, `domain`, `reference-categories`, `script-categories`, `related-skills` |
 | Reference | `description`, `categories` | none |
 | Profile | `name`, `description` | `version`, `skills` |
 
@@ -202,6 +221,11 @@ epic EXAMPLE-42, labels [platform]. Show proposed changes first.
 For updates, the skill asks whether to extend or replace existing labels and
 requires confirmation of proposed field changes. Sources are not overwritten;
 a GitLab backlink comment is offered but requires an explicit request.
+GitLab source reads and requested backlinks use `glab`, not Telecontext;
+the Jira integration is unchanged. The skill bundles a read-only, paginated
+[issue lookup helper](scripts-src/gitlab-cli/lookup-issues.sh)
+and can propose a tested improvement to its locally installed script for
+the user's approval.
 The final results table links Jira Stories to available counterparts or files,
 identifies Q&A-only sources and reports partial or failed outcomes.
 
@@ -245,6 +269,21 @@ table, and creates inline discussions and follow-up issues when asked. The
 [resolve-gitlab-merge-request-discussion skill](skills-src/resolve-gitlab-merge-request-discussion/SKILL.md)
 is for the author: it walks through the discussions and implements accepted
 fixes. Both write to GitLab only on explicit request and never resolve threads.
+Both use the authenticated `glab` CLI instead of the Telecontext MCP server.
+They require Bash and `glab` authenticated for the hostname in the MR URL;
+missing access is reported rather than routed through another provider.
+
+Each skill bundles a read-only, fully paginated lookup helper:
+[MR lookup](scripts-src/gitlab-cli/lookup-mr.sh)
+and [discussion lookup](scripts-src/gitlab-cli/lookup-discussions.sh).
+The helpers take an explicit hostname, numeric project ID and MR IID; run
+them with Bash from the skill directory. The skills assume a project-local
+installation. For a reproducible lookup gap, they can test a proposed fix
+and ask the user to approve it before changing the local script. They do
+not bump versions, update other copies or change the skill package source;
+package maintainers propagate useful fixes manually. Reinstallation may
+replace a local improvement. Approval does not authorize other project edits,
+remote writes or publication.
 
 ```text
 Review https://gitlab.example.com/group/project/-/merge_requests/17 and show
@@ -384,6 +423,7 @@ manually. Its schema is:
     "coding-shell-scripts",
     "code-reviews",
     "git-commits",
+    "gitlab-cli",
     "review-merge-requests",
     "review-technical-documentation",
     "write-markdown",
@@ -405,6 +445,7 @@ manually. Its schema is:
         "git-commits",
         "write-markdown"
       ],
+      "scriptCategories": [],
       "files": [
         {
           "source": "skills-src/software-engineer/SKILL.md",
@@ -502,8 +543,8 @@ expression is matched with `re.search`, so it is unanchored and matches
 anywhere in the value. Use `^...$` for an exact match, for example
 `--name '^software-engineer$'`.
 
-`overview skills` filters by canonical skill name or by category and domain.
-A category filter also matches a skill's domains, so `--category engin`
+`overview skills` filters by canonical skill name, reference or script category,
+and domain. A category filter also matches a skill's domains, so `--category engin`
 discovers engineering-related skills and their guidance categories:
 
 ```bash
@@ -531,7 +572,8 @@ support/bin/skillset overview --json
 support/bin/skillset overview skills --category '^review-technical-documentation$' --json
 ```
 
-The overview reports the skill set version, categories, skills, individual
+The overview reports the skill set version, reference and script categories,
+skills, individual
 versions, domains, descriptions, resolved reference files, and profiles with
 their required skills. Human-readable skill and profile sections share the
 same terminal colors; redirected output remains plain by default. JSON output
@@ -832,9 +874,9 @@ rewritten.
 user-written instructions and profiles not selected by this invocation.**
 No content or previous collaboration settings are inherited.
 
-Old lock schemas must also be regenerated with `support/bin/skillset lock`;
-regeneration preserves the existing release version unless a bump or explicit
-version is requested.
+Old locks without `scriptCategories` must also be regenerated with
+`support/bin/skillset lock`; regeneration preserves the existing release
+version unless a bump or explicit version is requested.
 
 The command also checks that the required skills are installed in
 `<skills-target>/skills`. The skills target is `--skills-target`, else

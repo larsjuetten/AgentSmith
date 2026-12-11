@@ -77,6 +77,22 @@ def test_rendered_frontmatter_is_portable(repo_root: Path, tmp_path: Path) -> No
     assert rendered_body.endswith(source_body[2])
 
 
+def test_render_copies_shared_gitlab_scripts_across_domains(repo_root: Path, tmp_path: Path) -> None:
+    """Bundle byte-identical shared scripts and guidance in every selected package."""
+    output = tmp_path / "plugins"
+    assert _render(repo_root, output) == 0
+    destinations = (
+        output / "workflow/skills/create-gitlab-merge-request-discussion",
+        output / "workflow/skills/resolve-gitlab-merge-request-discussion",
+        output / "product-management/skills/manage-jira-stories",
+    )
+    for destination in destinations:
+        for source in (repo_root / "scripts-src/gitlab-cli").iterdir():
+            assert (destination / "scripts" / source.name).read_bytes() == source.read_bytes()
+        assert (destination / "references/gitlab-cli.md").is_file()
+        assert parse_frontmatter(destination / "SKILL.md").scalar("script-categories", metadata=True) == "gitlab-cli"
+
+
 def test_workflow_domain_renders_github_pull_request_skill(repo_root: Path, tmp_path: Path) -> None:
     """Include the new skill and its shared reference in the workflow package."""
     output = tmp_path / "plugins"

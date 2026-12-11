@@ -416,7 +416,7 @@ def test_overview_emits_json_and_human_output(
 
 
 def _copy_sources(repo_root: Path, destination: Path) -> Path:
-    for name in ("skills-src", "references-src", "profiles-src"):
+    for name in ("skills-src", "references-src", "scripts-src", "profiles-src"):
         shutil.copytree(repo_root / name, destination / name)
     templates = Path(DEFAULT_PROFILE_TEMPLATE).parent
     shutil.copytree(repo_root / templates, destination / templates)
@@ -483,7 +483,7 @@ def test_profile_validation_rejects_malformed_entries(repo_root: Path, tmp_path:
 
 def test_missing_profiles_directory_yields_no_profiles(repo_root: Path, tmp_path: Path) -> None:
     """Treat a repository without profiles-src as having no profiles."""
-    for name in ("skills-src", "references-src"):
+    for name in ("skills-src", "references-src", "scripts-src"):
         shutil.copytree(repo_root / name, tmp_path / name)
     templates = Path(DEFAULT_PROFILE_TEMPLATE).parent
     shutil.copytree(repo_root / templates, tmp_path / templates)

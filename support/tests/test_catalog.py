@@ -71,11 +71,17 @@ def test_create_gitlab_mr_discussion_skill_is_packaged_with_review_guidance(
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
     assert skill.domains == ("workflow",)
-    assert skill.categories == ("code-reviews", "review-merge-requests")
-    assert {source.target for source in skill.files} == {"SKILL.md"}
+    assert skill.categories == ("code-reviews", "gitlab-cli", "review-merge-requests")
+    assert {source.target for source in skill.files} == {
+        "SKILL.md",
+        "scripts/lookup-mr.sh",
+        "scripts/lookup-discussions.sh",
+        "scripts/lookup-issues.sh",
+    }
     assert {reference.target for reference in skill.references} == {
         "references/clean-code.md",
         "references/code-smells.md",
+        "references/gitlab-cli.md",
         "references/merge-request-guidelines.md",
     }
     source_code = next(profile for profile in lock.profiles if profile.name == "source-code")
@@ -91,9 +97,17 @@ def test_resolve_gitlab_mr_discussion_skill_is_packaged_with_review_guidance(
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
     assert skill.domains == ("workflow",)
-    assert skill.categories == ("review-merge-requests",)
-    assert {source.target for source in skill.files} == {"SKILL.md"}
-    assert {reference.target for reference in skill.references} == {"references/merge-request-guidelines.md"}
+    assert skill.categories == ("gitlab-cli", "review-merge-requests")
+    assert {source.target for source in skill.files} == {
+        "SKILL.md",
+        "scripts/lookup-mr.sh",
+        "scripts/lookup-discussions.sh",
+        "scripts/lookup-issues.sh",
+    }
+    assert {reference.target for reference in skill.references} == {
+        "references/gitlab-cli.md",
+        "references/merge-request-guidelines.md",
+    }
 
 
 def test_jira_story_skill_is_packaged_with_markdown_guidance(
@@ -105,9 +119,17 @@ def test_jira_story_skill_is_packaged_with_markdown_guidance(
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
     assert skill.domains == ("product-management",)
-    assert skill.categories == ("write-markdown",)
-    assert {source.target for source in skill.files} == {"SKILL.md"}
-    assert {reference.target for reference in skill.references} == {"references/markdown-style-guide.md"}
+    assert skill.categories == ("gitlab-cli", "write-markdown")
+    assert {source.target for source in skill.files} == {
+        "SKILL.md",
+        "scripts/lookup-mr.sh",
+        "scripts/lookup-discussions.sh",
+        "scripts/lookup-issues.sh",
+    }
+    assert {reference.target for reference in skill.references} == {
+        "references/gitlab-cli.md",
+        "references/markdown-style-guide.md",
+    }
 
 
 def test_category_intersection_resolves_references(repo_root: Path) -> None:
@@ -141,6 +163,113 @@ def test_category_intersection_resolves_references(repo_root: Path) -> None:
     assert "references/shell.md" in targets
     assert "references/markdown-style-guide.md" in targets
     assert all(reference.target == f"references/{reference.name}" for reference in software_engineer.references)
+
+
+def test_shared_scripts_follow_category_and_lock_drift(source_repo: Path) -> None:
+    """Share identical locked sources only with skills selecting the category."""
+    lock = load_lock(source_repo / "skillset.lock")
+    selected = [skill for skill in lock.skills if "gitlab-cli" in skill.script_categories]
+    assert len(selected) == 3
+    expected_sources = {
+        f"scripts-src/gitlab-cli/{name}" for name in ("lookup-mr.sh", "lookup-discussions.sh", "lookup-issues.sh")
+    }
+    for skill in selected:
+        assert {file.source for file in skill.files if file.target.startswith("scripts/")} == expected_sources
+    assert not any(
+        file.source.startswith("scripts-src/gitlab-cli/")
+        for skill in lock.skills
+        if "gitlab-cli" not in skill.script_categories
+        for file in skill.files
+    )
+
+    script = source_repo / "scripts-src/gitlab-cli/lookup-mr.sh"
+    script.write_text(script.read_text(encoding="utf-8") + "\n# drift\n", encoding="utf-8")
+    with pytest.raises(SkillsetError, match="out of date"):
+        validate_lock(source_repo, source_repo / "skillset.lock")
+
+
+@pytest.mark.parametrize("collision", ["local-file", "local-directory", "empty-directory", "symlink", "other-category"])
+def test_shared_scripts_reject_target_collisions(
+    source_repo: Path, collision: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Never silently overwrite skill-local files or scripts from another category."""
+    if collision == "other-category":
+        monkeypatch.setattr(
+            "skillset_support.catalog.ALLOWED_SCRIPT_CATEGORIES", ("gitlab-cli", "review-merge-requests")
+        )
+        skill = source_repo / "skills-src/create-gitlab-merge-request-discussion/SKILL.md"
+        content = skill.read_text(encoding="utf-8").replace(
+            "  script-categories:\n    - gitlab-cli\n",
+            "  script-categories:\n    - gitlab-cli\n    - review-merge-requests\n",
+        )
+        skill.write_text(content, encoding="utf-8")
+        path = source_repo / "scripts-src/review-merge-requests/lookup-mr.sh"
+    else:
+        path = source_repo / "skills-src/create-gitlab-merge-request-discussion/scripts/lookup-mr.sh"
+        if collision == "local-directory":
+            path = path / "nested"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if collision == "empty-directory":
+        path.mkdir()
+    elif collision == "symlink":
+        path.symlink_to("missing")
+    else:
+        path.write_text("collision\n", encoding="utf-8")
+
+    with pytest.raises(SkillsetError, match="shared script target collision"):
+        build_lock(source_repo, "1.0.0")
+
+
+@pytest.mark.parametrize("invalid", ["unknown-category", "nested-directory", "symlink"])
+def test_shared_scripts_reject_invalid_entries(source_repo: Path, invalid: str) -> None:
+    """Reject ambiguous categories, directories and symlinked script sources."""
+    if invalid == "unknown-category":
+        (source_repo / "scripts-src/unknown").mkdir()
+    elif invalid == "nested-directory":
+        (source_repo / "scripts-src/gitlab-cli/nested").mkdir()
+    else:
+        (source_repo / "scripts-src/gitlab-cli/link").symlink_to("lookup-mr.sh")
+
+    with pytest.raises(SkillsetError, match="invalid scripts category directory|shared script must be a regular file"):
+        build_lock(source_repo, "1.0.0")
+
+
+def test_script_and_reference_categories_are_independent(source_repo: Path) -> None:
+    """Selecting shared scripts and selecting guidance are separate decisions."""
+    reference_only = source_repo / "skills-src/resolve-gitlab-merge-request-discussion/SKILL.md"
+    text = reference_only.read_text(encoding="utf-8").replace("  script-categories:\n    - gitlab-cli\n", "")
+    reference_only.write_text(text, encoding="utf-8")
+    scripts_only = source_repo / "skills-src/manage-jira-stories/SKILL.md"
+    text = scripts_only.read_text(encoding="utf-8").replace(
+        "  reference-categories:\n    - gitlab-cli\n", "  reference-categories:\n"
+    )
+    text = text.replace("- [GitLab lookup script guidance](references/gitlab-cli.md)\n", "")
+    scripts_only.write_text(text, encoding="utf-8")
+
+    skills = {skill.name: skill for skill in build_lock(source_repo, "1.0.0").skills}
+    reference_skill = skills["resolve-gitlab-merge-request-discussion"]
+    script_skill = skills["manage-jira-stories"]
+    assert any(reference.name == "gitlab-cli.md" for reference in reference_skill.references)
+    assert not any(file.source.startswith("scripts-src/") for file in reference_skill.files)
+    assert any(file.source.startswith("scripts-src/gitlab-cli/") for file in script_skill.files)
+    assert not any(reference.name == "gitlab-cli.md" for reference in script_skill.references)
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "  script-categories: gitlab-cli\n",
+        "  script-categories:\n    - unknown\n",
+        "  script-categories:\n    - gitlab-cli\n    - gitlab-cli\n",
+    ],
+)
+def test_script_category_metadata_is_validated(source_repo: Path, declaration: str) -> None:
+    """Reject scalar, unsupported, or repeated script category declarations."""
+    path = source_repo / "skills-src/manage-jira-stories/SKILL.md"
+    text = path.read_text(encoding="utf-8").replace("  script-categories:\n    - gitlab-cli\n", declaration)
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(SkillsetError, match="metadata.script-categories"):
+        build_lock(source_repo, "1.0.0")
 
 
 @pytest.mark.parametrize(
@@ -341,7 +470,7 @@ def test_readme_lock_example_uses_catalog_categories(repo_root: Path) -> None:
 
 def test_lock_validation_detects_source_drift(repo_root: Path, tmp_path: Path) -> None:
     """Reject a lock after source content changes."""
-    for name in ("skills-src", "references-src", "profiles-src"):
+    for name in ("skills-src", "references-src", "scripts-src", "profiles-src"):
         shutil.copytree(repo_root / name, tmp_path / name)
     templates = Path(DEFAULT_PROFILE_TEMPLATE).parent
     shutil.copytree(repo_root / templates, tmp_path / templates)

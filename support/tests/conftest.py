@@ -44,7 +44,7 @@ def skill_union(profile_sources: dict[str, Frontmatter]) -> Callable[[list[str]]
 def source_repo(repo_root: Path, tmp_path: Path) -> Path:
     """Copy release sources and template assets into an isolated repository."""
     root = tmp_path / "repository"
-    for name in ("skills-src", "references-src", "profiles-src"):
+    for name in ("skills-src", "references-src", "scripts-src", "profiles-src"):
         shutil.copytree(repo_root / name, root / name)
     template = Path(DEFAULT_PROFILE_TEMPLATE)
     shutil.copytree(repo_root / template.parent, root / template.parent)

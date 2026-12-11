@@ -23,12 +23,16 @@ generated release snapshot.
    - Profile bodies start with one H1 and use at most H5; installation
      increments their headings and combines all matching profiles.
    - Keep skill names lowercase kebab-case and equal to their directory names.
-   - `metadata.domain`, `metadata.reference-categories`, and
+   - `metadata.domain`, `metadata.reference-categories`,
+     `metadata.script-categories`, and
      `metadata.related-skills` are optional; omit them or use `[]` for no
      values. Use YAML block lists for populated fields, keeping domains and
-     reference categories sorted and unique. Existing comma-separated
+     reference and script categories sorted and unique. Existing comma-separated
      `related-skills` scalars remain supported.
    - Use only the supported reference categories listed in `README.md`.
+   - Keep script-category-provided scripts as regular files under
+     `scripts-src/<category>/`; avoid target collisions with skill-local files
+     or scripts from another selected category.
    - Use only the supported domains: `architecture`, `documentation`,
      `engineering`, `product-management`, and `workflow`. Engineering
      specialties, including quality-engineering, are not separate domains.

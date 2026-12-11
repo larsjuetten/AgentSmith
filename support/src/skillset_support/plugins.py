@@ -27,7 +27,7 @@ PORTABLE_SKILL_NAME = re.compile(r"(?!.*--)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?")
 DEFAULT_OUTPUT = Path("skills")
 RENDER_MARKER = ".skillset-render"
 _PORTABLE_TOP_KEYS = ("license", "compatibility", "allowed-tools")
-_PORTABLE_METADATA_KEYS = ("version", "domain", "reference-categories", "related-skills")
+_PORTABLE_METADATA_KEYS = ("version", "domain", "reference-categories", "script-categories", "related-skills")
 _MAX_DESCRIPTION = 1024
 _MAX_COMPATIBILITY = 500
 

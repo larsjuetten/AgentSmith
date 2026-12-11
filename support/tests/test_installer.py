@@ -1,6 +1,7 @@
 """Tests for overview, filtering, and installation behavior."""
 
 import argparse
+import dataclasses
 import json
 import re
 from pathlib import Path
@@ -45,6 +46,17 @@ def test_filter_semantics(repo_root: Path) -> None:
 
     selected = select_skills(lock, ["^devops-engineer$"], ["^code-reviews$"])
     assert [skill.name for skill in selected] == ["devops-engineer"]
+
+
+def test_category_filter_matches_script_categories(repo_root: Path) -> None:
+    """Find a skill by a script category even when it has no matching reference category."""
+    lock = load_lock(repo_root / "skillset.lock")
+    skill = next(skill for skill in lock.skills if skill.name == "manage-jira-stories")
+    script_only = dataclasses.replace(skill, categories=())
+    lock = dataclasses.replace(lock, skills=(script_only,))
+
+    assert select_skills(lock, [], ["^gitlab-cli$"]) == (script_only,)
+    assert overview(lock, (script_only,))["skills"][0]["scriptCategories"] == ["gitlab-cli"]
 
 
 def test_category_filter_matches_skill_domains(repo_root: Path, skill_sources: dict[str, Frontmatter]) -> None:
@@ -100,6 +112,7 @@ def test_skill_without_categories_has_empty_overview_lists(repo_root: Path) -> N
                 "description": selected[0].description,
                 "domains": ["engineering"],
                 "categories": [],
+                "scriptCategories": [],
                 "references": [],
             }
         ],
@@ -147,6 +160,32 @@ def test_overview_emits_human_output(
     version = skill_sources["software-engineer"].scalar("version", metadata=True)
     assert f"Skill set: {load_lock(repo_root / 'skillset.lock').skillset_version} (current)" in output
     assert f"software-engineer {version}" in output
+
+
+def test_install_copies_shared_scripts_to_each_matching_skill(repo_root: Path, tmp_path: Path) -> None:
+    """Install independent copies from the same locked scripts without affecting other skills."""
+    namespace = _namespace(category=["^gitlab-cli$"], target=tmp_path)
+    assert run_install_command(repo_root, namespace) == 0
+
+    skills = tmp_path / "skills"
+    expected_names = {
+        "create-gitlab-merge-request-discussion",
+        "resolve-gitlab-merge-request-discussion",
+        "manage-jira-stories",
+    }
+    assert {item.name for item in skills.iterdir()} == expected_names
+    for skill in expected_names:
+        for source in (repo_root / "scripts-src/gitlab-cli").iterdir():
+            assert (skills / skill / "scripts" / source.name).read_bytes() == source.read_bytes()
+        assert (skills / skill / "references/gitlab-cli.md").is_file()
+
+    local_script = skills / "create-gitlab-merge-request-discussion/scripts/lookup-mr.sh"
+    local_script.write_text("local improvement\n", encoding="utf-8")
+    assert run_install_command(repo_root, namespace) == 0
+    assert local_script.read_text(encoding="utf-8") == "local improvement\n"
+    assert (skills / "resolve-gitlab-merge-request-discussion/scripts/lookup-mr.sh").read_bytes() == (
+        repo_root / "scripts-src/gitlab-cli/lookup-mr.sh"
+    ).read_bytes()
 
 
 def test_install_provisions_locked_references(repo_root: Path, tmp_path: Path) -> None:
