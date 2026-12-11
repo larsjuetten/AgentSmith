@@ -277,12 +277,11 @@
       ],
       "description": "Plan or create reviewable Conventional Commit series from completed work. Use when the user asks to commit, split changes into commits, or plan a commit history.",
       "domains": [
-        "engineering",
         "workflow"
       ],
       "files": [
         {
-          "digest": "9b0476425a250dd9abe273f6f832458c7ec3a993305d8b5b4156af74a4fecf5f",
+          "digest": "1a5790fea56c3d74a7a6ecfb3059280882e114a204e9317ee578f6f49f249ac7",
           "source": "skills-src/commit-series/SKILL.md",
           "target": "SKILL.md"
         }
@@ -513,12 +512,11 @@
       ],
       "description": "Create or update Jira user stories from filesystem files, GitLab issues, or interactive question-and-answer elicitation. Use when creating Jira stories on demand, importing GitLab issues into Jira, synchronizing story changes from a source or prompt, checking for duplicates, or linking source counterparts. Require explicit Jira project, epic choice, and labels per request; review updates before writing and report outcomes in a linked results table.",
       "domains": [
-        "product-management",
-        "workflow"
+        "product-management"
       ],
       "files": [
         {
-          "digest": "e6afe8774dbbca9e7fef3c159d5bed68b915fd9bff249d4adf9ebc1be88f6850",
+          "digest": "e314fe84d16c690df36c2c3f0d36ad9b367c09d530cdbcb30e9ec5e7bedd5107",
           "source": "skills-src/manage-jira-stories/SKILL.md",
           "target": "SKILL.md"
         }
@@ -703,12 +701,11 @@
       ],
       "description": "Turn lessons from a work session into verified, minimal improvements to the skills and references it used, and apply them through the skills repository's own maintenance procedure. Use when asked to improve skills or references from what a session taught, or to list the skills and references a session used.",
       "domains": [
-        "documentation",
-        "engineering"
+        "documentation"
       ],
       "files": [
         {
-          "digest": "ddcba939030d570d8a6b85174b7b366d92a02812d9e166978f80cda809cc9e0a",
+          "digest": "ecb261355efee47ef8ca413769ba87eed3f7bb33d423a1cb3b949ec4842e3471",
           "source": "skills-src/skill-enhancement-by-session-knowledge/SKILL.md",
           "target": "SKILL.md"
         }
@@ -992,5 +989,5 @@
       "version": "1.2.3"
     }
   ],
-  "skillsetVersion": "6.0.1"
+  "skillsetVersion": "7.0.0"
 }

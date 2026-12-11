@@ -4,9 +4,7 @@ description: 'Plan or create reviewable Conventional Commit series from complete
 metadata:
   version: "1.0.5"
   domain:
-    - engineering
     - workflow
-
   reference-categories:
     - git-commits
   related-skills: software-engineer, devops-engineer

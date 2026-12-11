@@ -5,7 +5,6 @@ metadata:
   version: "1.1.4"
   domain:
     - product-management
-    - workflow
   reference-categories:
     - write-markdown
   related-skills: backlog-builder, requirement-engineer

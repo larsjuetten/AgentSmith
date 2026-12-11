@@ -33,10 +33,13 @@ _MAX_COMPATIBILITY = 500
 
 
 def group_by_domain(lock: Lock, domain_expressions: list[str]) -> dict[str, tuple[LockedSkill, ...]]:
-    """Return the locked skills of each selected domain; every skill must have a domain."""
+    """Return the locked skills of each selected domain, without duplicate packages."""
     unclassified = [skill.name for skill in lock.skills if not skill.domains]
     if unclassified:
         raise SkillsetError(f"skills without a domain cannot be packaged: {', '.join(unclassified)}")
+    multiple = [skill.name for skill in lock.skills if len(skill.domains) > 1]
+    if multiple:
+        raise SkillsetError(f"skills with multiple domains cannot be packaged: {', '.join(multiple)}")
     filters = compile_filters(domain_expressions)
     packages = {
         domain: tuple(skill for skill in lock.skills if domain in skill.domains)

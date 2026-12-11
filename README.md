@@ -92,13 +92,11 @@ quality-engineering. These specialties are not separate domain values.
 Cloud architecture belongs to `architecture`, while infrastructure
 implementation belongs to `engineering`.
 
-Workflow skills include GitHub pull request creation, Jira story management,
-GitLab merge request discussions, and commit-series management. Jira story
-management also belongs to `product-management`; commit-series also belongs to
-`engineering`.
+Workflow skills include GitHub pull request creation, GitLab merge request
+discussions, and commit-series management. Jira story management belongs to
+`product-management`, and skill maintenance belongs to `documentation`.
 
-Skills may declare multiple categories and domains. The supported categories
-are:
+Skills may declare multiple reference categories. The supported categories are:
 
 - `coding-clean-code`, `coding-golang`, `coding-python`, `coding-shell-scripts`
 - `code-reviews`, `git-commits`, `review-merge-requests`
@@ -115,10 +113,10 @@ the selected skill's reference categories. Installation copies it flat into
 
 A skill without reference categories receives no shared references and may
 omit its managed category references section. If present, that section must
-contain no reference links. Every skill should declare at least one domain:
-`render plugins` refuses to build packages while any locked skill has none,
-so no skill is silently left out of the distribution. Such a skill remains
-selectable by name and in unfiltered listings for installation.
+contain no reference links. Every distributed skill must declare exactly one
+domain. `render plugins` rejects skills with no domain or multiple domains,
+preventing omissions and duplicate names during bulk installation. Skills
+without a domain remain selectable by name and in unfiltered listings.
 
 `metadata.related-skills` is also an optional list; omit it or use `[]` when
 there are no related skills. Existing comma-separated scalar values remain
@@ -157,7 +155,7 @@ empty list. Non-empty inline lists are not supported. Block scalars such as
 
 The [commit-series skill](skills-src/commit-series/SKILL.md) packages completed
 work into reviewable, dependency-ordered Conventional Commits. It is cataloged
-under the `engineering` and `workflow` domains and the `git-commits` reference
+under the `workflow` domain and the `git-commits` reference
 category, and can be discovered and installed like any other skill:
 
 ```bash
@@ -635,8 +633,7 @@ skills/
 ```
 
 Each `plugin.json` uses the domain as plugin name and the skill set version
-from `skillset.lock` as version. A skill with several domains is included in
-each matching package, so every package works on its own.
+from `skillset.lock` as version. Each skill appears in exactly one package.
 
 The rendered copies differ from the sources in two ways; sources and
 `install skills` are unchanged:
@@ -649,9 +646,9 @@ The rendered copies differ from the sources in two ways; sources and
   the other package may not be installed.
 
 The renderer verifies the lock and every source digest first. It then rejects
-non-portable names or descriptions, skills without a domain, and local links
-that are missing or leave the plugin root. Output is written to a staging
-directory and replaces the output directory only after every package
+non-portable names or descriptions, skills without exactly one domain, and
+local links that are missing or leave the plugin root. Output is written to a
+staging directory and replaces the output directory only after every package
 succeeds. A non-empty output directory that `render plugins` did not create
 is never replaced.
 

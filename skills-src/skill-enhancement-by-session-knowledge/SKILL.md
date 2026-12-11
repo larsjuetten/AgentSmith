@@ -5,7 +5,6 @@ metadata:
   version: "1.0.4"
   domain:
     - documentation
-    - engineering
   reference-categories:
     - git-commits
     - write-markdown
