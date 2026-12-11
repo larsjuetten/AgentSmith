@@ -26,15 +26,11 @@ jobs:
       - run: support/bin/skillset overview --json
       - run: support/bin/skillset validate-links
       - run: support/bin/skillset render plugins
-      - name: Check committed packages
-        run: |
-          git add --intent-to-add --force skills/
-          git diff --exit-code -- skills/
+      - run: tar -cf skill-plugins.tar -C skills .
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: skill-plugins
-          path: skills/
-          include-hidden-files: true
+          path: skill-plugins.tar
           retention-days: 7
           if-no-files-found: error
 
@@ -60,11 +56,10 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
-          persist-credentials: false
-      - name: Publish changed skill set version
+      - name: Check skill set version
+        id: version
         env:
           BEFORE_SHA: ${{ github.event.before }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$BEFORE_SHA" =~ ^0+$ ]]; then
             echo "No previous commit; skipping automatic publication."
@@ -80,11 +75,24 @@ jobs:
             echo "::error::Invalid skill set version: $version"
             exit 1
           fi
-          tag="v$version"
-          gh skill publish --dry-run
-          gh api "repos/$GITHUB_REPOSITORY/git/refs" \
-            -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA" > /dev/null
-          gh release create "$tag" --verify-tag --generate-notes
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: steps.version.outputs.tag != ''
+        with:
+          name: skill-plugins
+          path: ${{ runner.temp }}/skill-plugins
+      - name: Publish validated packages
+        if: steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          mkdir skills
+          tar -xf "$RUNNER_TEMP/skill-plugins/skill-plugins.tar" -C skills
+          gh skill install "$GITHUB_WORKSPACE" software-engineer --from-local --dir "$RUNNER_TEMP/skill-smoke-test"
+          test -f "$RUNNER_TEMP/skill-smoke-test/software-engineer/SKILL.md"
+          test -f "$RUNNER_TEMP/skill-smoke-test/software-engineer/references/clean-code.md"
+          bash support/bin/publish-skills "$TAG"
 
   markdown-lint:
     runs-on: ubuntu-24.04
