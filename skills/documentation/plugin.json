@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "documentation",
+  "version": "7.1.0",
+  "description": "Agent skills for the documentation domain.",
+  "keywords": [
+    "agent-skills",
+    "documentation"
+  ]
+}
