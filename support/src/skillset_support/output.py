@@ -19,8 +19,14 @@ def create_console(*, stderr: bool = False, highlight: bool = False) -> Console:
 def message(text: str, *, style: str = "", stderr: bool = False, end: str = "\n") -> None:
     """Print literal human-readable text without markup, highlighting, or wrapping."""
     console = create_console(stderr=stderr)
+    trailing = text[len(text.rstrip()) :]
     console.print(
-        Text(text, style=style if console.is_terminal and not console.no_color else ""), end=end, soft_wrap=True
+        Text(
+            text[: -len(trailing)] if trailing else text,
+            style=style if console.is_terminal and not console.no_color else "",
+        ),
+        end=f"{trailing}{end}",
+        soft_wrap=True,
     )
 
 

@@ -1,13 +1,13 @@
 """Tests for read-only file previews and optional content and diffs."""
 
 import difflib
+import re
 from functools import partial
 from io import StringIO
 from pathlib import Path
 
 import pytest
 from rich.console import Console
-from rich.text import Text
 from skillset_support.cli import main, run
 from skillset_support.errors import SkillsetError
 from skillset_support.lockfile import load_lock
@@ -221,7 +221,8 @@ def test_diff_colors_preserve_text(tmp_path: Path, monkeypatch: pytest.MonkeyPat
             tofile=str(destination),
         )
     )
-    assert Text.from_ansi(rendered).plain == f"would overwrite file {destination}\n{expected}"
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", rendered)
+    assert plain == f"would overwrite file {destination}\n{expected}"
     if mode == "terminal":
         assert f"\x1b[1m--- {destination}" in rendered
         assert f"\x1b[1m+++ {destination}" in rendered
