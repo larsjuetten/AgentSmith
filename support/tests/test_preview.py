@@ -221,7 +221,10 @@ def test_diff_colors_preserve_text(tmp_path: Path, monkeypatch: pytest.MonkeyPat
             tofile=str(destination),
         )
     )
-    assert Text.from_ansi(rendered).plain == f"would overwrite file {destination}\n{expected}"
+    plain = Text.from_ansi(rendered).plain
+    if rendered.endswith("\n"):
+        plain += "\n"
+    assert plain == f"would overwrite file {destination}\n{expected}"
     if mode == "terminal":
         assert f"\x1b[1m--- {destination}" in rendered
         assert f"\x1b[1m+++ {destination}" in rendered

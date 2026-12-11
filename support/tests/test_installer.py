@@ -71,11 +71,9 @@ def test_engineering_domain_combines_specialties(repo_root: Path) -> None:
     assert [skill.name for skill in selected] == [
         "borg-assimilate",
         "cli-developer",
-        "commit-series",
         "context-usage",
         "devops-engineer",
         "security-reviewer",
-        "skill-enhancement-by-session-knowledge",
         "software-engineer",
         "test-engineer",
     ]
