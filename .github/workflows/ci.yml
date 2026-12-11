@@ -89,9 +89,10 @@ jobs:
         run: |
           mkdir skills
           tar -xf "$RUNNER_TEMP/skill-plugins/skill-plugins.tar" -C skills
-          gh skill install "$GITHUB_WORKSPACE" software-engineer --from-local --dir "$RUNNER_TEMP/skill-smoke-test"
+          gh skill install "$GITHUB_WORKSPACE" --all --from-local --dir "$RUNNER_TEMP/skill-smoke-test"
           test -f "$RUNNER_TEMP/skill-smoke-test/software-engineer/SKILL.md"
           test -f "$RUNNER_TEMP/skill-smoke-test/software-engineer/references/clean-code.md"
+          test -f "$RUNNER_TEMP/skill-smoke-test/commit-series/SKILL.md"
           bash support/bin/publish-skills "$TAG"
 
   markdown-lint:

@@ -117,9 +117,8 @@ Examples:
 
 _RENDER_PLUGINS_EPILOG = f"""\
 Renders one Agent Plugins 1.0 package per domain to <output>/<domain>/, each
-with plugin.json and skills/<name>/. A skill with several domains is included
-in each matching package. Links to skills outside a package become plain text.
-Every locked skill must declare a domain.
+with plugin.json and skills/<name>/. Links to skills outside a package become
+plain text. Every locked skill must declare exactly one domain.
 
 The output directory is replaced as a whole. A non-empty directory is only
 replaced if a previous render created it.

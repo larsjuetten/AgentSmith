@@ -39,13 +39,15 @@ def test_render_defaults_to_repository_skills_directory(source_repo: Path) -> No
 
 
 def test_renders_one_package_per_domain_with_every_skill(repo_root: Path, tmp_path: Path) -> None:
-    """Package each skill into every domain it declares, with a valid manifest per domain."""
+    """Package each skill exactly once, with a valid manifest per domain."""
     lock = load_lock(repo_root / "skillset.lock")
     output = tmp_path / "plugins"
 
     assert _render(repo_root, output) == 0
 
     assert sorted(path.name for path in output.iterdir() if path.is_dir()) == sorted(ALLOWED_DOMAINS)
+    rendered_names = [path.name for path in output.glob("*/skills/*") if path.is_dir()]
+    assert len(rendered_names) == len(set(rendered_names)) == len(lock.skills)
     for domain in ALLOWED_DOMAINS:
         manifest = json.loads((output / domain / "plugin.json").read_text(encoding="utf-8"))
         assert manifest["$schema"] == PLUGIN_SCHEMA
@@ -96,14 +98,9 @@ def test_links_to_skills_outside_a_package_become_text(repo_root: Path, tmp_path
     in_documentation = (output / "documentation/skills/skill-enhancement-by-session-knowledge/SKILL.md").read_text(
         encoding="utf-8"
     )
-    in_engineering = (output / "engineering/skills/skill-enhancement-by-session-knowledge/SKILL.md").read_text(
-        encoding="utf-8"
-    )
-
     assert "[Tech writer skill](../tech-writer/SKILL.md)" in in_documentation
     assert "](../software-engineer/SKILL.md)" not in in_documentation
     assert "- Software engineer skill for validating" in in_documentation
-    assert "[Software engineer skill](../software-engineer/SKILL.md)" in in_engineering
     assert all(broken_package_links(output / domain) == () for domain in ALLOWED_DOMAINS)
 
 
@@ -164,6 +161,16 @@ def test_group_by_domain_rejects_unclassified_skills_and_empty_selection(repo_ro
         group_by_domain(unclassified, [])
     with pytest.raises(SkillsetError, match="no domain packages"):
         group_by_domain(lock, ["^unknown$"])
+
+
+def test_group_by_domain_rejects_multiple_domains_even_when_filtered(repo_root: Path) -> None:
+    """Reject duplicate skill names before selecting individual packages."""
+    lock = load_lock(repo_root / "skillset.lock")
+    skill = dataclasses.replace(lock.skills[0], domains=("documentation", "engineering"))
+    lock = dataclasses.replace(lock, skills=(skill,))
+
+    with pytest.raises(SkillsetError, match=f"skills with multiple domains cannot be packaged: {skill.name}"):
+        group_by_domain(lock, ["^documentation$"])
 
 
 def test_render_fails_on_stale_source(source_repo: Path, tmp_path: Path) -> None:

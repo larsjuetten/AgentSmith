@@ -36,7 +36,7 @@ def test_committed_lock_matches_source_catalog(
     assert [skill.name for skill in lock.skills] == sorted(skill_sources)
     commit_series = next(skill for skill in lock.skills if skill.name == "commit-series")
     assert commit_series.version == skill_sources["commit-series"].scalar("version", metadata=True)
-    assert commit_series.domains == ("engineering", "workflow")
+    assert commit_series.domains == ("workflow",)
     assert commit_series.categories == ("git-commits",)
     assert {reference.name for reference in commit_series.references} == {"conventional-commits.md"}
     assert [profile.name for profile in lock.profiles] == sorted(profile_sources)
@@ -52,7 +52,7 @@ def test_skill_enhancement_skill_is_packaged_outside_profiles(
     skill = next(skill for skill in lock.skills if skill.name == "skill-enhancement-by-session-knowledge")
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
-    assert skill.domains == ("documentation", "engineering")
+    assert skill.domains == ("documentation",)
     assert skill.categories == ("git-commits", "write-markdown")
     assert {source.target for source in skill.files} == {"SKILL.md"}
     assert {reference.target for reference in skill.references} == {
@@ -104,7 +104,7 @@ def test_jira_story_skill_is_packaged_with_markdown_guidance(
     skill = next(skill for skill in lock.skills if skill.name == "manage-jira-stories")
 
     assert skill.version == skill_sources[skill.name].scalar("version", metadata=True)
-    assert skill.domains == ("product-management", "workflow")
+    assert skill.domains == ("product-management",)
     assert skill.categories == ("write-markdown",)
     assert {source.target for source in skill.files} == {"SKILL.md"}
     assert {reference.target for reference in skill.references} == {"references/markdown-style-guide.md"}
