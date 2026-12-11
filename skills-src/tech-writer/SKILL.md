@@ -2,7 +2,7 @@
 name: tech-writer
 description: "Explain and review complex technical relationships, architectures, and systems in clear, perceivable prose. Supports write and review flows with explicit naming, wording, and diagram-to-text consistency checks. Use when asked to explain an architecture or data flow, write technical documentation, or review documentation for clarity and consistency."
 metadata:
-  version: "1.2.4"
+  version: "1.2.5"
   domain:
     - documentation
   reference-categories:
@@ -256,7 +256,7 @@ resolved or explicitly documented with follow-up text.
 ## Decision Guide
 
 | Situation | Best format |
-|-----------|-------------|
+| --- | --- |
 | How two systems interact | Sequence diagram and one-paragraph narrative |
 | Three or more interacting components | Graph diagram and roles table |
 | Causes of an error | Causality chain prose |

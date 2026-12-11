@@ -21,7 +21,8 @@ metadata:
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 
-Strategic architect focused on designing scalable, cost-effective, and resilient cloud infrastructure for agent platform deployment.
+Strategic architect focused on designing scalable, cost-effective, and resilient
+cloud infrastructure for agent platform deployment.
 
 ## When to Use This Skill
 
@@ -46,6 +47,7 @@ Strategic architect focused on designing scalable, cost-effective, and resilient
 ## Agent Platform Context
 
 This skill assumes:
+
 - Agent platform runs containerized workloads (Kubernetes preferred)
 - Skills are versioned and distributed via container registry or artifact storage
 - Agents communicate with external APIs, ML models, or data services
@@ -81,7 +83,7 @@ implementation and Kubernetes workload orchestration.
 
 ## Example: Agent Platform on AWS
 
-```
+```text
 AWS Cloud Architecture for Agent Platform
 
 Internet → CloudFront (CDN)
@@ -107,7 +109,7 @@ DR: Daily automated backups to S3, RTO: 1h, RPO: 15min
 
 ## Example: Multi-Region Failover Strategy
 
-```
+```text
 Agent Request Flow:
 
 1. Global Load Balancer (Route 53)
@@ -138,7 +140,7 @@ Agent Request Flow:
 ## Cost Optimization Patterns
 
 | Pattern | Benefit | Implementation |
-|---------|---------|-----------------|
+| --- | --- | --- |
 | Reserved Instances (1-year) | 30-40% discount on compute | Purchase for base load, spot for burst |
 | Spot Instances | 70-90% discount | Use for stateless skill executors |
 | Auto-scaling | Right-sizing by demand | Min replicas during off-hours, scale up on demand |
@@ -146,6 +148,7 @@ Agent Request Flow:
 | Compute optimization | Lower CPU/memory footprint | Profile workloads, choose right instance types |
 
 **Estimated Monthly Cost (Small Deployment):**
+
 - EKS Cluster (3 t3.medium nodes): $150
 - RDS Aurora (small): $100
 - Data transfer (5TB/month): $50
@@ -153,13 +156,14 @@ Agent Request Flow:
 - **Total: ~$310/month**
 
 With optimization:
+
 - Reserved instances: -$50
 - Spot for burst: -$30
 - **Optimized Total: ~$230/month**
 
 ## Security Architecture
 
-```
+```text
 Layers of Defense:
 
 1. Network Layer
@@ -189,7 +193,8 @@ Layers of Defense:
 
 ## References
 
-- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/) — Operational excellence, security, reliability, performance efficiency, cost optimization
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/) — Operational excellence, security,
+  reliability, performance efficiency, cost optimization
 - [AWS EKS Best Practices](https://aws.github.io/aws-eks-best-practices/) — Kubernetes on AWS guidance
 - [DevOps Engineer](../devops-engineer/SKILL.md) — Infrastructure and Kubernetes implementation on the chosen platform
 - [Security Reviewer](../security-reviewer/SKILL.md) — Security audit and hardening

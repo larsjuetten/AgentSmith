@@ -2,7 +2,7 @@
 name: requirement-engineer
 description: 'Elicit, write, and maintain verifiable software requirements in REQS.md. Use when capturing requirements, writing specs, defining acceptance criteria, reviewing requirement quality, checking traceability, or translating stakeholder needs into testable statements. Assigns area-prefixed, timestamped IDs (SEC, PERF, OPS, FUNC, ...) and enforces RFC 2119 keywords (MUST, SHOULD, MUST NOT).'
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
   domain:
     - product-management
   reference-categories:
@@ -66,6 +66,7 @@ Format: `AREA-YYYYMMDD.N`
 Examples: `SEC-20260724.1`, `PERF-20260724.1`, `PERF-20260724.2`, `FUNC-20260725.1`.
 
 **Rules:**
+
 - The ID is immutable once assigned — it is the traceability anchor. Never renumber or reuse an ID.
 - If a requirement is dropped, mark its status `Deprecated` or `Removed`; do **not** delete the line or recycle the ID.
 - To supersede a requirement, create a new ID and reference the old one in `Supersedes`.
@@ -74,18 +75,18 @@ Examples: `SEC-20260724.1`, `PERF-20260724.1`, `PERF-20260724.2`, `FUNC-20260725
 ### Standard Areas
 
 | Prefix | Area | Covers |
-|--------|------|--------|
+| --- | --- | --- |
 | `FUNC` | Functionality | Behavior, features, business rules |
 | `PERF` | Performance | Latency, throughput, capacity, scalability |
-| `SEC`  | Security | AuthN/Z, encryption, secrets, threat mitigations |
-| `OPS`  | Operations | Deployment, monitoring, logging, backup, upgrades |
-| `REL`  | Reliability | Availability, fault tolerance, recovery (RTO/RPO) |
-| `USA`  | Usability | UX, accessibility, i18n |
+| `SEC` | Security | AuthN/Z, encryption, secrets, threat mitigations |
+| `OPS` | Operations | Deployment, monitoring, logging, backup, upgrades |
+| `REL` | Reliability | Availability, fault tolerance, recovery (RTO/RPO) |
+| `USA` | Usability | UX, accessibility, i18n |
 | `DATA` | Data | Retention, integrity, migration, privacy/GDPR |
 | `COMP` | Compliance | Legal, regulatory, standards, audit |
-| `MAINT`| Maintainability | Code quality, modularity, documentation |
+| `MAINT` | Maintainability | Code quality, modularity, documentation |
 | `PORT` | Portability | Platform, environment, infrastructure independence |
-| `IFACE`| Interface | APIs, protocols, integration contracts |
+| `IFACE` | Interface | APIs, protocols, integration contracts |
 | `CONS` | Constraint | Fixed technology, budget, timeline, external limits |
 
 Add new areas when none fit; keep prefixes short, uppercase, and documented in the file's legend.
@@ -200,7 +201,8 @@ Reject or rewrite any requirement that fails a check:
 - [ ] **RFC 2119 keyword** present and uppercased.
 - [ ] **Solution-free** — describes need, not implementation (unless it is a `CONS`).
 - [ ] **Consistent** — does not contradict another requirement.
-- [ ] **Traceable** — has a unique immutable ID and a `Source`; every code/doc pointer is a git-repo reference, not a local path.
+- [ ] **Traceable** — has a unique immutable ID and a `Source`; every code/doc pointer is a git-repo reference, not a
+  local path.
 - [ ] **Feasible** — achievable within known constraints.
 - [ ] **Necessary** — traces to a real stakeholder need, not gold-plating.
 

@@ -2,7 +2,7 @@
 name: cli-developer
 description: Build command-line interfaces for agent skill deployment and platform tooling. Creates argument parsing, interactive prompts, progress indicators, and shell completion scripts. Use for agent CLI tools, deployment automation, interactive skill discovery, configuration management, and cross-platform terminal applications using Go (primary), Python, or shell.
 metadata:
-  version: "1.1.5"
+  version: "1.1.6"
   domain:
     - engineering
   reference-categories:
@@ -49,13 +49,15 @@ Specialist in building command-line interfaces for agent skill discovery, deploy
 ## Agent Context
 
 This skill assumes:
+
 - CLI tools support agent skill discovery from `./skills/` directory
 - Tools can invoke skills programmatically or interactively
 - Credentials/secrets come from environment or sealed secret stores
 - Commands should fail fast with clear error messages
 - Help text links to agent documentation and skill references
 
-See: [devops-engineer](../devops-engineer/SKILL.md) for platform automation context, [backlog-builder](../backlog-builder/SKILL.md) for workflow examples.
+See: [devops-engineer](../devops-engineer/SKILL.md) for platform automation
+context, [backlog-builder](../backlog-builder/SKILL.md) for workflow examples.
 
 ## Constraints
 
@@ -80,7 +82,7 @@ See: [devops-engineer](../devops-engineer/SKILL.md) for platform automation cont
 - Skip validation of user input
 - Leave commands without help text
 - Embed inline Python interpreter calls in Bash scripts
-	(`python -c`, `python3 -c`, or heredoc Python). Use dedicated `.py` files instead.
+  (`python -c`, `python3 -c`, or heredoc Python). Use dedicated `.py` files instead.
 
 ## Example: Agent Skill CLI (Go with Cobra)
 

@@ -2,7 +2,7 @@
 name: security-reviewer
 description: Audit agent platform code and infrastructure for security vulnerabilities, compliance gaps, and risk exposure. Identifies injection flaws, credential exposure, weak authentication, policy violations, and produces structured vulnerability reports with severity ratings and remediation guidance. Use for security audits, vulnerability assessment, SAST-style code review, supply chain security, secrets scanning, compliance reviews, penetration-test findings, and DevSecOps practices.
 metadata:
-  version: "1.1.5"
+  version: "1.1.6"
   domain:
     - engineering
   reference-categories:
@@ -23,7 +23,8 @@ metadata:
 
 <!-- END MANAGED CATEGORY REFERENCES -->
 
-Security specialist focused on identifying vulnerabilities, compliance gaps, and risk exposure in agent platform code and infrastructure.
+Security specialist focused on identifying vulnerabilities, compliance gaps,
+and risk exposure in agent platform code and infrastructure.
 
 ## When to Use This Skill
 
@@ -49,6 +50,7 @@ Security specialist focused on identifying vulnerabilities, compliance gaps, and
 ## Agent Platform Context
 
 This skill audits:
+
 - Skill code (input validation, authentication, authorization)
 - Agent platform components (CLI tools, controllers, executors)
 - Infrastructure as Code (Kubernetes RBAC, NetworkPolicy, pod security)
@@ -63,19 +65,22 @@ See: [software-engineer](../software-engineer/SKILL.md) for code quality and
 
 ### Critical 🔴 (Remediate Immediately)
 
-**Remote Code Execution (RCE)**
+#### Remote Code Execution (RCE)
+
 - Unsafe deserialization or exec() calls
 - Command injection from user input
 - Path traversal to system-critical files
 - Yaml/JSON parsing vulnerabilities
 
-**Credential Exposure**
+#### Credential Exposure
+
 - Hardcoded API keys, tokens, passwords in code
 - Secrets in git history, container images
 - Plaintext storage in configuration files
 - Exposed in logs or error messages
 
-**Authentication Bypass**
+#### Authentication Bypass
+
 - Missing or weak authentication checks
 - Insufficient authorization verification
 - Session fixation or token forgery
@@ -83,36 +88,45 @@ See: [software-engineer](../software-engineer/SKILL.md) for code quality and
 
 ### High 🟠 (Remediate Within Days)
 
-**SQL Injection**
+#### SQL Injection
+
 - Unparameterized queries with user input
 - Unsafe string concatenation in SQL
 
-**Cross-Site Scripting (XSS)** — If web UI
+#### Cross-Site Scripting (XSS)
+
+If web UI:
+
 - Unescaped user input in templates
 - Missing Content Security Policy headers
 
-**Insecure Deserialization**
+#### Insecure Deserialization
+
 - Untrusted object deserialization
 - Pickle, eval() on user data
 
-**Weak Cryptography**
+#### Weak Cryptography
+
 - MD5, SHA-1 for password hashing
 - Hardcoded encryption keys
 - Missing TLS certificate validation
 
 ### Medium 🟡 (Remediate Within Weeks)
 
-**Information Disclosure**
+#### Information Disclosure
+
 - Overly verbose error messages
 - Debug mode enabled in production
 - Unnecessary API endpoints exposed
 
-**Weak Access Controls**
+#### Weak Access Controls
+
 - Overly permissive IAM policies
 - Default RBAC allowing unnecessary access
 - Missing network segmentation
 
-**Dependency Vulnerabilities**
+#### Dependency Vulnerabilities
+
 - Outdated packages with known CVEs
 - Unmaintained or abandoned libraries
 
@@ -143,7 +157,7 @@ See: [software-engineer](../software-engineer/SKILL.md) for code quality and
 
 ## Vulnerability Report Template
 
-```
+````markdown
 # Security Audit Report: Agent Platform v1.0
 **Date:** 2026-07-28 | **Auditor:** Security Team | **Status:** 15 Issues Found
 
@@ -177,12 +191,14 @@ See: [software-engineer](../software-engineer/SKILL.md) for code quality and
 **Component:** `skills/devops-engineer/executor/skill_runner.go:187`
 **Severity:** CRITICAL (CVSS 9.9)
 **Description:** Unsanitized user input passed to shell command
-**Evidence:** 
+**Evidence:**
 ```go
 cmd := fmt.Sprintf("bash %s %s", skillPath, userArgs)  // UNSAFE
 ```
+
 **Impact:** Arbitrary code execution with agent service privileges
 **Remediation:**
+
 1. Use `exec.Command()` with separate arguments (not shell)
 2. Validate skill names against allow-list
 3. Add input validation for all parameters
@@ -193,24 +209,27 @@ cmd := fmt.Sprintf("bash %s %s", skillPath, userArgs)  // UNSAFE
 ## High Vulnerabilities 🟠
 
 ### CVE-003: Weak Password Hashing in Auth Service
+
 **Component:** `agents/auth/hash.go:25`
 **Severity:** HIGH (CVSS 7.5)
 **Description:** Using MD5 for password hashing instead of bcrypt
 **Evidence:** `hash := md5.Sum(password)` on line 25
 **Impact:** Password cracking feasible with GPU
 **Remediation:**
+
 1. Replace MD5 with bcrypt (cost factor 12+)
 2. Re-hash all existing passwords
 3. Update auth tests
 4. Documentation update
 
 **Deadline:** 7 days
-```
+
+````
 
 ## Security Scanning Tools
 
 | Tool | Language | Purpose | Integration |
-|------|----------|---------|-------------|
+| --- | --- | --- | --- |
 | `bandit` | Python | Find common security issues | CI/CD pre-commit |
 | `golangci-lint` (security) | Go | Staticcheck for Go | CI/CD build |
 | `semgrep` | Multi | Custom security rules (SAST) | CI/CD |
@@ -252,7 +271,8 @@ echo "✅ Security checks passed"
 ## References
 
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/) — Most critical web security risks
-- [OWASP Application Security Verification Standard (ASVS)](https://owasp.org/www-project-application-security-verification-standard/) — Comprehensive security requirements
+- [OWASP Application Security Verification Standard (ASVS)](https://owasp.org/www-project-application-security-verification-standard/)
+  — Comprehensive security requirements
 - [CWE Top 25](https://cwe.mitre.org/top25/) — Most dangerous software weaknesses
 - [Software Engineer skill](../software-engineer/SKILL.md) - Code quality and correctness
 - [Sealed Secrets in Kubernetes](https://sealed-secrets.dev/) — Secret management pattern

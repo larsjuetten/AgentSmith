@@ -780,7 +780,7 @@ used. No template is copied into the target project.
 Templates receive this context:
 
 | Field | Value |
-|-------|-------|
+| --- | --- |
 | `document_title` | `Agent Instructions` |
 | `skillset_version` | Locked release version |
 | `profiles` | Ordered dictionaries with `name`, `version`, `title`, and prepared `body` |

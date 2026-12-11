@@ -91,7 +91,7 @@ within this request only. If repository identity is missing, conflicting or
 ambiguous, ask rather than guessing. For multiple repositories, confirm the
 mapping and prefix choice for each repository instead of using one globally.
 
-Apply the approved `[identifier] ` prefix exactly once to every agreed Story
+Apply the approved `[identifier]` prefix followed by one space exactly once to every agreed Story
 title. Preserve an already matching prefix. If a source or existing Story has
 a different prefix, show the proposed title and resolve the conflict before
 writing. On updates, include any prefix addition, replacement or removal in the

@@ -104,7 +104,7 @@
       ],
       "files": [
         {
-          "digest": "343530a0614f2dedcefaffde879e8bfb32f660f5447c907568c8ebcddea66e7a",
+          "digest": "9e33b8d93afaf85ef82822ff1570d6728dd5d3e5136303b4c9a4ede08ff00fe8",
           "source": "skills-src/backlog-builder/SKILL.md",
           "target": "SKILL.md"
         }
@@ -115,7 +115,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
+          "digest": "f490cf1dd94a0766d8e6f303a953f7771b46a531d2226028c5bf107e46ab3207",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -133,7 +133,7 @@
         }
       ],
       "source": "skills-src/backlog-builder/SKILL.md",
-      "version": "1.1.3"
+      "version": "1.1.4"
     },
     {
       "categories": [
@@ -180,7 +180,7 @@
       ],
       "files": [
         {
-          "digest": "975a8cd7201169786a442c6ec18124bf2dfbe7e037fe236553bb9a65da437f48",
+          "digest": "bced4a9e947560f100f32d516f39d63c838b0d76486ef3a918bbf5a9f539f4a3",
           "source": "skills-src/cli-developer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -192,7 +192,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "7ddf6097272b127070c30c0e2324de70c9920fc73bbdc77da1d7c33975dd9597",
+          "digest": "b4eeac8b493d10b4b29e2a6f04de1095284ad4b005d8b9d672450cd7c006d9a2",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -211,7 +211,7 @@
           "categories": [
             "coding-golang"
           ],
-          "digest": "ac5510c89bc8cd41384e1754a7a4016c6f832bf55f34596a73570f9eb822753a",
+          "digest": "4d4a240c2734c6c9da9f043e4fa1625d97f8af0b04040e6a8ac065c7329be358",
           "name": "golang.md",
           "source": "references-src/languages/golang.md",
           "target": "references/golang.md"
@@ -229,14 +229,14 @@
           "categories": [
             "coding-shell-scripts"
           ],
-          "digest": "8c95acd2647460adff9742eb5c309561072179b8544fa5dd30a001715c3e8e74",
+          "digest": "78fa5243cb323dcfacfa7f2b6fe44644cba85d56ffd9151bf7ae0e631bb8a154",
           "name": "shell.md",
           "source": "references-src/languages/shell.md",
           "target": "references/shell.md"
         }
       ],
       "source": "skills-src/cli-developer/SKILL.md",
-      "version": "1.1.5"
+      "version": "1.1.6"
     },
     {
       "categories": [
@@ -249,7 +249,7 @@
       ],
       "files": [
         {
-          "digest": "20291524c17bd8285c760728a846ba5c33f3818f8d53b3788dc23428b7320fa8",
+          "digest": "f85f7d38b6aa0eb15fe36c24b023bf2c169e0da02c5e1afd7d13de819643fccd",
           "source": "skills-src/cloud-architect/SKILL.md",
           "target": "SKILL.md"
         }
@@ -282,7 +282,7 @@
       ],
       "files": [
         {
-          "digest": "3ca6e82e7bdbba4db93bad7b3a2b377ba23f5668544a80c046497ac5d6b2b8d8",
+          "digest": "9b0476425a250dd9abe273f6f832458c7ec3a993305d8b5b4156af74a4fecf5f",
           "source": "skills-src/commit-series/SKILL.md",
           "target": "SKILL.md"
         }
@@ -293,14 +293,14 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
+          "digest": "f490cf1dd94a0766d8e6f303a953f7771b46a531d2226028c5bf107e46ab3207",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
         }
       ],
       "source": "skills-src/commit-series/SKILL.md",
-      "version": "1.0.4"
+      "version": "1.0.5"
     },
     {
       "categories": [],
@@ -373,7 +373,7 @@
       ],
       "files": [
         {
-          "digest": "9e36e9bb2fa0870eb384cff510fa4b9fbda87d442c972d0caf9554199947f2f9",
+          "digest": "3eb3a2dbce977fa30a9d7e4e47facca31f570e92d5d1c7f23a2d50129200ad96",
           "source": "skills-src/create-gitlab-merge-request-discussion/SKILL.md",
           "target": "SKILL.md"
         }
@@ -385,7 +385,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "7ddf6097272b127070c30c0e2324de70c9920fc73bbdc77da1d7c33975dd9597",
+          "digest": "b4eeac8b493d10b4b29e2a6f04de1095284ad4b005d8b9d672450cd7c006d9a2",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -404,14 +404,14 @@
           "categories": [
             "review-merge-requests"
           ],
-          "digest": "db992dedeabe8adfd5c079ad167e46e5e6d42660cdd84740a611c5515d8f8536",
+          "digest": "8d5871ea9057c8befb305fcc094e0e730d639e4dbe01e1f0b176174635482ee4",
           "name": "merge-request-guidelines.md",
           "source": "references-src/review/merge-request-guidelines.md",
           "target": "references/merge-request-guidelines.md"
         }
       ],
       "source": "skills-src/create-gitlab-merge-request-discussion/SKILL.md",
-      "version": "1.0.5"
+      "version": "1.0.6"
     },
     {
       "categories": [
@@ -429,7 +429,7 @@
       ],
       "files": [
         {
-          "digest": "95fd151693141d52626ea118e0b98dcb20cabfc92eec645e1eef3da35ad8d3e1",
+          "digest": "2644865c149e12b785c0e4b74a8b4bebad8730ed0ab46d3f97759ff14239ab55",
           "source": "skills-src/devops-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -441,7 +441,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "7ddf6097272b127070c30c0e2324de70c9920fc73bbdc77da1d7c33975dd9597",
+          "digest": "b4eeac8b493d10b4b29e2a6f04de1095284ad4b005d8b9d672450cd7c006d9a2",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -460,7 +460,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
+          "digest": "f490cf1dd94a0766d8e6f303a953f7771b46a531d2226028c5bf107e46ab3207",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -469,7 +469,7 @@
           "categories": [
             "coding-golang"
           ],
-          "digest": "ac5510c89bc8cd41384e1754a7a4016c6f832bf55f34596a73570f9eb822753a",
+          "digest": "4d4a240c2734c6c9da9f043e4fa1625d97f8af0b04040e6a8ac065c7329be358",
           "name": "golang.md",
           "source": "references-src/languages/golang.md",
           "target": "references/golang.md"
@@ -498,14 +498,14 @@
           "categories": [
             "coding-shell-scripts"
           ],
-          "digest": "8c95acd2647460adff9742eb5c309561072179b8544fa5dd30a001715c3e8e74",
+          "digest": "78fa5243cb323dcfacfa7f2b6fe44644cba85d56ffd9151bf7ae0e631bb8a154",
           "name": "shell.md",
           "source": "references-src/languages/shell.md",
           "target": "references/shell.md"
         }
       ],
       "source": "skills-src/devops-engineer/SKILL.md",
-      "version": "1.2.5"
+      "version": "1.2.6"
     },
     {
       "categories": [
@@ -518,7 +518,7 @@
       ],
       "files": [
         {
-          "digest": "1434e0d7114480648a18c3d06ef6e5755c07ca6179e017862f0ef3775a1bdc97",
+          "digest": "e6afe8774dbbca9e7fef3c159d5bed68b915fd9bff249d4adf9ebc1be88f6850",
           "source": "skills-src/manage-jira-stories/SKILL.md",
           "target": "SKILL.md"
         }
@@ -552,7 +552,7 @@
       ],
       "files": [
         {
-          "digest": "674c630dc390c8a04bc686acdf507ddf2a3d5bf4531d390f8178443cb226685e",
+          "digest": "45eee3968c27238dad74105262afe851323c8f654a3c4e3af0bcd233f4823a11",
           "source": "skills-src/requirement-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -564,7 +564,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "7ddf6097272b127070c30c0e2324de70c9920fc73bbdc77da1d7c33975dd9597",
+          "digest": "b4eeac8b493d10b4b29e2a6f04de1095284ad4b005d8b9d672450cd7c006d9a2",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -583,7 +583,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
+          "digest": "f490cf1dd94a0766d8e6f303a953f7771b46a531d2226028c5bf107e46ab3207",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -601,7 +601,7 @@
         }
       ],
       "source": "skills-src/requirement-engineer/SKILL.md",
-      "version": "1.1.3"
+      "version": "1.1.4"
     },
     {
       "categories": [
@@ -613,7 +613,7 @@
       ],
       "files": [
         {
-          "digest": "5ef8637cafbb0dd326cf6c1d085011374b96d777999f7c4f8a572e8dd82a4c88",
+          "digest": "d09c3a805b0f8e056801a19875e9031936afbf8416deb654e4f8e3091cd1d849",
           "source": "skills-src/resolve-gitlab-merge-request-discussion/SKILL.md",
           "target": "SKILL.md"
         }
@@ -624,14 +624,14 @@
           "categories": [
             "review-merge-requests"
           ],
-          "digest": "db992dedeabe8adfd5c079ad167e46e5e6d42660cdd84740a611c5515d8f8536",
+          "digest": "8d5871ea9057c8befb305fcc094e0e730d639e4dbe01e1f0b176174635482ee4",
           "name": "merge-request-guidelines.md",
           "source": "references-src/review/merge-request-guidelines.md",
           "target": "references/merge-request-guidelines.md"
         }
       ],
       "source": "skills-src/resolve-gitlab-merge-request-discussion/SKILL.md",
-      "version": "1.0.5"
+      "version": "1.0.6"
     },
     {
       "categories": [
@@ -645,7 +645,7 @@
       ],
       "files": [
         {
-          "digest": "9132b7b1f5098d826765777d4ef3d5b3a1539320f9571491858c3ac3d7096201",
+          "digest": "c49f3f3858b085d15137a23807b3098b06101eb9b284e017d479f6705199bd64",
           "source": "skills-src/security-reviewer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -657,7 +657,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "7ddf6097272b127070c30c0e2324de70c9920fc73bbdc77da1d7c33975dd9597",
+          "digest": "b4eeac8b493d10b4b29e2a6f04de1095284ad4b005d8b9d672450cd7c006d9a2",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -676,7 +676,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
+          "digest": "f490cf1dd94a0766d8e6f303a953f7771b46a531d2226028c5bf107e46ab3207",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -694,7 +694,7 @@
         }
       ],
       "source": "skills-src/security-reviewer/SKILL.md",
-      "version": "1.1.5"
+      "version": "1.1.6"
     },
     {
       "categories": [
@@ -708,7 +708,7 @@
       ],
       "files": [
         {
-          "digest": "dedc5d7105ffe07222655110e1230509fd51fc0830b0924a1fb4511095c11d0a",
+          "digest": "ddcba939030d570d8a6b85174b7b366d92a02812d9e166978f80cda809cc9e0a",
           "source": "skills-src/skill-enhancement-by-session-knowledge/SKILL.md",
           "target": "SKILL.md"
         }
@@ -719,7 +719,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
+          "digest": "f490cf1dd94a0766d8e6f303a953f7771b46a531d2226028c5bf107e46ab3207",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -737,7 +737,7 @@
         }
       ],
       "source": "skills-src/skill-enhancement-by-session-knowledge/SKILL.md",
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "categories": [
@@ -755,7 +755,7 @@
       ],
       "files": [
         {
-          "digest": "7978c994b25e8154fc885aa7c368770c197de91a583043af9aaf2290d28f7a5f",
+          "digest": "ff42f5ce25486e77677f2ed5ff01531db314e3943ef9fe9e203c0f787de74d09",
           "source": "skills-src/software-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -767,7 +767,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "7ddf6097272b127070c30c0e2324de70c9920fc73bbdc77da1d7c33975dd9597",
+          "digest": "b4eeac8b493d10b4b29e2a6f04de1095284ad4b005d8b9d672450cd7c006d9a2",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -786,7 +786,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
+          "digest": "f490cf1dd94a0766d8e6f303a953f7771b46a531d2226028c5bf107e46ab3207",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -795,7 +795,7 @@
           "categories": [
             "coding-golang"
           ],
-          "digest": "ac5510c89bc8cd41384e1754a7a4016c6f832bf55f34596a73570f9eb822753a",
+          "digest": "4d4a240c2734c6c9da9f043e4fa1625d97f8af0b04040e6a8ac065c7329be358",
           "name": "golang.md",
           "source": "references-src/languages/golang.md",
           "target": "references/golang.md"
@@ -824,14 +824,14 @@
           "categories": [
             "coding-shell-scripts"
           ],
-          "digest": "8c95acd2647460adff9742eb5c309561072179b8544fa5dd30a001715c3e8e74",
+          "digest": "78fa5243cb323dcfacfa7f2b6fe44644cba85d56ffd9151bf7ae0e631bb8a154",
           "name": "shell.md",
           "source": "references-src/languages/shell.md",
           "target": "references/shell.md"
         }
       ],
       "source": "skills-src/software-engineer/SKILL.md",
-      "version": "1.0.6"
+      "version": "1.0.7"
     },
     {
       "categories": [
@@ -847,7 +847,7 @@
       ],
       "files": [
         {
-          "digest": "2302a33d4a021d27fa426291efbcee7c9f04998428b7809078ff9a66b709bd5d",
+          "digest": "cab8485bd29b1ee879f1ff5023a363eb88532262d41faf24f34983bcaaa4aa3a",
           "source": "skills-src/tech-writer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -859,7 +859,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "7ddf6097272b127070c30c0e2324de70c9920fc73bbdc77da1d7c33975dd9597",
+          "digest": "b4eeac8b493d10b4b29e2a6f04de1095284ad4b005d8b9d672450cd7c006d9a2",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -878,7 +878,7 @@
           "categories": [
             "git-commits"
           ],
-          "digest": "77a1338094b9178db2dcf36e7b6ecee13954f97ff62ec183363ef6c18c038857",
+          "digest": "f490cf1dd94a0766d8e6f303a953f7771b46a531d2226028c5bf107e46ab3207",
           "name": "conventional-commits.md",
           "source": "references-src/general/conventional-commits.md",
           "target": "references/conventional-commits.md"
@@ -898,14 +898,14 @@
           "categories": [
             "review-merge-requests"
           ],
-          "digest": "db992dedeabe8adfd5c079ad167e46e5e6d42660cdd84740a611c5515d8f8536",
+          "digest": "8d5871ea9057c8befb305fcc094e0e730d639e4dbe01e1f0b176174635482ee4",
           "name": "merge-request-guidelines.md",
           "source": "references-src/review/merge-request-guidelines.md",
           "target": "references/merge-request-guidelines.md"
         }
       ],
       "source": "skills-src/tech-writer/SKILL.md",
-      "version": "1.2.4"
+      "version": "1.2.5"
     },
     {
       "categories": [],
@@ -942,7 +942,7 @@
       ],
       "files": [
         {
-          "digest": "f99a8e75fde135d5454c4d188ad855f2237de43a70ad49e154d52e48c1539cb4",
+          "digest": "8af2ce5dce84190e2a34aac7f2c295192d8c54bff247c3bf32feb8784e4c4493",
           "source": "skills-src/test-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -954,7 +954,7 @@
             "code-reviews",
             "coding-clean-code"
           ],
-          "digest": "7ddf6097272b127070c30c0e2324de70c9920fc73bbdc77da1d7c33975dd9597",
+          "digest": "b4eeac8b493d10b4b29e2a6f04de1095284ad4b005d8b9d672450cd7c006d9a2",
           "name": "clean-code.md",
           "source": "references-src/general/clean-code.md",
           "target": "references/clean-code.md"
@@ -973,7 +973,7 @@
           "categories": [
             "coding-golang"
           ],
-          "digest": "ac5510c89bc8cd41384e1754a7a4016c6f832bf55f34596a73570f9eb822753a",
+          "digest": "4d4a240c2734c6c9da9f043e4fa1625d97f8af0b04040e6a8ac065c7329be358",
           "name": "golang.md",
           "source": "references-src/languages/golang.md",
           "target": "references/golang.md"
@@ -989,8 +989,8 @@
         }
       ],
       "source": "skills-src/test-engineer/SKILL.md",
-      "version": "1.2.2"
+      "version": "1.2.3"
     }
   ],
-  "skillsetVersion": "6.0.0"
+  "skillsetVersion": "6.0.1"
 }
