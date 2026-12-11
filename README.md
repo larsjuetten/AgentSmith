@@ -40,6 +40,7 @@ hashes used by overview and installation commands.
 
 ```text
 .github/prompts/              Repository-local maintenance workflows
+.github/workflows/            GitHub Actions validation
 profiles-src/<name>/PROFILE.md Installable AGENTS.md profiles
 profiles-src/<name>/AGENTS.md.j2 Optional profile template override
 references-src/               Shared guidance classified by category
@@ -50,7 +51,7 @@ support/src/skillset_support/templates/AGENTS.md.j2 Shared document template
 support/tests/                Pytest behavior and unit tests
 skillset.lock                 Committed release snapshot
 skills-src/<name>/SKILL.md    Source skill definitions
-skills/                       Rendered domain plugin packages; not committed
+skills/                       Committed rendered domain plugin packages
 ```
 
 Installed skills use this layout:
@@ -589,7 +590,8 @@ support/bin/skillset render plugins
 support/bin/skillset render plugins --domain '^engineering$' --output /tmp/plugins
 ```
 
-The default output is `skills/`, which is ignored by Git:
+The default output is `skills/`. Existing packages are tracked, but the
+directory is ignored to prevent accidental additions:
 
 ```text
 skills/
@@ -626,10 +628,23 @@ directory and replaces the output directory only after every package
 succeeds. A non-empty output directory that `render plugins` did not create
 is never replaced.
 
-To publish, commit the contents of `skills/` to the root of a GitHub
-repository and run `gh skill publish --dry-run` and then
-`gh skill publish --tag vX.Y.Z` there. A release covers the whole repository,
-so all domain packages share the release tag.
+Keep the rendered packages in this repository alongside their sources and
+lock file. After updating the sources and lock, render and review the packages;
+use `git add -f skills/` to include new files. GitHub Actions checks that
+the committed packages match a fresh render.
+
+After a push to `main` changes `skillsetVersion`, GitHub Actions publishes the
+reviewed commit once validation and tests pass. It runs
+`gh skill publish --dry-run`, creates the matching `vX.Y.Z` tag at that exact
+commit, and creates a GitHub release. The publish job needs the repository's
+workflow token to have contents write access and to be allowed by tag rules.
+
+The explicit tag creation pins the release to the validated commit even if
+`main` advances while CI runs. An existing tag is never overwritten. If tag
+creation succeeds but release creation fails, verify the tag points to the
+intended commit, then complete the release manually with
+`gh release create vX.Y.Z --verify-tag --generate-notes`.
+A release covers the whole repository, so all domain packages share the tag.
 
 ## Profiles
 
@@ -875,8 +890,9 @@ support/bin/skillset validate-links
 support/bin/skillset render plugins
 ```
 
-GitLab CI runs the same checks and keeps the rendered `skills/` as a
-job artifact. It also runs `markdownlint` as a non-blocking
+GitLab CI and GitHub Actions run the same checks and keep the rendered
+`skills/` as a job artifact for one week. GitHub Actions also checks that the
+committed packages match the render. Both run `markdownlint` as a non-blocking
 job with the rules in `.markdownlint.yaml`. The Markdown sources currently have
 246 findings in 15 of 29 files, so the job reports them and does not fail the
 pipeline. To reproduce it locally, install `markdownlint-cli` and run:
@@ -895,4 +911,5 @@ Change skills and reference files through the `/manage-skillset` workflow
 described in [Maintaining The Skill Set](#maintaining-the-skill-set). Before
 you open a merge request, run the complete validation suite from
 [Development And Validation](#development-and-validation) and commit the
-regenerated `skillset.lock` together with the source changes.
+regenerated `skillset.lock` and rendered packages together with the source
+changes.
