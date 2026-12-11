@@ -39,6 +39,7 @@ ALLOWED_DOMAINS = (
     "documentation",
     "engineering",
     "product-management",
+    "workflow",
     "workflow-gitlab",
     "workflow-jira",
 )

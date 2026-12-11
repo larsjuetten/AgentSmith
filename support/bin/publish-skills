@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+IFS=$'\n\t'
+
+tag=${1:?release tag is required}
+: "${GITHUB_SHA:?GITHUB_SHA is required}"
+: "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
+
+if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "Invalid release tag: $tag" >&2
+  exit 1
+fi
+if [[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]] ||
+  ! git diff --quiet || ! git diff --cached --quiet; then
+  echo "Release checkout must be clean and match the validated source commit." >&2
+  exit 1
+fi
+if [[ ! -f skills/.skillset-render ]]; then
+  echo "The validated skill packages are missing." >&2
+  exit 1
+fi
+
+gh skill publish --dry-run
+git add --force -- skills/
+git -c user.name='github-actions[bot]' \
+  -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+  commit -m "build(skills): render packages for $tag"
+release_commit=$(git rev-parse HEAD)
+
+remote_tag=$(git ls-remote --refs origin "refs/tags/$tag")
+if [[ -n "$remote_tag" ]]; then
+  git fetch --no-tags origin "refs/tags/$tag"
+  existing_commit=$(git rev-parse 'FETCH_HEAD^{commit}')
+  existing_parent=$(git show -s --format=%P "$existing_commit")
+  if [[ "$existing_parent" != "$GITHUB_SHA" ]] ||
+    [[ "$(git rev-parse "$existing_commit^{tree}")" != "$(git rev-parse "$release_commit^{tree}")" ]]; then
+    echo "Tag $tag already points to a different release commit." >&2
+    exit 1
+  fi
+else
+  git push origin "$release_commit:refs/tags/$tag"
+fi
+
+published_tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+  --jq '.[] | select(.draft == false) | .tag_name')
+if grep -Fxq -- "$tag" <<< "$published_tags"; then
+  echo "Release $tag already exists."
+else
+  gh release create "$tag" --verify-tag --generate-notes
+fi

@@ -30,7 +30,7 @@ generated release snapshot.
      `related-skills` scalars remain supported.
    - Use only the supported reference categories listed in `README.md`.
    - Use only the supported domains: `architecture`, `documentation`,
-     `engineering`, `product-management`, `workflow-gitlab`, and
+     `engineering`, `product-management`, `workflow`, `workflow-gitlab`, and
      `workflow-jira`. Engineering specialties, including quality-engineering,
      are not separate domains. Give every skill at least one domain; domains
      define the plugin packages.

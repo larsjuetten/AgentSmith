@@ -14,6 +14,7 @@ hashes used by overview and installation commands.
 - [Commit-Series Workflow](#commit-series-workflow)
 - [Skill Assimilation](#skill-assimilation)
 - [Jira Story Management](#jira-story-management)
+- [GitHub Pull Request Creation](#github-pull-request-creation)
 - [GitLab Merge Request Review](#gitlab-merge-request-review)
 - [Skill Enhancement From Session Knowledge](#skill-enhancement-from-session-knowledge)
 - [Terse Communication](#terse-communication)
@@ -40,6 +41,7 @@ hashes used by overview and installation commands.
 
 ```text
 .github/prompts/              Repository-local maintenance workflows
+.github/workflows/            GitHub Actions validation
 profiles-src/<name>/PROFILE.md Installable AGENTS.md profiles
 profiles-src/<name>/AGENTS.md.j2 Optional profile template override
 references-src/               Shared guidance classified by category
@@ -50,7 +52,7 @@ support/src/skillset_support/templates/AGENTS.md.j2 Shared document template
 support/tests/                Pytest behavior and unit tests
 skillset.lock                 Committed release snapshot
 skills-src/<name>/SKILL.md    Source skill definitions
-skills/                       Rendered domain plugin packages; not committed
+skills/                       Locally rendered domain plugin packages; ignored
 ```
 
 Installed skills use this layout:
@@ -83,13 +85,15 @@ The skill set uses two classifications:
   select reference categories to include that guidance.
 - A **domain** names the subject area a skill works in. Only skills declare
   domains. The supported domains are `architecture`, `documentation`,
-  `engineering`, `product-management`, `workflow-gitlab`, and `workflow-jira`.
+  `engineering`, `product-management`, `workflow`, `workflow-gitlab`, and
+  `workflow-jira`.
 
 Engineering combines software, DevOps, security, testing, and
 quality-engineering. These specialties are not separate domain values.
 Cloud architecture belongs to `architecture`, while infrastructure
 implementation belongs to `engineering`.
 
+The GitHub pull request creation skill belongs to `workflow`.
 The GitLab merge request discussion skills belong to `workflow-gitlab`.
 The Jira story management skill belongs to both `workflow-jira` and
 `product-management`.
@@ -207,6 +211,32 @@ identifies Q&A-only sources and reports partial or failed outcomes.
 support/bin/skillset overview skills --name '^manage-jira-stories$'
 support/bin/skillset install skills --name '^manage-jira-stories$'
 ```
+
+## GitHub Pull Request Creation
+
+The [create-github-pull-request skill](skills-src/create-github-pull-request/SKILL.md)
+uses `gh` to create a pull request from a reviewed branch. It checks for an
+existing pull request and verifies the result. Pushing a branch requires
+separate approval; a draft is created only when requested.
+
+```text
+Create a GitHub pull request for this branch against main.
+```
+
+```bash
+support/bin/skillset overview skills --name '^create-github-pull-request$'
+support/bin/skillset install skills --name '^create-github-pull-request$'
+```
+
+To install a freshly rendered copy with `gh`, run from the repository root:
+
+```bash
+support/bin/skillset render plugins
+gh skill install . create-github-pull-request --from-local --scope user
+```
+
+Add `--force` to replace an existing installation. Rendering replaces the
+previously generated contents of `skills/`.
 
 ## GitLab Merge Request Review
 
@@ -601,6 +631,7 @@ skills/
 ├── documentation/
 ├── engineering/
 ├── product-management/
+├── workflow/
 ├── workflow-gitlab/
 └── workflow-jira/
 ```
@@ -626,10 +657,27 @@ directory and replaces the output directory only after every package
 succeeds. A non-empty output directory that `render plugins` did not create
 is never replaced.
 
-To publish, commit the contents of `skills/` to the root of a GitHub
-repository and run `gh skill publish --dry-run` and then
-`gh skill publish --tag vX.Y.Z` there. A release covers the whole repository,
-so all domain packages share the release tag.
+The sources and lock file are committed; the rendered packages are not.
+You can still render and inspect them locally using the commands above.
+GitHub Actions also renders them during validation and stores the result as a
+job artifact.
+
+After a push to `main` changes `skillsetVersion`, GitHub Actions publishes the
+reviewed commit once validation and tests pass. It validates the packages,
+creates a release-only commit containing the rendered artifact, tags that
+commit `vX.Y.Z`, and creates a GitHub release. The release commit's parent is
+the tested source commit; it is not added to `main`. The publish job needs
+contents write access and permission to create tags under repository rules.
+The first release under this workflow requires a version-changing merge.
+The default branch never contains rendered packages, so consumers that read
+only that branch must use another distribution mechanism. For named skills,
+`gh skill install` resolves the latest release before the default branch.
+
+An existing tag is never overwritten. A rerun resumes publication only if the
+tag points to a release commit with the same parent and package tree; otherwise
+the job fails. If a release must be withdrawn, follow the repository's release
+and tag protection policy rather than moving its tag. A release covers the
+whole repository, so all domain packages share the tag.
 
 ## Profiles
 
@@ -875,8 +923,9 @@ support/bin/skillset validate-links
 support/bin/skillset render plugins
 ```
 
-GitLab CI runs the same checks and keeps the rendered `skills/` as a
-job artifact. It also runs `markdownlint` as a non-blocking
+GitLab CI and GitHub Actions run the same checks and keep the rendered
+`skills/` as a job artifact for one week. GitHub Actions uses its validated
+artifact for releases. Both run `markdownlint` as a non-blocking
 job with the rules in `.markdownlint.yaml`. The Markdown sources currently have
 246 findings in 15 of 29 files, so the job reports them and does not fail the
 pipeline. To reproduce it locally, install `markdownlint-cli` and run:

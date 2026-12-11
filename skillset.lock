@@ -331,6 +331,38 @@
     },
     {
       "categories": [
+        "write-markdown"
+      ],
+      "description": "Create a GitHub pull request with gh from a reviewed branch. Use when asked to open or create a GitHub pull request, including a draft.",
+      "domains": [
+        "workflow"
+      ],
+      "files": [
+        {
+          "digest": "9f02edc3c5172787517607ad5ef69171beb62d2af135f8631fe11a641079cdd8",
+          "source": "skills-src/create-github-pull-request/SKILL.md",
+          "target": "SKILL.md"
+        }
+      ],
+      "name": "create-github-pull-request",
+      "references": [
+        {
+          "categories": [
+            "review-technical-documentation",
+            "write-markdown",
+            "write-technical-documentation"
+          ],
+          "digest": "bd5d3d592fe9d3fac940dfb069ed653eb2420810a57b243f93f97a218dd77e76",
+          "name": "markdown-style-guide.md",
+          "source": "references-src/general/markdown-style-guide.md",
+          "target": "references/markdown-style-guide.md"
+        }
+      ],
+      "source": "skills-src/create-github-pull-request/SKILL.md",
+      "version": "1.0.0"
+    },
+    {
+      "categories": [
         "code-reviews",
         "coding-clean-code",
         "coding-golang",
@@ -959,5 +991,5 @@
       "version": "1.2.2"
     }
   ],
-  "skillsetVersion": "5.0.0"
+  "skillsetVersion": "5.1.0"
 }
