@@ -55,17 +55,17 @@
     },
     {
       "description": "Agent instructions for directories that contain production source code.",
-      "digest": "cdd13c33b967d1e404497d53735448aa7d857d9608fdc7466cb29ddd721718fd",
+      "digest": "c2aec7fc6ac4189c6905f65ba754afc11a3ea4bb53f5ce252f9bdd3daabf7b2e",
       "name": "source-code",
       "skills": [
         "security-reviewer",
         "software-engineer",
         "devops-engineer",
-        "merge-request-discussion-creation"
+        "create-gitlab-merge-request-discussion"
       ],
       "source": "profiles-src/source-code/PROFILE.md",
       "template": null,
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "description": "Agent instructions that enable terse language across existing skills and profiles without changing their required content or formats.",
@@ -277,11 +277,12 @@
       ],
       "description": "Plan or create reviewable Conventional Commit series from completed work. Use when the user asks to commit, split changes into commits, or plan a commit history.",
       "domains": [
-        "engineering"
+        "engineering",
+        "workflow"
       ],
       "files": [
         {
-          "digest": "ec83673c5389fd805f75cea0aeef08939237bb77bbc666cda52e971cc7707d6a",
+          "digest": "3ca6e82e7bdbba4db93bad7b3a2b377ba23f5668544a80c046497ac5d6b2b8d8",
           "source": "skills-src/commit-series/SKILL.md",
           "target": "SKILL.md"
         }
@@ -299,7 +300,7 @@
         }
       ],
       "source": "skills-src/commit-series/SKILL.md",
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "categories": [],
@@ -360,6 +361,57 @@
       ],
       "source": "skills-src/create-github-pull-request/SKILL.md",
       "version": "1.0.0"
+    },
+    {
+      "categories": [
+        "code-reviews",
+        "review-merge-requests"
+      ],
+      "description": "Review a GitLab merge request, keep a verified findings table, and create inline review discussions and follow-up issues only when requested. Use when asked to review a GitLab merge request, list review findings, or comment on an MR.",
+      "domains": [
+        "workflow"
+      ],
+      "files": [
+        {
+          "digest": "9e36e9bb2fa0870eb384cff510fa4b9fbda87d442c972d0caf9554199947f2f9",
+          "source": "skills-src/create-gitlab-merge-request-discussion/SKILL.md",
+          "target": "SKILL.md"
+        }
+      ],
+      "name": "create-gitlab-merge-request-discussion",
+      "references": [
+        {
+          "categories": [
+            "code-reviews",
+            "coding-clean-code"
+          ],
+          "digest": "7ddf6097272b127070c30c0e2324de70c9920fc73bbdc77da1d7c33975dd9597",
+          "name": "clean-code.md",
+          "source": "references-src/general/clean-code.md",
+          "target": "references/clean-code.md"
+        },
+        {
+          "categories": [
+            "code-reviews",
+            "coding-clean-code"
+          ],
+          "digest": "be2137dc9ad1ca5d8dc28edfdb18a870e6fe6eef795405f708ed383dc3793c2c",
+          "name": "code-smells.md",
+          "source": "references-src/code-smells.md",
+          "target": "references/code-smells.md"
+        },
+        {
+          "categories": [
+            "review-merge-requests"
+          ],
+          "digest": "db992dedeabe8adfd5c079ad167e46e5e6d42660cdd84740a611c5515d8f8536",
+          "name": "merge-request-guidelines.md",
+          "source": "references-src/review/merge-request-guidelines.md",
+          "target": "references/merge-request-guidelines.md"
+        }
+      ],
+      "source": "skills-src/create-gitlab-merge-request-discussion/SKILL.md",
+      "version": "1.0.5"
     },
     {
       "categories": [
@@ -462,11 +514,11 @@
       "description": "Create or update Jira user stories from filesystem files, GitLab issues, or interactive question-and-answer elicitation. Use when creating Jira stories on demand, importing GitLab issues into Jira, synchronizing story changes from a source or prompt, checking for duplicates, or linking source counterparts. Require explicit Jira project, epic choice, and labels per request; review updates before writing and report outcomes in a linked results table.",
       "domains": [
         "product-management",
-        "workflow-jira"
+        "workflow"
       ],
       "files": [
         {
-          "digest": "229c3db6167fbc7dd78f46ae7552e28dc9ed87f03ea4bf04cf699a2cc6c8ae13",
+          "digest": "1434e0d7114480648a18c3d06ef6e5755c07ca6179e017862f0ef3775a1bdc97",
           "source": "skills-src/manage-jira-stories/SKILL.md",
           "target": "SKILL.md"
         }
@@ -486,88 +538,7 @@
         }
       ],
       "source": "skills-src/manage-jira-stories/SKILL.md",
-      "version": "1.1.3"
-    },
-    {
-      "categories": [
-        "code-reviews",
-        "review-merge-requests"
-      ],
-      "description": "Review a GitLab merge request, keep a verified findings table, and create inline review discussions and follow-up issues only when requested. Use when asked to review a GitLab merge request, list review findings, or comment on an MR.",
-      "domains": [
-        "workflow-gitlab"
-      ],
-      "files": [
-        {
-          "digest": "e597d90c65e3b7328401e8aeb647ef52a185bf06e86d600e34962ae0351cfb59",
-          "source": "skills-src/merge-request-discussion-creation/SKILL.md",
-          "target": "SKILL.md"
-        }
-      ],
-      "name": "merge-request-discussion-creation",
-      "references": [
-        {
-          "categories": [
-            "code-reviews",
-            "coding-clean-code"
-          ],
-          "digest": "7ddf6097272b127070c30c0e2324de70c9920fc73bbdc77da1d7c33975dd9597",
-          "name": "clean-code.md",
-          "source": "references-src/general/clean-code.md",
-          "target": "references/clean-code.md"
-        },
-        {
-          "categories": [
-            "code-reviews",
-            "coding-clean-code"
-          ],
-          "digest": "be2137dc9ad1ca5d8dc28edfdb18a870e6fe6eef795405f708ed383dc3793c2c",
-          "name": "code-smells.md",
-          "source": "references-src/code-smells.md",
-          "target": "references/code-smells.md"
-        },
-        {
-          "categories": [
-            "review-merge-requests"
-          ],
-          "digest": "db992dedeabe8adfd5c079ad167e46e5e6d42660cdd84740a611c5515d8f8536",
-          "name": "merge-request-guidelines.md",
-          "source": "references-src/review/merge-request-guidelines.md",
-          "target": "references/merge-request-guidelines.md"
-        }
-      ],
-      "source": "skills-src/merge-request-discussion-creation/SKILL.md",
-      "version": "1.0.4"
-    },
-    {
-      "categories": [
-        "review-merge-requests"
-      ],
-      "description": "Walk through GitLab MR discussions with a resolution table; implement accepted fixes and post replies only when requested after the user pushes. Use when asked to work through, resolve, or answer review discussions on a GitLab merge request.",
-      "domains": [
-        "workflow-gitlab"
-      ],
-      "files": [
-        {
-          "digest": "b09f150afc6019a706f94ceed46ac9d125a1bb743d9f6c3c663384ff377a0e16",
-          "source": "skills-src/merge-request-discussion-resolution/SKILL.md",
-          "target": "SKILL.md"
-        }
-      ],
-      "name": "merge-request-discussion-resolution",
-      "references": [
-        {
-          "categories": [
-            "review-merge-requests"
-          ],
-          "digest": "db992dedeabe8adfd5c079ad167e46e5e6d42660cdd84740a611c5515d8f8536",
-          "name": "merge-request-guidelines.md",
-          "source": "references-src/review/merge-request-guidelines.md",
-          "target": "references/merge-request-guidelines.md"
-        }
-      ],
-      "source": "skills-src/merge-request-discussion-resolution/SKILL.md",
-      "version": "1.0.4"
+      "version": "1.1.4"
     },
     {
       "categories": [
@@ -631,6 +602,36 @@
       ],
       "source": "skills-src/requirement-engineer/SKILL.md",
       "version": "1.1.3"
+    },
+    {
+      "categories": [
+        "review-merge-requests"
+      ],
+      "description": "Walk through GitLab MR discussions with a resolution table; implement accepted fixes and post replies only when requested after the user pushes. Use when asked to work through, resolve, or answer review discussions on a GitLab merge request.",
+      "domains": [
+        "workflow"
+      ],
+      "files": [
+        {
+          "digest": "5ef8637cafbb0dd326cf6c1d085011374b96d777999f7c4f8a572e8dd82a4c88",
+          "source": "skills-src/resolve-gitlab-merge-request-discussion/SKILL.md",
+          "target": "SKILL.md"
+        }
+      ],
+      "name": "resolve-gitlab-merge-request-discussion",
+      "references": [
+        {
+          "categories": [
+            "review-merge-requests"
+          ],
+          "digest": "db992dedeabe8adfd5c079ad167e46e5e6d42660cdd84740a611c5515d8f8536",
+          "name": "merge-request-guidelines.md",
+          "source": "references-src/review/merge-request-guidelines.md",
+          "target": "references/merge-request-guidelines.md"
+        }
+      ],
+      "source": "skills-src/resolve-gitlab-merge-request-discussion/SKILL.md",
+      "version": "1.0.5"
     },
     {
       "categories": [
@@ -754,7 +755,7 @@
       ],
       "files": [
         {
-          "digest": "648c5dab9866e21d568754bed473f53fc2dd251e40abd537d7fd95befd648efb",
+          "digest": "7978c994b25e8154fc885aa7c368770c197de91a583043af9aaf2290d28f7a5f",
           "source": "skills-src/software-engineer/SKILL.md",
           "target": "SKILL.md"
         }
@@ -830,7 +831,7 @@
         }
       ],
       "source": "skills-src/software-engineer/SKILL.md",
-      "version": "1.0.5"
+      "version": "1.0.6"
     },
     {
       "categories": [
@@ -991,5 +992,5 @@
       "version": "1.2.2"
     }
   ],
-  "skillsetVersion": "5.1.0"
+  "skillsetVersion": "6.0.0"
 }

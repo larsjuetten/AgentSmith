@@ -2,10 +2,10 @@
 name: manage-jira-stories
 description: 'Create or update Jira user stories from filesystem files, GitLab issues, or interactive question-and-answer elicitation. Use when creating Jira stories on demand, importing GitLab issues into Jira, synchronizing story changes from a source or prompt, checking for duplicates, or linking source counterparts. Require explicit Jira project, epic choice, and labels per request; review updates before writing and report outcomes in a linked results table.'
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
   domain:
     - product-management
-    - workflow-jira
+    - workflow
   reference-categories:
     - write-markdown
   related-skills: backlog-builder, requirement-engineer

@@ -2,7 +2,7 @@
 name: software-engineer
 description: Build and review production software across supported languages. Use for feature implementation, debugging, refactoring, pull request review, code quality audits, architecture assessment, performance analysis, and testing strategy.
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   domain:
     - engineering
   reference-categories:
@@ -13,7 +13,7 @@ metadata:
     - coding-shell-scripts
     - git-commits
     - write-markdown
-  related-skills: security-reviewer, test-engineer, cli-developer, merge-request-discussion-creation, merge-request-discussion-resolution
+  related-skills: security-reviewer, test-engineer, cli-developer, create-gitlab-merge-request-discussion, resolve-gitlab-merge-request-discussion
 ---
 
 # Software Engineer
@@ -140,7 +140,7 @@ If no findings remain, state that clearly and identify any validation gaps.
 
 - [Security Reviewer skill](../security-reviewer/SKILL.md)
 - [Test Engineer skill](../test-engineer/SKILL.md)
-- [Merge Request Discussion Creation skill](../merge-request-discussion-creation/SKILL.md)
+- [Create GitLab Merge Request Discussion skill](../create-gitlab-merge-request-discussion/SKILL.md)
   for reviewing a GitLab merge request as the reviewer
-- [Merge Request Discussion Resolution skill](../merge-request-discussion-resolution/SKILL.md)
+- [Resolve GitLab Merge Request Discussion skill](../resolve-gitlab-merge-request-discussion/SKILL.md)
   for working through review feedback as the author

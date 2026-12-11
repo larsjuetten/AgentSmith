@@ -40,8 +40,6 @@ ALLOWED_DOMAINS = (
     "engineering",
     "product-management",
     "workflow",
-    "workflow-gitlab",
-    "workflow-jira",
 )
 # Frontmatter keys each source document may use. Any other key fails validation, so a
 # misspelled or retired key cannot be ignored silently. The optional license,

@@ -1,18 +1,18 @@
 ---
-name: merge-request-discussion-creation
+name: create-gitlab-merge-request-discussion
 description: 'Review a GitLab merge request, keep a verified findings table, and create inline review discussions and follow-up issues only when requested. Use when asked to review a GitLab merge request, list review findings, or comment on an MR.'
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   domain:
-    - workflow-gitlab
+    - workflow
   reference-categories:
     - code-reviews
     - review-merge-requests
-  related-skills: merge-request-discussion-resolution, software-engineer, test-engineer
+  related-skills: resolve-gitlab-merge-request-discussion, software-engineer, test-engineer
 argument-hint: "Provide a GitLab merge request URL; optionally name the findings to verify, comment on, or file as issues"
 ---
 
-# Merge Request Discussion Creation
+# Create GitLab Merge Request Discussion
 
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
@@ -27,7 +27,7 @@ table, and every GitLab write distinct. The user decides which findings are
 posted, filed as issues, or left out; nothing is posted by default.
 
 This is the reviewer-side counterpart of the
-[merge request discussion resolution skill](../merge-request-discussion-resolution/SKILL.md),
+[merge request discussion resolution skill](../resolve-gitlab-merge-request-discussion/SKILL.md),
 which handles feedback after the author reacts to it.
 
 ## Safety Boundaries
@@ -217,7 +217,7 @@ produced.
 
 ## Related Skills
 
-- [Merge request discussion resolution skill](../merge-request-discussion-resolution/SKILL.md)
+- [Merge request discussion resolution skill](../resolve-gitlab-merge-request-discussion/SKILL.md)
   for handling feedback after the author acts on it.
 - [Software engineer skill](../software-engineer/SKILL.md) for review depth on
   code and architecture.
