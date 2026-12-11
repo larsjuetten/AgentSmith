@@ -240,7 +240,7 @@ def test_dispatches_profiles_install(repo_root: Path, tmp_path: Path, capsys: py
 
 def test_lock_command_writes_requested_version(repo_root: Path, tmp_path: Path) -> None:
     """Generate a requested version and increment it atomically."""
-    for name in ("skills-src", "references-src", "profiles-src"):
+    for name in ("skills-src", "references-src", "scripts-src", "profiles-src"):
         shutil.copytree(repo_root / name, tmp_path / name)
     templates = Path(DEFAULT_PROFILE_TEMPLATE).parent
     shutil.copytree(repo_root / templates, tmp_path / templates)

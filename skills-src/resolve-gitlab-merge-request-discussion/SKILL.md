@@ -2,11 +2,14 @@
 name: resolve-gitlab-merge-request-discussion
 description: 'Walk through GitLab MR discussions with a resolution table; implement accepted fixes and post replies only when requested after the user pushes. Use when asked to work through, resolve, or answer review discussions on a GitLab merge request.'
 metadata:
-  version: "1.0.6"
+  version: "1.1.0"
   domain:
     - workflow
   reference-categories:
+    - gitlab-cli
     - review-merge-requests
+  script-categories:
+    - gitlab-cli
   related-skills: software-engineer, test-engineer
 argument-hint: "Provide a GitLab merge request URL and optionally identify discussions to handle"
 ---
@@ -16,6 +19,7 @@ argument-hint: "Provide a GitLab merge request URL and optionally identify discu
 <!-- BEGIN MANAGED CATEGORY REFERENCES -->
 ## Category References
 
+- [GitLab lookup script guidance](references/gitlab-cli.md)
 - [Merge request review guidance](references/)
 <!-- END MANAGED CATEGORY REFERENCES -->
 
@@ -50,9 +54,9 @@ automatically.
 
 1. Use the supplied GitLab merge request URL to identify its project and IID.
    If either is ambiguous, ask the user.
-2. Discover the available GitLab tools and read their schemas before use. Prefer
-   read-only operations for merge request details, diffs, and discussions.
-   Retrieve every page of discussion results.
+2. Use `glab`, not the Telecontext MCP server, for every GitLab operation.
+   Follow the CLI and lookup procedure below. Use GET requests for merge
+   request details, diffs and discussions; retrieve every discussion page.
 3. If the user supplied notes or an export instead of a live MR, use only that
    evidence and clearly mark discussion state as unverified. Do not invent
    missing GitLab metadata.
@@ -132,7 +136,7 @@ When the user asks to post a reply:
 
 1. Confirm the request identifies the discussion or batch. If they have not
    confirmed that they pushed the changes, ask before proceeding.
-2. Re-read the MR and discussion thread using GitLab tools. Verify the pushed
+2. Re-read the MR and discussion thread using `glab`. Verify the pushed
    commit or agreed changes are present in the MR. If they are absent or
    uncertain, do not reply.
 3. Check whether an equivalent reply already exists to avoid duplicates.
@@ -143,3 +147,39 @@ When the user asks to post a reply:
 
 If a GitLab write is denied, interrupted, or cannot be verified, report that
 clearly and do not claim success or retry through another write mechanism.
+
+## GitLab CLI and Lookup Scripts
+
+Check `glab --version`, `glab api --help`, and
+`glab auth status --hostname HOST`. Derive the hostname from the supplied MR
+URL. Resolve the numeric project ID with
+`glab api --hostname HOST --method GET projects/URL_ENCODED_PATH`, encoding
+the complete namespace path, including subgroup slashes. Always specify the
+host so a different local checkout cannot redirect the request.
+
+Run the bundled discussion lookup script `scripts/lookup-discussions.sh`
+from the skill's directory:
+
+```bash
+bash scripts/lookup-discussions.sh gitlab.example.com 123 17
+```
+
+The arguments are hostname, numeric project ID and MR IID. The script makes
+only GET requests and fetches all pages. Preserve the full JSON, including
+system-note markers, authors, note IDs, positions and resolution state.
+Filter human or unresolved discussions only after retrieving all pages.
+Read MR metadata, diffs and commits with explicit-host `glab api --method
+GET`, adding `--paginate` for collections; verify diff completeness separately.
+
+For an explicitly requested reply, use `glab api --method POST` against
+`projects/PROJECT_ID/merge_requests/MR_IID/discussions/DISCUSSION_ID/notes`,
+passing the body through `--input` with a JSON file. Never send a `resolved`
+field or call a resolution endpoint. Read back the thread to verify the reply.
+Report missing CLI, authentication, permission and API errors without asking
+for tokens in chat or falling back to Telecontext.
+
+### Improve the Lookup Script
+
+Follow the GitLab lookup script guidance in the category references before
+changing this project's installed helper. Approval covers only the local script
+change, not discussion fixes or GitLab writes.

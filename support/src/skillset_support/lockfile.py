@@ -79,6 +79,7 @@ def _locked_skill(value: Any, index: int) -> LockedSkill:
         source=value["source"],
         domains=_string_tuple(value.get("domains"), f"{label}.domains"),
         categories=_string_tuple(value.get("categories"), f"{label}.categories"),
+        script_categories=_string_tuple(value.get("scriptCategories"), f"{label}.scriptCategories"),
         files=tuple(_locked_file(item, f"{label}.files") for item in files),
         references=tuple(_locked_reference(item, f"{label}.references") for item in references),
     )

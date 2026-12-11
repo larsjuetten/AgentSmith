@@ -29,6 +29,7 @@ class Skill:
     description: str
     domains: tuple[str, ...]
     categories: tuple[str, ...]
+    script_categories: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -97,6 +98,7 @@ class LockedSkill:
     source: str
     domains: tuple[str, ...]
     categories: tuple[str, ...]
+    script_categories: tuple[str, ...]
     files: tuple[LockedFile, ...]
     references: tuple[LockedReference, ...]
 
@@ -109,6 +111,7 @@ class LockedSkill:
             "source": self.source,
             "domains": list(self.domains),
             "categories": list(self.categories),
+            "scriptCategories": list(self.script_categories),
             "files": [file.to_dict() for file in self.files],
             "references": [reference.to_dict() for reference in self.references],
         }

@@ -6,6 +6,7 @@
     "coding-shell-scripts",
     "code-reviews",
     "git-commits",
+    "gitlab-cli",
     "review-merge-requests",
     "review-technical-documentation",
     "write-markdown",
@@ -132,6 +133,7 @@
           "target": "references/markdown-style-guide.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/backlog-builder/SKILL.md",
       "version": "1.1.4"
     },
@@ -164,6 +166,7 @@
           "target": "references/markdown-style-guide.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/borg-assimilate/SKILL.md",
       "version": "1.0.1"
     },
@@ -235,6 +238,7 @@
           "target": "references/shell.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/cli-developer/SKILL.md",
       "version": "1.1.6"
     },
@@ -268,6 +272,7 @@
           "target": "references/markdown-style-guide.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/cloud-architect/SKILL.md",
       "version": "1.1.4"
     },
@@ -298,6 +303,7 @@
           "target": "references/conventional-commits.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/commit-series/SKILL.md",
       "version": "1.0.5"
     },
@@ -326,6 +332,7 @@
       ],
       "name": "context-usage",
       "references": [],
+      "scriptCategories": [],
       "source": "skills-src/context-usage/SKILL.md",
       "version": "1.0.1"
     },
@@ -358,12 +365,14 @@
           "target": "references/markdown-style-guide.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/create-github-pull-request/SKILL.md",
       "version": "1.0.0"
     },
     {
       "categories": [
         "code-reviews",
+        "gitlab-cli",
         "review-merge-requests"
       ],
       "description": "Review a GitLab merge request, keep a verified findings table, and create inline review discussions and follow-up issues only when requested. Use when asked to review a GitLab merge request, list review findings, or comment on an MR.",
@@ -372,9 +381,24 @@
       ],
       "files": [
         {
-          "digest": "3eb3a2dbce977fa30a9d7e4e47facca31f570e92d5d1c7f23a2d50129200ad96",
+          "digest": "013f25448ba49b7c887ed0771ffc1191a11f484f334ca014cfa66c253c970354",
           "source": "skills-src/create-gitlab-merge-request-discussion/SKILL.md",
           "target": "SKILL.md"
+        },
+        {
+          "digest": "1d74c9e23b134bfa62798dec6739b1326cbc188170b7993c1bb0c527e890cf1a",
+          "source": "scripts-src/gitlab-cli/lookup-discussions.sh",
+          "target": "scripts/lookup-discussions.sh"
+        },
+        {
+          "digest": "c9a687a6e1833e1a567251ff4dce90df10826ec5710b2aa9207899cb5da9bb3a",
+          "source": "scripts-src/gitlab-cli/lookup-issues.sh",
+          "target": "scripts/lookup-issues.sh"
+        },
+        {
+          "digest": "587e536b588f4c4b7ea5e2adc8873b2aa460a4590fb9bc2accf2cb0b7930c694",
+          "source": "scripts-src/gitlab-cli/lookup-mr.sh",
+          "target": "scripts/lookup-mr.sh"
         }
       ],
       "name": "create-gitlab-merge-request-discussion",
@@ -401,6 +425,15 @@
         },
         {
           "categories": [
+            "gitlab-cli"
+          ],
+          "digest": "979679a2e2c6a43a38d527ae733653294d850198bddca5d7d42c7df2bc785daf",
+          "name": "gitlab-cli.md",
+          "source": "references-src/workflow/gitlab-cli.md",
+          "target": "references/gitlab-cli.md"
+        },
+        {
+          "categories": [
             "review-merge-requests"
           ],
           "digest": "8d5871ea9057c8befb305fcc094e0e730d639e4dbe01e1f0b176174635482ee4",
@@ -409,8 +442,11 @@
           "target": "references/merge-request-guidelines.md"
         }
       ],
+      "scriptCategories": [
+        "gitlab-cli"
+      ],
       "source": "skills-src/create-gitlab-merge-request-discussion/SKILL.md",
-      "version": "1.0.6"
+      "version": "1.1.0"
     },
     {
       "categories": [
@@ -503,11 +539,13 @@
           "target": "references/shell.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/devops-engineer/SKILL.md",
       "version": "1.2.6"
     },
     {
       "categories": [
+        "gitlab-cli",
         "write-markdown"
       ],
       "description": "Create or update Jira user stories from filesystem files, GitLab issues, or interactive question-and-answer elicitation. Use when creating Jira stories on demand, importing GitLab issues into Jira, synchronizing story changes from a source or prompt, checking for duplicates, or linking source counterparts. Require explicit Jira project, epic choice, and labels per request; review updates before writing and report outcomes in a linked results table.",
@@ -516,13 +554,37 @@
       ],
       "files": [
         {
-          "digest": "e314fe84d16c690df36c2c3f0d36ad9b367c09d530cdbcb30e9ec5e7bedd5107",
+          "digest": "50aeee0479f0f6644ae1d435ff99611d872ed8df0832fae9bf67b6f869a15d3b",
           "source": "skills-src/manage-jira-stories/SKILL.md",
           "target": "SKILL.md"
+        },
+        {
+          "digest": "1d74c9e23b134bfa62798dec6739b1326cbc188170b7993c1bb0c527e890cf1a",
+          "source": "scripts-src/gitlab-cli/lookup-discussions.sh",
+          "target": "scripts/lookup-discussions.sh"
+        },
+        {
+          "digest": "c9a687a6e1833e1a567251ff4dce90df10826ec5710b2aa9207899cb5da9bb3a",
+          "source": "scripts-src/gitlab-cli/lookup-issues.sh",
+          "target": "scripts/lookup-issues.sh"
+        },
+        {
+          "digest": "587e536b588f4c4b7ea5e2adc8873b2aa460a4590fb9bc2accf2cb0b7930c694",
+          "source": "scripts-src/gitlab-cli/lookup-mr.sh",
+          "target": "scripts/lookup-mr.sh"
         }
       ],
       "name": "manage-jira-stories",
       "references": [
+        {
+          "categories": [
+            "gitlab-cli"
+          ],
+          "digest": "979679a2e2c6a43a38d527ae733653294d850198bddca5d7d42c7df2bc785daf",
+          "name": "gitlab-cli.md",
+          "source": "references-src/workflow/gitlab-cli.md",
+          "target": "references/gitlab-cli.md"
+        },
         {
           "categories": [
             "review-technical-documentation",
@@ -535,8 +597,11 @@
           "target": "references/markdown-style-guide.md"
         }
       ],
+      "scriptCategories": [
+        "gitlab-cli"
+      ],
       "source": "skills-src/manage-jira-stories/SKILL.md",
-      "version": "1.1.4"
+      "version": "1.2.0"
     },
     {
       "categories": [
@@ -598,11 +663,13 @@
           "target": "references/markdown-style-guide.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/requirement-engineer/SKILL.md",
       "version": "1.1.4"
     },
     {
       "categories": [
+        "gitlab-cli",
         "review-merge-requests"
       ],
       "description": "Walk through GitLab MR discussions with a resolution table; implement accepted fixes and post replies only when requested after the user pushes. Use when asked to work through, resolve, or answer review discussions on a GitLab merge request.",
@@ -611,13 +678,37 @@
       ],
       "files": [
         {
-          "digest": "d09c3a805b0f8e056801a19875e9031936afbf8416deb654e4f8e3091cd1d849",
+          "digest": "19389099dde91a67e0fa64bbeab09d130accf3ef54e21d812ebba404311ac28e",
           "source": "skills-src/resolve-gitlab-merge-request-discussion/SKILL.md",
           "target": "SKILL.md"
+        },
+        {
+          "digest": "1d74c9e23b134bfa62798dec6739b1326cbc188170b7993c1bb0c527e890cf1a",
+          "source": "scripts-src/gitlab-cli/lookup-discussions.sh",
+          "target": "scripts/lookup-discussions.sh"
+        },
+        {
+          "digest": "c9a687a6e1833e1a567251ff4dce90df10826ec5710b2aa9207899cb5da9bb3a",
+          "source": "scripts-src/gitlab-cli/lookup-issues.sh",
+          "target": "scripts/lookup-issues.sh"
+        },
+        {
+          "digest": "587e536b588f4c4b7ea5e2adc8873b2aa460a4590fb9bc2accf2cb0b7930c694",
+          "source": "scripts-src/gitlab-cli/lookup-mr.sh",
+          "target": "scripts/lookup-mr.sh"
         }
       ],
       "name": "resolve-gitlab-merge-request-discussion",
       "references": [
+        {
+          "categories": [
+            "gitlab-cli"
+          ],
+          "digest": "979679a2e2c6a43a38d527ae733653294d850198bddca5d7d42c7df2bc785daf",
+          "name": "gitlab-cli.md",
+          "source": "references-src/workflow/gitlab-cli.md",
+          "target": "references/gitlab-cli.md"
+        },
         {
           "categories": [
             "review-merge-requests"
@@ -628,8 +719,11 @@
           "target": "references/merge-request-guidelines.md"
         }
       ],
+      "scriptCategories": [
+        "gitlab-cli"
+      ],
       "source": "skills-src/resolve-gitlab-merge-request-discussion/SKILL.md",
-      "version": "1.0.6"
+      "version": "1.1.0"
     },
     {
       "categories": [
@@ -691,6 +785,7 @@
           "target": "references/markdown-style-guide.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/security-reviewer/SKILL.md",
       "version": "1.1.6"
     },
@@ -733,6 +828,7 @@
           "target": "references/markdown-style-guide.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/skill-enhancement-by-session-knowledge/SKILL.md",
       "version": "1.0.4"
     },
@@ -827,6 +923,7 @@
           "target": "references/shell.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/software-engineer/SKILL.md",
       "version": "1.0.7"
     },
@@ -901,6 +998,7 @@
           "target": "references/merge-request-guidelines.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/tech-writer/SKILL.md",
       "version": "1.2.5"
     },
@@ -924,6 +1022,7 @@
       ],
       "name": "terse-communication",
       "references": [],
+      "scriptCategories": [],
       "source": "skills-src/terse-communication/SKILL.md",
       "version": "1.0.1"
     },
@@ -985,9 +1084,10 @@
           "target": "references/python.md"
         }
       ],
+      "scriptCategories": [],
       "source": "skills-src/test-engineer/SKILL.md",
       "version": "1.2.3"
     }
   ],
-  "skillsetVersion": "7.0.1"
+  "skillsetVersion": "7.1.0"
 }

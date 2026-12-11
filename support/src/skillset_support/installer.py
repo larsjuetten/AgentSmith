@@ -46,7 +46,10 @@ def select_skills(lock: Lock, name_expressions: list[str], category_expressions:
         if matches(skill.name, name_filters)
         and (
             not category_filters
-            or any(matches(value, category_filters) for value in (*skill.categories, *skill.domains))
+            or any(
+                matches(value, category_filters)
+                for value in (*skill.categories, *skill.script_categories, *skill.domains)
+            )
         )
     )
     if not selected:
@@ -75,6 +78,7 @@ def overview(lock: Lock, selected: tuple[LockedSkill, ...]) -> dict[str, object]
                 "description": skill.description,
                 "domains": list(skill.domains),
                 "categories": list(skill.categories),
+                "scriptCategories": list(skill.script_categories),
                 "references": [reference.target for reference in skill.references],
             }
             for skill in selected
@@ -97,6 +101,7 @@ def show_skills(lock: Lock, selected: tuple[LockedSkill, ...]) -> None:
         references = ", ".join(reference.target for reference in skill.references)
         console.print(f"  [bold green]{skill.name}[/] [cyan]{skill.version}[/]")
         console.print(f"    [bold magenta]categories[/bold magenta]: {', '.join(skill.categories)}")
+        console.print(f"    [bold magenta]script categories[/bold magenta]: {', '.join(skill.script_categories)}")
         console.print(f"    [bold magenta]domains[/bold magenta]: {', '.join(skill.domains)}")
         console.print(f"    [bold magenta]references[/bold magenta]: {references}")
         console.print(f"    {skill.description}", markup=False)

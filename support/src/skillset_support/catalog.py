@@ -29,6 +29,7 @@ ALLOWED_CATEGORIES = (
     "coding-shell-scripts",
     "code-reviews",
     "git-commits",
+    "gitlab-cli",
     "review-merge-requests",
     "review-technical-documentation",
     "write-markdown",
@@ -41,16 +42,18 @@ ALLOWED_DOMAINS = (
     "product-management",
     "workflow",
 )
+ALLOWED_SCRIPT_CATEGORIES = ("gitlab-cli",)
 # Frontmatter keys each source document may use. Any other key fails validation, so a
 # misspelled or retired key cannot be ignored silently. The optional license,
 # compatibility and allowed-tools keys come from the Agent Skills specification.
 SKILL_KEYS = frozenset({"name", "description", "argument-hint", "license", "compatibility", "allowed-tools"})
-SKILL_METADATA_KEYS = frozenset({"version", "domain", "reference-categories", "related-skills"})
+SKILL_METADATA_KEYS = frozenset({"version", "domain", "reference-categories", "script-categories", "related-skills"})
 REFERENCE_KEYS = frozenset({"description", "categories"})
 PROFILE_KEYS = frozenset({"name", "description"})
 PROFILE_METADATA_KEYS = frozenset({"version", "skills"})
 SKILLS_SOURCE_DIR = "skills-src"
 REFERENCES_SOURCE_DIR = "references-src"
+SCRIPTS_SOURCE_DIR = "scripts-src"
 PROFILES_SOURCE_DIR = "profiles-src"
 # Not AGENTS.md, so agents working in this repository do not load profile sources.
 PROFILE_SOURCE_FILE = "PROFILE.md"
@@ -134,6 +137,25 @@ def discover_references(root: Path) -> tuple[Reference, ...]:
     return tuple(references)
 
 
+def discover_scripts(root: Path) -> dict[str, tuple[Path, ...]]:
+    """Discover shared scripts grouped by script category."""
+    scripts_root = root / SCRIPTS_SOURCE_DIR
+    if not scripts_root.exists() and not scripts_root.is_symlink():
+        return {}
+    if scripts_root.is_symlink() or not scripts_root.is_dir():
+        raise SkillsetError(f"invalid scripts source directory: {scripts_root}")
+    scripts: dict[str, tuple[Path, ...]] = {}
+    for category in sorted(scripts_root.iterdir()):
+        if category.name not in ALLOWED_SCRIPT_CATEGORIES or category.is_symlink() or not category.is_dir():
+            raise SkillsetError(f"invalid scripts category directory: {category}")
+        paths = tuple(sorted(category.iterdir()))
+        for path in paths:
+            if path.is_symlink() or not path.is_file():
+                raise SkillsetError(f"shared script must be a regular file: {path}")
+        scripts[category.name] = paths
+    return scripts
+
+
 def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill, ...]:
     """Discover and validate all source skill directories."""
     skills_root = root / SKILLS_SOURCE_DIR
@@ -149,10 +171,11 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
         name = metadata.scalar("name")
         description = metadata.scalar("description")
         version = metadata.scalar("version", metadata=True)
-        for key in ("reference-categories", "domain"):
+        for key in ("reference-categories", "script-categories", "domain"):
             if key in metadata.metadata_scalars:
                 raise SkillsetError(f"{path}: metadata.{key} must be a list")
         categories = metadata.items("reference-categories", metadata=True)
+        script_categories = metadata.items("script-categories", metadata=True)
         domains = metadata.items("domain", metadata=True)
 
         if not SKILL_NAME.fullmatch(name):
@@ -168,8 +191,10 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
         if not SEMANTIC_VERSION.fullmatch(version):
             raise SkillsetError(f"{path}: invalid semantic version '{version}'")
         _validate_sorted_unique(f"{path}: metadata.reference-categories", categories)
+        _validate_sorted_unique(f"{path}: metadata.script-categories", script_categories)
         _validate_sorted_unique(f"{path}: metadata.domain", domains)
         _validate_allowed(f"{path}: metadata.reference-categories", categories, ALLOWED_CATEGORIES)
+        _validate_allowed(f"{path}: metadata.script-categories", script_categories, ALLOWED_SCRIPT_CATEGORIES)
         _validate_allowed(f"{path}: metadata.domain", domains, ALLOWED_DOMAINS)
 
         source_reference_names = {item.name for item in (path.parent / "references").glob("*") if item.exists()}
@@ -187,6 +212,7 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
                 description=description,
                 domains=domains,
                 categories=categories,
+                script_categories=script_categories,
             )
         )
     return tuple(skills)
@@ -195,6 +221,7 @@ def discover_skills(root: Path, reference_names: frozenset[str]) -> tuple[Skill,
 def validate_sources(root: Path) -> tuple[tuple[Skill, ...], tuple[Reference, ...]]:
     """Validate and return the complete source catalog."""
     references = discover_references(root)
+    discover_scripts(root)
     reference_names = frozenset(reference.name for reference in references)
     return discover_skills(root, reference_names), references
 
@@ -279,16 +306,34 @@ def build_lock(root: Path, skillset_version: str) -> Lock:
     if not SEMANTIC_VERSION.fullmatch(skillset_version):
         raise SkillsetError(f"invalid skill set semantic version: {skillset_version}")
     skills, references = validate_sources(root)
+    scripts = discover_scripts(root)
     locked_skills: list[LockedSkill] = []
     for skill in skills:
-        files = tuple(
+        files = [
             LockedFile(
                 source=_relative(path, root),
                 target=path.relative_to(skill.path.parent).as_posix(),
                 digest=digest(path),
             )
             for path in sorted(item for item in skill.path.parent.rglob("*") if item.is_file())
-        )
+        ]
+        existing_targets = {file.target for file in files}
+        for category in skill.script_categories:
+            for path in scripts.get(category, ()):
+                target = f"scripts/{path.name}"
+                local_scripts = skill.path.parent / "scripts"
+                local_target = skill.path.parent / target
+                if (
+                    target in existing_targets
+                    or "scripts" in existing_targets
+                    or any(item.startswith(f"{target}/") for item in existing_targets)
+                    or local_scripts.is_symlink()
+                    or local_target.exists()
+                    or local_target.is_symlink()
+                ):
+                    raise SkillsetError(f"{skill.path}: shared script target collision: {target}")
+                existing_targets.add(target)
+                files.append(LockedFile(source=_relative(path, root), target=target, digest=digest(path)))
         locked_references = tuple(
             LockedReference(
                 source=reference.source,
@@ -308,6 +353,7 @@ def build_lock(root: Path, skillset_version: str) -> Lock:
                 source=skill.source,
                 domains=skill.domains,
                 categories=skill.categories,
+                script_categories=skill.script_categories,
                 files=tuple(sorted(files, key=lambda item: item.target)),
                 references=tuple(sorted(locked_references, key=lambda item: item.target)),
             )

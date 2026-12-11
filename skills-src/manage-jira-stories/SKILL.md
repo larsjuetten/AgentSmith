@@ -2,11 +2,14 @@
 name: manage-jira-stories
 description: 'Create or update Jira user stories from filesystem files, GitLab issues, or interactive question-and-answer elicitation. Use when creating Jira stories on demand, importing GitLab issues into Jira, synchronizing story changes from a source or prompt, checking for duplicates, or linking source counterparts. Require explicit Jira project, epic choice, and labels per request; review updates before writing and report outcomes in a linked results table.'
 metadata:
-  version: "1.1.4"
+  version: "1.2.0"
   domain:
     - product-management
   reference-categories:
+    - gitlab-cli
     - write-markdown
+  script-categories:
+    - gitlab-cli
   related-skills: backlog-builder, requirement-engineer
 argument-hint: 'Create or update Stories; specify source, Jira project, epic or no epic, and labels'
 ---
@@ -17,6 +20,7 @@ argument-hint: 'Create or update Stories; specify source, Jira project, epic or 
 
 ## Category References
 
+- [GitLab lookup script guidance](references/gitlab-cli.md)
 - [Markdown writing guidance](references/)
 
 <!-- END MANAGED CATEGORY REFERENCES -->
@@ -60,7 +64,8 @@ them. Do not derive Jira priority from source labels without instructions.
   to Jira. Keep a local source link for the final report.
 - GitLab: read the issue's current title, description, relevant comments and
   available links. Page through batch queries and relevant comment results.
-  Preserve source scope and acceptance criteria.
+  Preserve source scope and acceptance criteria. Use `glab` and the lookup
+  procedure below, not the Telecontext MCP server, for all GitLab operations.
 - Q&A: elicit the actor, goal, value, scope boundaries and verifiable acceptance
   criteria. Draft the Story and resolve material ambiguities before creation;
   do not turn assumptions into agreed requirements.
@@ -99,9 +104,10 @@ an existing one.
 
 ### 2. Verify Access and Destination
 
-Discover the available Jira and GitLab tools and read their schemas before
-calling them. Prefer read-only tools for reads. Do not assume a particular MCP
-provider, endpoint, epic field ID or markup format.
+Discover the available Jira tools and read their schemas before calling them.
+Prefer read-only tools for Jira reads. Do not assume a particular Jira MCP
+provider, endpoint, epic field ID or markup format. GitLab access uses `glab`;
+this does not change the Jira integration.
 
 Verify the project, Story support, required fields and requested epic identity.
 Resolve epic names to keys and ask if multiple matches remain. Inspect the live
@@ -220,6 +226,45 @@ After the table, summarize the confirmed prefix choice, verified epic,
 components and label assignments, search coverage, backlink status, unresolved
 questions and remaining work. Distinguish a written but unverified Story from a
 verified creation.
+
+## GitLab CLI and Lookup Scripts
+
+Check `glab --version`, `glab api --help`, and
+`glab auth status --hostname HOST`. Derive the hostname from the supplied
+GitLab URL, not from an unrelated checkout. Resolve the project's numeric ID
+with `glab api --hostname HOST --method GET projects/URL_ENCODED_PATH`,
+encoding the complete namespace path, including subgroup slashes.
+
+Run the bundled issue lookup script `scripts/lookup-issues.sh` from the
+skill's directory with the confirmed selection, for example:
+
+```bash
+bash scripts/lookup-issues.sh gitlab.example.com 123 state=opened labels=improvement,medium
+```
+
+The arguments are hostname, numeric project ID and optional `key=value`
+filters. The script makes only GET requests and retrieves all pages; do not
+pass pagination controls. GitLab's comma-separated `labels` filter means AND.
+For an explicitly requested OR selection, query each label separately and
+deduplicate by project ID and issue IID. Always pass the confirmed state;
+use `state=all` when checking existing counterparts across open and closed
+issues. Preserve full descriptions, labels and source URLs.
+
+Read individual issues and their notes with explicit-host
+`glab api --method GET` at `projects/PROJECT_ID/issues/ISSUE_IID` and its
+`notes` endpoint; use `--paginate` for notes and other collections.
+For a separately requested backlink comment, use `glab api --method POST`
+against that notes endpoint with a JSON body supplied through `--input`.
+Re-read notes to verify it and reconcile uncertain writes before retrying.
+Never use Telecontext for GitLab fallback or request tokens in chat; report
+CLI, authentication, permission and API errors. Jira operations continue to
+use the discovered Jira integration.
+
+### Improve the Lookup Script
+
+Follow the GitLab lookup script guidance in the category references before
+changing this project's installed helper. Approval covers only the local script
+change, not source issue edits or Jira or GitLab writes.
 
 ## Invocation Examples
 
