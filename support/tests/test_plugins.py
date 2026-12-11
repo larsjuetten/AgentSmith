@@ -75,6 +75,20 @@ def test_rendered_frontmatter_is_portable(repo_root: Path, tmp_path: Path) -> No
     assert rendered_body.endswith(source_body[2])
 
 
+def test_workflow_domain_renders_github_pull_request_skill(repo_root: Path, tmp_path: Path) -> None:
+    """Include the new skill and its shared reference in the workflow package."""
+    output = tmp_path / "plugins"
+
+    assert _render(repo_root, output, "--domain", "^workflow$") == 0
+
+    package = output / "workflow"
+    skill = package / "skills/create-github-pull-request"
+    assert json.loads((package / "plugin.json").read_text(encoding="utf-8"))["name"] == "workflow"
+    assert parse_frontmatter(skill / "SKILL.md").scalar("domain", metadata=True) == "workflow"
+    assert (skill / "references/markdown-style-guide.md").is_file()
+    assert broken_package_links(package) == ()
+
+
 def test_links_to_skills_outside_a_package_become_text(repo_root: Path, tmp_path: Path) -> None:
     """Keep links to skills in the same package and unlink skills in other packages."""
     output = tmp_path / "plugins"

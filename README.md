@@ -14,6 +14,7 @@ hashes used by overview and installation commands.
 - [Commit-Series Workflow](#commit-series-workflow)
 - [Skill Assimilation](#skill-assimilation)
 - [Jira Story Management](#jira-story-management)
+- [GitHub Pull Request Creation](#github-pull-request-creation)
 - [GitLab Merge Request Review](#gitlab-merge-request-review)
 - [Skill Enhancement From Session Knowledge](#skill-enhancement-from-session-knowledge)
 - [Terse Communication](#terse-communication)
@@ -84,13 +85,15 @@ The skill set uses two classifications:
   select reference categories to include that guidance.
 - A **domain** names the subject area a skill works in. Only skills declare
   domains. The supported domains are `architecture`, `documentation`,
-  `engineering`, `product-management`, `workflow-gitlab`, and `workflow-jira`.
+  `engineering`, `product-management`, `workflow`, `workflow-gitlab`, and
+  `workflow-jira`.
 
 Engineering combines software, DevOps, security, testing, and
 quality-engineering. These specialties are not separate domain values.
 Cloud architecture belongs to `architecture`, while infrastructure
 implementation belongs to `engineering`.
 
+The GitHub pull request creation skill belongs to `workflow`.
 The GitLab merge request discussion skills belong to `workflow-gitlab`.
 The Jira story management skill belongs to both `workflow-jira` and
 `product-management`.
@@ -208,6 +211,32 @@ identifies Q&A-only sources and reports partial or failed outcomes.
 support/bin/skillset overview skills --name '^manage-jira-stories$'
 support/bin/skillset install skills --name '^manage-jira-stories$'
 ```
+
+## GitHub Pull Request Creation
+
+The [create-github-pull-request skill](skills-src/create-github-pull-request/SKILL.md)
+uses `gh` to create a pull request from a reviewed branch. It checks for an
+existing pull request and verifies the result. Pushing a branch requires
+separate approval; a draft is created only when requested.
+
+```text
+Create a GitHub pull request for this branch against main.
+```
+
+```bash
+support/bin/skillset overview skills --name '^create-github-pull-request$'
+support/bin/skillset install skills --name '^create-github-pull-request$'
+```
+
+To install a freshly rendered copy with `gh`, run from the repository root:
+
+```bash
+support/bin/skillset render plugins
+gh skill install . create-github-pull-request --from-local --scope user
+```
+
+Add `--force` to replace an existing installation. Rendering replaces the
+previously generated contents of `skills/`.
 
 ## GitLab Merge Request Review
 
@@ -602,6 +631,7 @@ skills/
 ├── documentation/
 ├── engineering/
 ├── product-management/
+├── workflow/
 ├── workflow-gitlab/
 └── workflow-jira/
 ```
